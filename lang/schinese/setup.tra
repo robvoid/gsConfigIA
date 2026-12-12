@@ -1,0 +1,7 @@
+@1   = ~gsConfigIA：基础修改~
+@2   = ~gsConfigIA：增量升级~
+
+@20  = ~仅支持博德之门2增强版（BG2EE）与 EET~
+@21  = ~基础修改需要先安装 Improved Anvil（组件 0，Setup-ImprovedAnvil.tp2）~
+@22  = ~基础修改需要先安装 gsCombatStats（override 里找不到 M_GSCS.lua）~
+@23  = ~增量升级需要先完成 gsConfigIA 的基础修改（缺少 _gsmods_external/gsConfigIA_markers/base.mrk）~

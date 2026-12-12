@@ -1,0 +1,52 @@
+// ============================================================================
+// gsConfigIA 基础设施：标记文件（marker）+ 单元（unit）调度
+// ----------------------------------------------------------------------------
+// 约定
+//   * 升级单元 = 一个 .tpa 文件，内含且仅含一个与文件同名的
+//     DEFINE_ACTION_FUNCTION。
+//   * 升级单元装完写一个空标记 _gsmods_external/gsConfigIA_markers/<group>.<unit>.mrk。
+//     判断只看文件名，文件内容不参与。
+//   * 基础组件不走单元标记：四个子文件跑完只写一个总标记
+//     _gsmods_external/gsConfigIA_markers/base.mrk（见 components/base.tpa）。
+//   * 已发布的单元不要改内容（改标记名或删标记重装都不是幂等的）：
+//     要改就新建一个升级单元。
+// ============================================================================
+
+// 返回 1/0：标记是否存在
+DEFINE_ACTION_FUNCTION gs_marker_exists
+	STR_VAR key = ""
+	RET value
+BEGIN
+	OUTER_SET value = 0
+	ACTION_IF FILE_EXISTS ~%marker_dir%/%key%.mrk~ BEGIN
+		OUTER_SET value = 1
+	END
+END
+
+// 写一个空标记
+DEFINE_ACTION_FUNCTION gs_marker_write
+	STR_VAR key = ""
+BEGIN
+	MKDIR ~%marker_root%~
+	MKDIR ~%marker_dir%~
+	COPY ~%mod_root%/lib/blank.mrk~ ~%marker_dir%/%key%.mrk~
+END
+
+// 应用一个升级单元；已有标记则跳过
+//   group：固定 upgrade
+//   unit ：与 .tpa 文件同名的函数名
+DEFINE_ACTION_FUNCTION gs_apply_unit
+	STR_VAR group = "" unit = ""
+BEGIN
+	OUTER_SPRINT gs_key ~%group%.%unit%~
+	LAF gs_marker_exists STR_VAR key = ~%gs_key%~ RET gs_done = value END
+
+	ACTION_IF (gs_done = 1) BEGIN
+		PRINT ~[gsConfigIA] 跳过 %gs_key%：已有标记 %marker_dir%/%gs_key%.mrk~
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 应用 %gs_key% ...~
+		LAF ~%unit%~ END
+		LAF gs_marker_write STR_VAR key = ~%gs_key%~ END
+		PRINT ~[gsConfigIA] 完成 %gs_key%~
+	END
+END

@@ -1,0 +1,57 @@
+// ============================================================================
+// gsConfigIA —— 在 Improved Anvil 环境上叠加的自定义修改
+// ----------------------------------------------------------------------------
+// 结构：两个组件
+//   1. 基础修改：所有前置 mod 装好后一次性铺底（IA + gsCombatStats）
+//   2. 增量升级：此后每个版本追加的新内容，按单元（unit）打标记、逐条跳过
+//
+// 状态：全部靠 _gsmods_external/gsConfigIA_markers/ 下的标记文件，不看 weidu.log。
+// 因此两个组件都带 NO_LOG_RECORD —— 不会被 WeiDU 卸载，重跑安装不会回滚，
+// 已完成的单元只按标记跳过。详见 docs/architecture.md。
+// ============================================================================
+
+BACKUP ~gsConfigIA/backup~
+AUTHOR ~spark_gs_gs~
+VERSION ~v0.1.0~
+
+AUTO_EVAL_STRINGS
+AUTO_TRA ~%MOD_FOLDER%/lang/%s~
+
+ALWAYS
+  OUTER_SPRINT mod_root       ~%MOD_FOLDER%~
+
+  // 标记目录挂在 _gsmods_external 下，与其它 mod 的工作目录同级
+  OUTER_SPRINT marker_root    ~_gsmods_external~
+  OUTER_SPRINT marker_dir     ~%marker_root%/gsConfigIA_markers~
+
+  // 函数定义必须在 ALWAYS 里 INCLUDE；不能放进 ACTION_IF（DEFINE 不是普通动作）
+  INCLUDE ~%mod_root%/lib/_core.tph~
+  INCLUDE ~%mod_root%/components/base.tpa~
+  INCLUDE ~%mod_root%/components/upgrade.tpa~
+END
+
+LANGUAGE
+  ~简体中文~
+  ~schinese~
+  ~gsConfigIA/lang/schinese/setup.tra~
+  ~gsConfigIA/lang/schinese/game.tra~
+
+// ----------------------------------------------------------------------------
+// 组件 1：基础修改
+// ----------------------------------------------------------------------------
+BEGIN @1
+NO_LOG_RECORD
+REQUIRE_PREDICATE GAME_IS ~bg2ee eet~ @20
+REQUIRE_PREDICATE MOD_IS_INSTALLED ~ImprovedAnvil\Setup-ImprovedAnvil.tp2~ 0 @21
+REQUIRE_PREDICATE FILE_EXISTS_IN_GAME ~M_GSCS.lua~ @22
+
+LAF gs_base_install END
+
+// ----------------------------------------------------------------------------
+// 组件 2：增量升级
+// ----------------------------------------------------------------------------
+BEGIN @2
+NO_LOG_RECORD
+REQUIRE_PREDICATE FILE_EXISTS ~%marker_dir%/base.mrk~ @23
+
+LAF gs_upgrade_install END

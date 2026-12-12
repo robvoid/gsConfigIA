@@ -1,0 +1,4 @@
+# WeiDU 安装时在 mod 目录里生成的备份（BACKUP ~gsConfigIA/backup~）
+/backup/
+
+# 标记文件在游戏目录的 _gsmods_external/，不在本仓库，无需忽略

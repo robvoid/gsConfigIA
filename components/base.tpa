@@ -1,0 +1,31 @@
+// ============================================================================
+// 基础组件编排
+// ----------------------------------------------------------------------------
+// 总标记 _gsmods_external/gsConfigIA_markers/base.mrk 存在 => 整个基础部分已应用，
+// 直接跳过；否则按固定顺序跑四个子文件，最后写这一个总标记。
+//
+// a/b/c/d 只是目录维护上的分块，不是四个独立单元：基础部分要么整块没装，
+// 要么整块已装（不处理「装到一半」的状态）。
+//
+// 已发布后不要再改这四个文件，新增内容请放到 components/upgrade/。
+// ============================================================================
+
+DEFINE_ACTION_FUNCTION gs_base_install BEGIN
+	INCLUDE ~%mod_root%/components/base/a_system.tpa~
+	INCLUDE ~%mod_root%/components/base/b_areas.tpa~
+	INCLUDE ~%mod_root%/components/base/c_npcs.tpa~
+	INCLUDE ~%mod_root%/components/base/d_spells_items_kits.tpa~
+
+	LAF gs_marker_exists STR_VAR key = ~base~ RET gs_base_done = value END
+	ACTION_IF (gs_base_done = 1) BEGIN
+		PRINT ~[gsConfigIA] 基础修改已应用（%marker_dir%/base.mrk），跳过。~
+	END ELSE BEGIN
+		LAF a_system END
+		LAF b_areas END
+		LAF c_npcs END
+		LAF d_spells_items_kits END
+
+		LAF gs_marker_write STR_VAR key = ~base~ END
+		PRINT ~[gsConfigIA] 基础修改全部完成，已写总标记 %marker_dir%/base.mrk~
+	END
+END
