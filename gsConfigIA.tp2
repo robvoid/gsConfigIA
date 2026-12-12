@@ -3,14 +3,17 @@
 // ----------------------------------------------------------------------------
 // 结构：两个组件
 //   1. 基础修改：所有前置 mod 装好后一次性铺底（IA + gsCombatStats）
-//   2. 增量升级：此后每个版本追加的新内容，按单元（unit）打标记、逐条跳过
+//   2. 增量升级：后续版本追加的新内容，一个单元（unit）一个 .tpa
 //
-// 状态：全部靠 _gsmods_external/gsConfigIA_markers/ 下的标记文件，不看 weidu.log。
-// 因此两个组件都带 NO_LOG_RECORD —— 不会被 WeiDU 卸载，重跑安装不会回滚，
-// 已完成的单元只按标记跳过。详见 docs/architecture.md。
+// 安装状态记在 _gsmods_external/gsConfigIA_markers/ 的标记文件里。
+// 组件照常进 weidu.log：重装时 WeiDU 先卸载旧的（回滚上一次的改动；标记文件本身
+// 也是 COPY 产物，会被一起删掉），AT_UNINSTALL 再兜底清一遍，于是重装总是从
+// 干净基线全量重跑。这样单元不必自己保证幂等（"加装备"类改动不会一次叠一套）。
+// 为什么不用 NO_LOG_RECORD、以及候选的其它方案，见 docs/architecture.md。
 // ============================================================================
 
-BACKUP ~gsConfigIA/backup~
+// 备份也放到 mod 目录之外：玩家覆盖 mod 文件夹升级时不会连历史备份一起带进来
+BACKUP ~_gsmods_external/gsConfigIA_backup~
 AUTHOR ~spark_gs_gs~
 VERSION ~v0.1.0~
 
@@ -40,18 +43,25 @@ LANGUAGE
 // 组件 1：基础修改
 // ----------------------------------------------------------------------------
 BEGIN @1
-NO_LOG_RECORD
 REQUIRE_PREDICATE GAME_IS ~bg2ee eet~ @20
 REQUIRE_PREDICATE MOD_IS_INSTALLED ~ImprovedAnvil\Setup-ImprovedAnvil.tp2~ 0 @21
 REQUIRE_PREDICATE FILE_EXISTS_IN_GAME ~M_GSCS.lua~ @22
 
 LAF gs_base_install END
 
+// 被卸载（含重装前的自动卸载）时删掉 base.mrk，下次安装才会全量重跑。
+// AT_UNINSTALL 是动作，必须排在 REQUIRE_PREDICATE 之后。
+AT_UNINSTALL ~%mod_root%\lib\markers_uninstall.bat base~
+
 // ----------------------------------------------------------------------------
 // 组件 2：增量升级
 // ----------------------------------------------------------------------------
 BEGIN @2
-NO_LOG_RECORD
-REQUIRE_PREDICATE FILE_EXISTS ~%marker_dir%/base.mrk~ @23
+// 注意：REQUIRE_PREDICATE 在解析阶段就求值，那时 ALWAYS 还没跑，%marker_dir% 是空的，
+// 所以这里必须写死路径（与 lib/_core.tph 里的 marker_dir 保持一致）。
+REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
 
 LAF gs_upgrade_install END
+
+// 同上：清掉全部 upgrade.*.mrk，重装后所有单元重新应用
+AT_UNINSTALL ~%mod_root%\lib\markers_uninstall.bat upgrade~

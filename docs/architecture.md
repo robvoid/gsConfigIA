@@ -10,7 +10,8 @@
 | 1 基础修改 | 一次性铺底（系统 / 关卡 / NPC / 法术物品职业） | 已装 IA + 已装 gsCombatStats | `_gsmods_external/gsConfigIA_markers/base.mrk` |
 | 2 增量升级 | 之后每版追加的新内容，按单元逐条应用 | 已完成基础修改 | 每单元一个 `upgrade.<unit>.mrk` |
 
-两个组件都带 `NO_LOG_RECORD`（见下文「为什么」）。
+两个组件照常写进 `weidu.log`，并在卸载时（含重装前的自动卸载）清掉自己的标记，
+见下文「安装模型」。
 
 ## 目录
 
@@ -49,8 +50,9 @@ gsConfigIA/
 - 基础部分只有一个标记：a/b/c/d 只是源码分块，装的时候整块执行、整块记一个 `base.mrk`。
 - 升级单元各自一个标记，装过的跳过。
 - 放在 `_gsmods_external`（与其它 mod 的工作目录同级）而不是 `gsConfigIA/` 里：换 mod 版本、删掉旧 mod 目录再解压，标记都还在。
-- 想强制重做：删掉对应 `.mrk`（或整个 `_gsmods_external/gsConfigIA_markers/`）。注意**重跑不是幂等的**，
-  已应用过的定点补丁再叠一次可能出错，只在明确知道后果时这么做。
+- WeiDU 的 `BACKUP` 也指向 mod 目录之外（`_gsmods_external/gsConfigIA_backup/`），玩家覆盖 mod 文件夹升级时不会把历史备份一起带进来。
+- 想强制重做：在 WeiDU 里卸载对应组件再装（推荐，会顺带清标记），或直接删掉对应 `.mrk`
+  再重装——重装同样会先卸载回滚，所以不会叠加。
 - 判断逻辑集中在 `lib/_core.tph`；基础组件的唯一标记在 `components/base.tpa` 里直接查/写。
 
 ## 安装 / 升级流程
@@ -63,22 +65,64 @@ gsConfigIA/
 
 **以后每个版本**
 
-1. 把新版 `gsConfigIA/` 覆盖到游戏目录（保留 `_gsmods_external/gsConfigIA_markers/` 不动）。
-2. 运行 `Setup-gsConfigIA.exe`，选「增量升级」即可；也可以在菜单里两个都选——
-   基础组件看到 `base.mrk` 会直接跳过，升级组件只跑新单元。
-3. 已完成的单元按标记跳过，不会再动玩家已经装好的文件。
+1. 把新版 `gsConfigIA/` 覆盖到游戏目录（`_gsmods_external/` 不要动）。
+2. 运行 `Setup-gsConfigIA.exe`，只选「增量升级」。
+3. WeiDU 看到该组件已装过，会先卸载旧的（把上次改过的文件回滚），`AT_UNINSTALL`
+   随之清掉 `upgrade.*.mrk`，再重新安装——所有升级单元在干净基线上重跑一遍。
 
-## 为什么用 NO_LOG_RECORD
+前提是 gsConfigIA 能被 WeiDU 卸载，也就是它排在 mod 列表末尾。玩家之后若又装了别的 mod，
+更新 gsConfigIA 前得先卸掉那些（这是 WeiDU 的正常约束）。
 
-普通组件重装时，WeiDU 会先卸载再安装，卸载会把上次的改动**回滚**；这时标记还在，
-单元又跳过，结果就是「内容没了、标记还在」。所以这两个组件都不进 `weidu.log`：
-WeiDU 不会卸载它们，重跑安装只做「没标记的单元」，标记是唯一状态源。
+## 安装模型：为什么不用 NO_LOG_RECORD
 
-代价：
+需要防的是三种「重复安装」：玩家更新版本后重跑安装器、开发期删标记反复试装、
+前置 mod（IA / gsCombatStats）升级后重新应用。
 
-- `weidu.log` 里看不到 gsConfigIA，WeiDU 也无法单独卸载它；要彻底回退只能重装前置 mod /
-  还原备份。
-- 组件菜单里它永远显示「未安装」，每次都靠标记自我跳过，这是预期行为。
+最直接的想法是让每个单元幂等（加之前先删/先查），但查证后发现做不到通用：
+
+| 想要的操作 | 障碍 |
+|---|---|
+| 加物品：`REMOVE_CRE_ITEM` 后再 `ADD_CRE_ITEM` | 该命令删除**同名全部实例**（手册原文 "Multiple instances are removed"）。IA 原本给的多件物品会被塌成 1 件，只对「resref 完全由我们添加」的物件安全。不持有时不报错这点倒是安全的（"Does nothing if an item is not possessed"） |
+| 加效果：`DELETE_SPELL_EFFECT` 后再加 | 按 opcode 删**该文件里所有**匹配效果，会连 IA 自己挂的同 opcode 效果一起清掉；`DELETE_ITEM_EFFECT` / `DELETE_CRE_EFFECT` 同理 |
+| 先查再加 | WeiDU 没有「某 CRE 是否持有某物品 / 某 SPL 是否已有某效果」的查询函数，只能自己按偏移扫表，成本高、易错 |
+
+三个候选方案：
+
+| 方案 | 做法 | 优点 | 代价 |
+|---|---|---|---|
+| A | `NO_LOG_RECORD` + 标记，重跑只做没标记的单元 | 更新完全不需要 WeiDU 卸载，gsConfigIA 可以夹在 mod 列表中间 | 无法卸载、没有回滚；IA 升级重写文件后标记还在，修改静默丢失；单元必须幂等（上表说明做不到通用） |
+| **B（现用）** | 正常记录 + 标记 + `AT_UNINSTALL` 清标记 | 重装 = 回滚到装前 + 全量重跑，单元**不需要**幂等，多件物品也不会塌 | 更新要求 gsConfigIA 能被卸载（排在末尾）；安装期会真的回滚并重写文件 |
+| C | `NO_LOG_RECORD` + 每个单元自带快照（应用前把要改的文件备份到 `_gsmods_external/gsConfigIA_snap/<unit>/`，重跑前恢复） | 保留 A 的「不用卸载」，又能干净重跑 | 每个单元要维护「改了哪些文件」的清单，外部多存一份副本 |
+
+现在用 B。等真实内容多了、或确实需要「夹在中间也能更新」时再评估 C；A 的幂等要求在 IA 环境里
+基本不可行，不再考虑。
+
+B 的行为在 2026-12-12 用探针 tp2 在 bak 副本实测过：
+
+- 重装输出 `Removing old installation of [...] first` → `Will uninstall 2 files` → `Uninstalled 2 files`；
+- `AT_UNINSTALL` 指向的 .bat 收到参数并删标记（两次安装日志里出现两次 `arg=base`，第二次正是重装时的卸载阶段）；
+- 新安装开头打印 `PROBE: marker ABSENT at install start`，确认标记在安装前已被清掉；
+- 安装中途报错回滚时 `AT_UNINSTALL` 同样触发，失败不会留下过期标记。
+
+两个实现细节：
+
+- 标记文件是本组件 `COPY` 出来的，所以 WeiDU 卸载时本来就会把它们一起删掉（实测重装时
+  `Will uninstall 1 files` 指的就是那个 `.mrk`）；`AT_UNINSTALL` 是兜底——比如玩家删了
+  `_gsmods_external/gsConfigIA_backup/`、WeiDU 无法正常回滚时，仍然能保证「卸载后没有残留标记」。
+- `commandToRun` 由系统执行、工作目录是游戏目录，所以 `.bat` 里用相对路径
+  `_gsmods_external\gsConfigIA_markers\...`；参数 `base` / `upgrade` 决定清哪个范围。
+- 不能用 `AT_UNINSTALL_EXIT`：它在整轮 WeiDU 结束时才执行，重装场景下会排在**新安装之后**，
+  把刚写好的标记删掉。
+
+## 两个 WeiDU 解析期的坑（已踩）
+
+- **`REQUIRE_PREDICATE` 必须是组件里的第一条语句**，前面不能有任何动作（`AT_UNINSTALL`、
+  `PRINT` 都不行），否则报 `PARSE ERROR ... at REQUIRE_PREDICATE`。所以 `AT_UNINSTALL`
+  写在组件的最后。
+- **`REQUIRE_PREDICATE` 在解析阶段就求值**，那时 `ALWAYS` 还没执行，`%marker_dir%` 这类变量
+  是空字符串，`FILE_EXISTS ~%marker_dir%/base.mrk~` 会恒假（同一条路径放在 `ACTION_IF` 里
+  就正常）。所以断言里要写死字面路径 `~_gsmods_external/gsConfigIA_markers/base.mrk~`，
+  与 `lib/_core.tph` 的 `marker_dir` 保持一致。
 
 ## 新增内容
 
@@ -87,7 +131,8 @@ WeiDU 不会卸载它们，重跑安装只做「没标记的单元」，标记�
 1. 复制 `components/upgrade/_TEMPLATE.tpa` 为 `uNNN_<名字>.tpa`，函数名与文件同名。
 2. 在 `components/upgrade.tpa` 的 `INCLUDE` 与 `ACTION_FOR_EACH` 清单里各加一行
    （顺序即执行顺序）。
-3. 发布后**不要改这个文件**：要修正/补偿就再新建一个单元。
+3. 每次重装所有升级单元都会重跑，所以改已发布的单元是允许的（不会叠加）。但如果某一步
+   天生不可重复（例如往 `dialog.tlk` 追加字符串），仍然应该新建单元、不要改旧的。
 
 **基础单元**
 
@@ -96,9 +141,10 @@ WeiDU 不会卸载它们，重跑安装只做「没标记的单元」，标记�
 
 ## 已知边界
 
-- 当前四个基础单元与 `u001_placeholder` 都是占位（只打印一行）。如果在填入正式内容之前
-  先装过一次，标记已经写下；正式填内容前请先删掉 `_gsmods_external/gsConfigIA_markers/` 再装，
-  否则对应单元会被整块跳过。
+- 当前四个基础单元与 `u001_placeholder` 都是占位（只打印一行）。填入正式内容后直接重装即可：
+  重装会先卸载回滚并清掉标记，不会因为「占位时写下的标记」被跳过。
+- gsConfigIA 要排在 mod 列表最后：更新时 WeiDU 需要能卸载它。之后又装了别的 mod 时，
+  更新前要先卸掉那些。
 - IA 判定用 `MOD_IS_INSTALLED ~ImprovedAnvil\Setup-ImprovedAnvil.tp2~ 0`，依赖 tp2 的相对路径；
   如果 IA 换了目录名/安装器名，需要同步改 `gsConfigIA.tp2`。
 - gsCombatStats 判定用 `FILE_EXISTS_IN_GAME ~M_GSCS.lua~`（override 里的核心 Lua）。

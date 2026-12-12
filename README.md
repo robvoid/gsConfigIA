@@ -3,10 +3,11 @@
 在 Improved Anvil 环境上叠加的自定义修改，采用「基础 + 增量升级」两层结构：
 
 - **基础修改**：前置 mod（Improved Anvil、gsCombatStats）装好后一次性铺底。
-- **增量升级**：后续版本追加内容，按单元（unit）逐个打标记、跳过已完成部分。
+- **增量升级**：后续版本追加内容，按单元（unit）逐个打标记。
 
-升级时只需把新版目录覆盖到游戏目录并重新运行安装器，不必卸载玩家已有的 mod。
-状态全部记录在游戏目录下 `_gsmods_external/gsConfigIA_markers/`，细节见 [docs/architecture.md](docs/architecture.md)。
+升级时只需把新版目录覆盖到游戏目录并重新运行安装器，不必手动卸载玩家已有的 mod——
+WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
+`_gsmods_external/gsConfigIA_markers/`，设计细节见 [docs/architecture.md](docs/architecture.md)。
 
 ## 安装
 
@@ -15,5 +16,7 @@
 
 ## 注意
 
-两个组件都是 `NO_LOG_RECORD`：不写入 `weidu.log`，WeiDU 无法单独卸载它们。
-这是为了让重跑安装不回滚已应用的改动。要彻底回退请重装前置 mod / 还原备份。
+- **gsConfigIA 要排在 mod 列表最后**：更新时 WeiDU 需要能卸载它，它会先回滚上一次的改动、
+  清掉标记，再全量重装。之后又装了别的 mod 的话，更新前得先卸掉那些。
+- 每次重装所有单元都会重跑一遍，属于预期行为（保证结果总是从干净基线得出，不会重复叠加）。
+- 备份在 `_gsmods_external/gsConfigIA_backup/`，不在 mod 目录里，覆盖升级不会丢。
