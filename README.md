@@ -11,8 +11,11 @@ WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
 
 ## 安装
 
-1. 装好前置：Improved Anvil、gsCombatStats 及其它 mod。
-2. 运行 `Setup-gsConfigIA.exe`，先选「基础修改」，再选「增量升级」。
+1. 把仓库里的 **`gsConfigIA/` 目录**（mod 本体，不是仓库根）拷进游戏目录。
+2. 装好前置：Improved Anvil、gsCombatStats 及其它 mod。
+3. 运行 `Setup-gsConfigIA.exe`，先选「基础修改」，再选「增量升级」。
+
+仓库根只放 `README.md`、`LICENSE`、`docs/` 与 git 配置；`gsConfigIA/` 之外的东西都不用装进游戏。
 
 ## 注意
 

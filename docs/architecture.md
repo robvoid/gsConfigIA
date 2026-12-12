@@ -15,26 +15,35 @@
 
 ## 目录
 
+仓库根只放文档与仓库配置，mod 本体在 `gsConfigIA/` 子目录里（与 workspace 里
+`Hunyuan_Monk/c4Monk` 的结构一致）——发布/安装时把 **`gsConfigIA/` 这个目录**整个拷进游戏目录。
+
 ```
-gsConfigIA/
-├── gsConfigIA.tp2          # 入口：两个组件 + 前置条件
-├── lib/
-│   ├── _core.tph           # 标记读写 + 单元调度（gs_marker_* / gs_apply_unit）
-│   └── blank.mrk           # 标记源文件（空文件）
-├── components/
-│   ├── base.tpa            # 基础编排：查 base.mrk，按顺序跑四个单元
-│   ├── base/
-│   │   ├── a_system.tpa            # a. 游戏系统（dialog.tlk / 字体 / InfinityUI 图鉴）
-│   │   ├── b_areas.tpa             # b. 关卡（遭遇 / 奖励 / 战斗）
-│   │   ├── c_npcs.tpa              # c. NPC（基础职业 / 属性）
-│   │   └── d_spells_items_kits.tpa # d. 法术 / 物品 / 职业
-│   ├── upgrade.tpa         # 升级编排：按清单跑 upgrade/ 下的单元
-│   └── upgrade/
-│       ├── _TEMPLATE.tpa   # 新单元模板（不在清单里，不会被安装）
-│       └── u001_placeholder.tpa
-├── lang/schinese/{setup,game}.tra
-├── font/ lua/ dlg/ baf/ spl/ itm/ cre/ eff/ 2da/ ui/   # 资源目录
-└── docs/architecture.md
+<仓库根>/
+├── README.md
+├── LICENSE
+├── .gitattributes /.gitignore
+├── docs/
+│   └── architecture.md
+└── gsConfigIA/             # ← mod 本体，整个目录拷进游戏目录
+    ├── gsConfigIA.tp2      # 入口：两个组件 + 前置条件
+    ├── lib/
+    │   ├── _core.tph       # 标记读写 + 单元调度（gs_marker_* / gs_apply_unit）
+    │   ├── blank.mrk       # 标记源文件（空文件）
+    │   └── markers_uninstall.bat   # AT_UNINSTALL 钩子：卸载时清标记
+    ├── components/
+    │   ├── base.tpa        # 基础编排：查 base.mrk，按顺序跑四个单元
+    │   ├── base/
+    │   │   ├── a_system.tpa            # a. 游戏系统（dialog.tlk / 字体 / InfinityUI 图鉴）
+    │   │   ├── b_areas.tpa             # b. 关卡（遭遇 / 奖励 / 战斗）
+    │   │   ├── c_npcs.tpa              # c. NPC（基础职业 / 属性）
+    │   │   └── d_spells_items_kits.tpa # d. 法术 / 物品 / 职业
+    │   ├── upgrade.tpa     # 升级编排：按清单跑 upgrade/ 下的单元
+    │   └── upgrade/
+    │       ├── _TEMPLATE.tpa   # 新单元模板（不在清单里，不会被安装）
+    │       └── u001_placeholder.tpa
+    ├── lang/schinese/{setup,game}.tra
+    └── font/ lua/ dlg/ baf/ spl/ itm/ cre/ eff/ 2da/ ui/   # 资源目录
 ```
 
 ## 标记协议
