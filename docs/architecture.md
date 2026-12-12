@@ -29,19 +29,25 @@
     ├── gsConfigIA.tp2      # 入口：两个组件 + 前置条件
     ├── lib/
     │   ├── _core.tph       # 标记读写 + 单元调度（gs_marker_* / gs_apply_unit）
+    │   ├── ia_bestiary.tph # 图鉴行数据（由 scripts/gen_ia_bestiary_tph.py 生成，勿手改）
     │   ├── blank.mrk       # 标记源文件（空文件）
     │   └── markers_uninstall.bat   # AT_UNINSTALL 钩子：卸载时清标记
     ├── components/
-    │   ├── base.tpa        # 基础编排：查 base.mrk，按顺序跑四个单元
+    │   ├── base.tpa        # 基础编排：查 base.mrk，按顺序跑五个单元
     │   ├── base/
-    │   │   ├── a_system.tpa            # a. 游戏系统（dialog.tlk / 字体 / InfinityUI 图鉴）
+    │   │   ├── a_system.tpa            # a. 游戏系统（dialog.tlk / 字体）
     │   │   ├── b_areas.tpa             # b. 关卡（遭遇 / 奖励 / 战斗）
     │   │   ├── c_npcs.tpa              # c. NPC（基础职业 / 属性）
-    │   │   └── d_spells_items_kits.tpa # d. 法术 / 物品 / 职业
+    │   │   ├── d_spells_items_kits.tpa # d. 法术 / 物品 / 职业
+    │   │   └── e_bestiary.tpa          # e. InfinityUI 图鉴补 IA 怪物
     │   ├── upgrade.tpa     # 升级编排：按清单跑 upgrade/ 下的单元
     │   └── upgrade/
     │       ├── _TEMPLATE.tpa   # 新单元模板（不在清单里，不会被安装）
     │       └── u001_placeholder.tpa
+    ├── data/ia_bestiary.csv    # 图鉴条目清单（人工维护的唯一数据源）
+    ├── scripts/
+    │   ├── gen_ia_bestiary_tph.py   # CSV -> lib/ia_bestiary.tph
+    │   └── audit_ia_bestiary.py     # 静态自检（字段/重名/与生成物同步/游戏目录核对）
     ├── lang/schinese/{setup,game}.tra
     └── font/ lua/ dlg/ baf/ spl/ itm/ cre/ eff/ 2da/ ui/   # 资源目录
 ```
@@ -132,6 +138,23 @@ B 的行为在 2026-12-12 用探针 tp2 在 bak 副本实测过：
   是空字符串，`FILE_EXISTS ~%marker_dir%/base.mrk~` 会恒假（同一条路径放在 `ACTION_IF` 里
   就正常）。所以断言里要写死字面路径 `~_gsmods_external/gsConfigIA_markers/base.mrk~`，
   与 `lib/_core.tph` 的 `marker_dir` 保持一致。
+
+**图鉴数据（e_bestiary）**
+
+数据是「CSV + 生成器」两条腿，改内容只动 CSV：
+
+```
+data/ia_bestiary.csv  --gen-->  lib/ia_bestiary.tph  --安装期-->  override/M_RGBST1.lua
+（resref/分类/描述/图帧）        （141 段读 CRE + 追加）          （rgBeasts2 末尾 141 行）
+```
+
+- `python gsConfigIA/scripts/gen_ia_bestiary_tph.py` 重新生成 `.tph`（产物提交）；
+  `python gsConfigIA/scripts/audit_ia_bestiary.py <游戏目录>` 自检字段、重名、与生成物是否同步。
+- 安装期只读 CRE（`READ_LONG 0x08` 名字、`0x14` XP、`0x26` HP、`0x48` AC…），
+  分类/描述走 `RESOLVE_STR_REF (@tra)`，**不写死任何 strref**。
+- 同名多形态按 XP 最大者取代表 CRE（IA 的脚本刷怪常带 0 XP）。
+- `grp` / `desc` 一定是带引号的字符串，UI 那边先做 `string.find(grp, "RGG")`。
+- 卸载靠 WeiDU 对 `M_RGBST1.lua` 的备份还原；`-- GSIA-BEGIN/END` 只是重复安装的守卫与标记。
 
 ## 新增内容
 

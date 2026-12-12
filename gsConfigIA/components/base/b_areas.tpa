@@ -17,4 +17,13 @@
 
 DEFINE_ACTION_FUNCTION b_areas BEGIN
 	PRINT ~[gsConfigIA] base/b_areas：游戏关卡修改（占位，未做实际改动）~
+
+	//香格拉，地狱，狄摩高根位置
+	ACTION_FOR_EACH script IN ~shangalr~ ~cut85b~ ~s!cutdmi~ BEGIN
+		COPY_EXISTING ~%script%.bcs~ override
+			DECOMPILE_AND_PATCH BEGIN
+				REPLACE_TEXTUALLY ~Player\([1-6]\)~ ~PartySlot\1~
+			END
+			BUT_ONLY
+	END
 END

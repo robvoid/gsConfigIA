@@ -40,6 +40,8 @@
 *.tra text eol=crlf
 *.2da text eol=crlf
 *.ids text eol=crlf
+*.csv text eol=crlf
+*.py  text eol=crlf
 *.ini text eol=crlf
 *.bat text eol=crlf
 *.lua text eol=crlf

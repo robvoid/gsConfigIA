@@ -15,6 +15,7 @@ DEFINE_ACTION_FUNCTION gs_base_install BEGIN
 	INCLUDE ~%mod_root%/components/base/b_areas.tpa~
 	INCLUDE ~%mod_root%/components/base/c_npcs.tpa~
 	INCLUDE ~%mod_root%/components/base/d_spells_items_kits.tpa~
+	INCLUDE ~%mod_root%/components/base/e_bestiary.tpa~
 
 	LAF gs_marker_exists STR_VAR key = ~base~ RET gs_base_done = value END
 	ACTION_IF (gs_base_done = 1) BEGIN
@@ -24,6 +25,7 @@ DEFINE_ACTION_FUNCTION gs_base_install BEGIN
 		LAF b_areas END
 		LAF c_npcs END
 		LAF d_spells_items_kits END
+		LAF e_bestiary END
 
 		LAF gs_marker_write STR_VAR key = ~base~ END
 		PRINT ~[gsConfigIA] 基础修改全部完成，已写总标记 %marker_dir%/base.mrk~

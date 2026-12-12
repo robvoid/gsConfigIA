@@ -17,4 +17,17 @@
 
 DEFINE_ACTION_FUNCTION d_spells_items_kits BEGIN
 	PRINT ~[gsConfigIA] base/d_spells_items_kits：法术/物品/职业修改（占位，未做实际改动）~
+
+	//许愿 RVE新增战前buff选项
+	ACTION_IF FILE_EXISTS_IN_GAME ~wish25.dlg~ BEGIN
+		COMPILE EVALUATE_BUFFER ~%mod_root%/dlg/pre_wish.d~
+  	END
+
+  	ACTION_IF FILE_EXISTS_IN_GAME ~IASPY4.dlg~ BEGIN
+		COMPILE EVALUATE_BUFFER ~%mod_root%/dlg/pre_rve.d~
+  	END
+
+  	//连锁意外8小时
+	COPY_EXISTING spwi908.spl override
+		LPF ALTER_EFFECT INT_VAR match_duration=4700 duration=2350 END
 END
