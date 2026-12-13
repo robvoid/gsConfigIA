@@ -154,6 +154,14 @@ data/ia_bestiary.csv  --gen-->  lib/ia_bestiary.tph  --安装期-->  override/M_
   分类/描述走 `RESOLVE_STR_REF (@tra)`，**不写死任何 strref**。
 - 同名多形态按 XP 最大者取代表 CRE（IA 的脚本刷怪常带 0 XP）。
 - `grp` / `desc` 一定是带引号的字符串，UI 那边先做 `string.find(grp, "RGG")`。
+- `pic` 是共享图集 `override/RGDBST2.BAM`（259 帧，0–258）的帧号，`img` 恒为 `RGDBST2`。
+  帧号按代表 CRE 的**动画 ID**（`CRE 0x28`，查 `override/animate.ids`）来定，不是按名字猜：
+  同动画 = 进游戏长同一个样子。对照（帧 → 原版怪）就直接读原表每行的 `cre='…' --注释`。
+  容易踩的几个：`GOLEM_CLAY 0x7F07` → 80（黏土/石魔像，不是 76 肉躯魔像）、
+  `GITHYANKI 0x7F14` → 70、`RAT 0xC300` → 134、`MARILITH 0xE090` → 33、
+  `ANIMATED_PLATE_*`（骷髅王一家） → 75 活动铠甲、`BONEBAT 0xE294` → 188、
+  `SKELETON_FIEND 0xEB20` → 189、`OROG_SHAMAN 0xE279` → 130。
+  原表没有对应类型时（半兽人、矮人、猫、魔法眼…）才借最接近的帧。
 - 卸载靠 WeiDU 对 `M_RGBST1.lua` 的备份还原；`-- GSIA-BEGIN/END` 只是重复安装的守卫与标记。
 
 ## 新增内容
