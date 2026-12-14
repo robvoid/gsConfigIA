@@ -38,7 +38,7 @@
     │   │   ├── a_system.tpa            # a. 游戏系统（dialog.tlk / 字体）
     │   │   ├── b_areas.tpa             # b. 关卡（遭遇 / 奖励 / 战斗）
     │   │   ├── c_npcs.tpa              # c. NPC（基础职业 / 属性）
-    │   │   ├── d_spells_items_kits.tpa # d. 法术 / 物品 / 职业
+    │   │   ├── d_spells_items_kits.tpa # d. 法术 / 物品 / 职业（含 SibelNPC 物品削弱）
     │   │   └── e_bestiary.tpa          # e. InfinityUI 图鉴补 IA 怪物
     │   ├── upgrade.tpa     # 升级编排：按清单跑 upgrade/ 下的单元
     │   └── upgrade/
@@ -172,6 +172,20 @@ data/ia_bestiary.csv  --gen-->  lib/ia_bestiary.tph  --安装期-->  override/M_
   原表没有对应类型时（半兽人、矮人、猫、魔法眼…）才借最接近的帧。
 - 卸载靠 WeiDU 对 `M_RGBST1.lua` 的备份还原；`-- GSIA-BEGIN/END` 只是重复安装的守卫与标记。
 
+**物品削弱（d_spells_items_kits → d_sibel_item_nerf）**
+
+SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓库根）改数值，另外 22 件只把
+描述里手写的「可使用者 / 不可使用者」段剥掉（EE 的物品面板本来就会自己列可用职业）。
+
+- 整段以 `FILE_EXISTS_IN_GAME ~S!sblu01.itm~` 为门：没装 SibelNPC 就整段跳过（不 FATAL）。
+- 武器只改扩展头 0 的 `0x16` 骰面 / `0x18` 骰数 / `0x1a` 伤害加值；效果类改 `param1`，
+  而且要**同时匹配旧值**（`gs_sibel_set_param`）——锤斧的扩展头里躺着两条 `opcode 12`
+  （+20 钝击 与 10d6 暴击），只按 opcode 改会误伤后者。
+- 描述换新文本用 `SAY DESC @2601xxxx`（game.tra 里的键），剥段用
+  `GET_STRREF` → `INNER_PATCH_SAVE` → `REPLACE_TEXTUALLY` → `SAY_EVALUATED`，正则只吃
+  「标题行 + 紧跟的缩进行」，所以 `S!srin02` 段后的「需求: 智慧19」会留下。
+- 西贝尔专属三件（`S!sblu01/02/05`）保留手写段，只改数值。
+
 ## 新增内容
 
 **升级单元（推荐）**
@@ -189,8 +203,8 @@ data/ia_bestiary.csv  --gen-->  lib/ia_bestiary.tph  --安装期-->  override/M_
 
 ## 已知边界
 
-- 当前四个基础单元与 `u001_placeholder` 都是占位（只打印一行）。填入正式内容后直接重装即可：
-  重装会先卸载回滚并清掉标记，不会因为「占位时写下的标记」被跳过。
+- 基础单元 a/b/c/d/e 已陆续填入正式内容，只有 `u001_placeholder` 还是占位（只打印一行）。
+  继续往基础里填内容时直接重装即可：重装会先卸载回滚并清掉标记，不会因为「占位时写下的标记」被跳过。
 - gsConfigIA 要排在 mod 列表最后：更新时 WeiDU 需要能卸载它。之后又装了别的 mod 时，
   更新前要先卸掉那些。
 - IA 判定用 `MOD_IS_INSTALLED ~ImprovedAnvil\Setup-ImprovedAnvil.tp2~ 0`，依赖 tp2 的相对路径；

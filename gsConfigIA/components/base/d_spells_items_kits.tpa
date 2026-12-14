@@ -1,33 +1,286 @@
 // ============================================================================
 // 基础 D：法术 / 物品 / 职业修改
 // ----------------------------------------------------------------------------
-// 计划内容（占位，实际内容后续填充）：
-//   1) 法术数据调整
-//      - 只改指定字段：LPF ALTER_EFFECT / CLONE_EFFECT，避免整只 SPL 覆盖
-//      - SPL 源文件放 spl/，需要新建时再 COPY 进 override
-//   2) 物品数据调整
-//      - 重点是 SibelNPC 引入的超模物品：统一改 power/伤害/免疫/可用性，
-//        丢进 override 前先留一份改动清单
-//   3) 职业（kit）调整
-//      - 宗派表字段/CLAB 定点修改；注意 kitlist.2da 与 CLAB 的双向一致
+// 内容：
+//   1) 法术数据调整 —— 连锁意外 8 小时；投愿 / RVE 的战前 buff 选项
+//   2) 物品数据调整 —— SibelNPC 超模物品削弱 + 手写「使用者」段剥离
+//      （方案与逐件对照见仓库根 SibelNPC-物品削弱代码方案.md）
+//   3) 职业（kit）调整 —— 暂空
 //
 // 本文件只在基础部分整体应用时跑一次（整体标记 base.mrk）。已发布后不要改本文件，
 // 新改动请新建 components/upgrade/uNNN_*.tpa。
 // ============================================================================
 
+// ----------------------------------------------------------------------------
+// 物品削弱用到的三个 patch 函数
+// ----------------------------------------------------------------------------
+
+// 剥掉鉴定描述里手写的「可使用者 / 不可使用者」段。
+// 只吃「标题行 + 紧跟的缩进行」，段后若还有别的行（S!srin02 的「需求: 智慧19」）
+// 保留不动。也有物品同时写了两个段（S!srin01 先「可使用者」再「不可使用者」），
+// 所以中文那条跑两遍。
+DEFINE_PATCH_FUNCTION gs_sibel_strip_usable BEGIN
+	READ_SLONG 0x54 gs_sibel_ref
+	PATCH_IF (gs_sibel_ref >= 0) BEGIN
+		GET_STRREF gs_sibel_ref gs_sibel_desc
+		INNER_PATCH_SAVE gs_sibel_desc ~%gs_sibel_desc%~ BEGIN
+			REPLACE_TEXTUALLY ~%LNL%*\(不可使用者\|可使用者\)[：:]\(%LNL%[ ][ ]*.*\)*~ ~~
+			REPLACE_TEXTUALLY ~%LNL%*\(不可使用者\|可使用者\)[：:]\(%LNL%[ ][ ]*.*\)*~ ~~
+			REPLACE_TEXTUALLY ~%LNL%*[Uu]sable [Bb]y[：:]\(%LNL%[ ][ ]*.*\)*~ ~~
+		END
+		SAY_EVALUATED 0x54 ~%gs_sibel_desc%~
+		PATCH_PRINT ~[gsConfigIA] %SOURCE_FILE%：手写可用性段已处理（描述里没有该段时内容不变）~
+	END ELSE BEGIN
+		PATCH_PRINT ~[gsConfigIA] %SOURCE_FILE%：无鉴定描述（0x54 = -1），跳过剥离~
+	END
+END
+
+// 在「装备效果块」范围内，把 opcode 命中且 param1 命中的那条的 param1 改成 new_p1。
+// param1 也要匹配，否则会误改同 opcode 的其它条目（比如 saxe02 里有两条 op 12）。
+DEFINE_PATCH_FUNCTION gs_sibel_set_param
+	INT_VAR
+		opcode = 0
+		match_p1 = 0
+		new_p1 = 0
+BEGIN
+	READ_LONG  0x6a gs_sibel_fb_off
+	READ_SHORT 0x70 gs_sibel_fb_cnt
+	FOR (gs_sibel_i = 0; gs_sibel_i < gs_sibel_fb_cnt; gs_sibel_i = gs_sibel_i + 1) BEGIN
+		READ_SHORT (gs_sibel_fb_off + 0x00 + (gs_sibel_i * 0x30)) gs_sibel_op
+		PATCH_IF (gs_sibel_op = opcode) BEGIN
+			READ_LONG (gs_sibel_fb_off + 0x04 + (gs_sibel_i * 0x30)) gs_sibel_p1
+			PATCH_IF (gs_sibel_p1 = match_p1) BEGIN
+				WRITE_LONG (gs_sibel_fb_off + 0x04 + (gs_sibel_i * 0x30)) new_p1
+			END
+		END
+	END
+	PATCH_PRINT ~[gsConfigIA] %SOURCE_FILE%：opcode %opcode% 的 param1 %match_p1% -> %new_p1%~
+END
+
+// 锤斧的 +20 钝击不是装备效果块，而在扩展头 0 的命中效果块里（索引 11~17），
+// 同段落还有一条 10d6 暴击伤害（op 12 / param1 = 5），必须靠 param1 区分。
+DEFINE_PATCH_FUNCTION gs_sibel_saxe02_crush BEGIN
+	READ_LONG  0x64 gs_sibel_ext
+	READ_LONG  0x6a gs_sibel_fb_off
+	READ_SHORT (gs_sibel_ext + 0x20) gs_sibel_idx
+	READ_SHORT (gs_sibel_ext + 0x1e) gs_sibel_cnt
+	FOR (gs_sibel_i = gs_sibel_idx; gs_sibel_i < (gs_sibel_idx + gs_sibel_cnt); gs_sibel_i = gs_sibel_i + 1) BEGIN
+		READ_SHORT (gs_sibel_fb_off + 0x00 + (gs_sibel_i * 0x30)) gs_sibel_op
+		PATCH_IF (gs_sibel_op = 12) BEGIN
+			READ_LONG (gs_sibel_fb_off + 0x04 + (gs_sibel_i * 0x30)) gs_sibel_p1
+			PATCH_IF (gs_sibel_p1 = 20) BEGIN
+				WRITE_LONG (gs_sibel_fb_off + 0x04 + (gs_sibel_i * 0x30)) 10
+			END
+		END
+	END
+	PATCH_PRINT ~[gsConfigIA] %SOURCE_FILE%：附加钝击伤害 +20 -> +10~
+END
+
+// ----------------------------------------------------------------------------
+// 物品削弱主函数
+// ----------------------------------------------------------------------------
+// 15 件改数值（其中 3 件西贝尔专属只改数值、保留「可使用者: 西贝尔」），
+// 另 22 件只剥手写可用性段。数值改动一律按 param1 定位、不按块序号，
+// 这样 IA / SibelNPC 小改版后也不会改错条目。
+DEFINE_ACTION_FUNCTION d_sibel_item_nerf BEGIN
+	// SibelNPC 是可选前置：没装就直接跳过（COPY_EXISTING 找不到文件会 FATAL）
+	ACTION_IF (FILE_EXISTS_IN_GAME ~S!sblu01.itm~) BEGIN
+		PRINT ~[gsConfigIA] base/d：SibelNPC 物品削弱 + 手写可用性段剥离~
+
+		// ==== 一、改数值 + 换描述 ==========================================
+
+		// ---- 皇后棍棒 2D6+2 -> 1D8+2（西贝尔专属，保留手写段）----
+		COPY_EXISTING ~S!sblu01.itm~ ~override~
+			SAY DESC @26010503
+			READ_LONG 0x64 ext_off
+			READ_BYTE  (ext_off + 0x16) old_sides
+			READ_BYTE  (ext_off + 0x18) old_thrown
+			READ_SHORT (ext_off + 0x1a) old_bonus
+			WRITE_BYTE  (ext_off + 0x16) 8
+			WRITE_BYTE  (ext_off + 0x18) 1
+			WRITE_SHORT (ext_off + 0x1a) 2
+			PATCH_PRINT ~[gsConfigIA] %SOURCE_FILE%：伤害 %old_thrown%D%old_sides%+%old_bonus% -> 1D8+2~
+
+		// ---- 国王棍棒 5D6+5 -> 2D8+5（西贝尔专属，保留手写段）----
+		COPY_EXISTING ~S!sblu02.itm~ ~override~
+			SAY DESC @26010505
+			READ_LONG 0x64 ext_off
+			READ_BYTE  (ext_off + 0x16) old_sides
+			READ_BYTE  (ext_off + 0x18) old_thrown
+			READ_SHORT (ext_off + 0x1a) old_bonus
+			WRITE_BYTE  (ext_off + 0x16) 8
+			WRITE_BYTE  (ext_off + 0x18) 2
+			WRITE_SHORT (ext_off + 0x1a) 5
+			PATCH_PRINT ~[gsConfigIA] %SOURCE_FILE%：伤害 %old_thrown%D%old_sides%+%old_bonus% -> 2D8+5~
+
+		// ---- 野蛮人的梦想：物理伤害抗性 20% -> 10%（op 86/87/88/89 四条）----
+		COPY_EXISTING ~S!schan1.itm~ ~override~
+			SAY DESC @26010566
+			LPF gs_sibel_set_param INT_VAR opcode=86 match_p1=20 new_p1=10 END
+			LPF gs_sibel_set_param INT_VAR opcode=87 match_p1=20 new_p1=10 END
+			LPF gs_sibel_set_param INT_VAR opcode=88 match_p1=20 new_p1=10 END
+			LPF gs_sibel_set_param INT_VAR opcode=89 match_p1=20 new_p1=10 END
+
+		// ---- 大马士革钢刀 2D12+5 -> 2D6+6 ----
+		COPY_EXISTING ~S!ssw01.itm~ ~override~
+			SAY DESC @26010579
+			READ_LONG 0x64 ext_off
+			READ_BYTE  (ext_off + 0x16) old_sides
+			READ_SHORT (ext_off + 0x1a) old_bonus
+			WRITE_BYTE  (ext_off + 0x16) 6
+			WRITE_SHORT (ext_off + 0x1a) 6
+			PATCH_PRINT ~[gsConfigIA] %SOURCE_FILE%：伤害 2D%old_sides%+%old_bonus% -> 2D6+6~
+			LPF gs_sibel_strip_usable END
+
+		// ---- 强化的力量之杖+5 2D6+5 -> 2D4+5 ----
+		COPY_EXISTING ~S!sstaf1.itm~ ~override~
+			SAY DESC @26010581
+			READ_LONG 0x64 ext_off
+			READ_BYTE (ext_off + 0x16) old_sides
+			WRITE_BYTE (ext_off + 0x16) 4
+			PATCH_PRINT ~[gsConfigIA] %SOURCE_FILE%：伤害 2D%old_sides%+5 -> 2D4+5~
+			LPF gs_sibel_strip_usable END
+
+		// ---- 白霜之棍 +5 2D6+5 -> 1D8+5 ----
+		COPY_EXISTING ~S!sblu03.itm~ ~override~
+			SAY DESC @26010583
+			READ_LONG 0x64 ext_off
+			READ_BYTE (ext_off + 0x16) old_sides
+			READ_BYTE (ext_off + 0x18) old_thrown
+			WRITE_BYTE (ext_off + 0x16) 8
+			WRITE_BYTE (ext_off + 0x18) 1
+			PATCH_PRINT ~[gsConfigIA] %SOURCE_FILE%：伤害 %old_thrown%D%old_sides%+5 -> 1D8+5~
+			LPF gs_sibel_strip_usable END
+
+		// ---- 装饰的玫瑰之刃 +5 2D8+5 -> 1D10+5 ----
+		COPY_EXISTING ~S!ssw02.itm~ ~override~
+			SAY DESC @26010591
+			READ_LONG 0x64 ext_off
+			READ_BYTE (ext_off + 0x16) old_sides
+			READ_BYTE (ext_off + 0x18) old_thrown
+			WRITE_BYTE (ext_off + 0x16) 10
+			WRITE_BYTE (ext_off + 0x18) 1
+			PATCH_PRINT ~[gsConfigIA] %SOURCE_FILE%：伤害 %old_thrown%D%old_sides%+5 -> 1D10+5~
+			LPF gs_sibel_strip_usable END
+
+		// ---- 晨星 +5 3D4+5 -> 2D4+6 ----
+		COPY_EXISTING ~S!sblu04.itm~ ~override~
+			SAY DESC @26010595
+			READ_LONG 0x64 ext_off
+			READ_BYTE  (ext_off + 0x18) old_thrown
+			READ_SHORT (ext_off + 0x1a) old_bonus
+			WRITE_BYTE  (ext_off + 0x18) 2
+			WRITE_SHORT (ext_off + 0x1a) 6
+			PATCH_PRINT ~[gsConfigIA] %SOURCE_FILE%：伤害 %old_thrown%D4+%old_bonus% -> 2D4+6~
+			LPF gs_sibel_strip_usable END
+
+		// ---- 国王棍棒(+4) 3D6+4 -> 1D10+4（西贝尔专属，保留手写段）----
+		COPY_EXISTING ~S!sblu05.itm~ ~override~
+			SAY DESC @26010617
+			READ_LONG 0x64 ext_off
+			READ_BYTE (ext_off + 0x16) old_sides
+			READ_BYTE (ext_off + 0x18) old_thrown
+			WRITE_BYTE (ext_off + 0x16) 10
+			WRITE_BYTE (ext_off + 0x18) 1
+			PATCH_PRINT ~[gsConfigIA] %SOURCE_FILE%：伤害 %old_thrown%D%old_sides%+4 -> 1D10+4~
+
+		// ---- 凋零长矛 +5 2D6+5 -> 1D10+5 ----
+		COPY_EXISTING ~S!sspe01.itm~ ~override~
+			SAY DESC @26010626
+			READ_LONG 0x64 ext_off
+			READ_BYTE (ext_off + 0x16) old_sides
+			READ_BYTE (ext_off + 0x18) old_thrown
+			WRITE_BYTE (ext_off + 0x16) 10
+			WRITE_BYTE (ext_off + 0x18) 1
+			PATCH_PRINT ~[gsConfigIA] %SOURCE_FILE%：伤害 %old_thrown%D%old_sides%+5 -> 1D10+5~
+			LPF gs_sibel_strip_usable END
+
+		// ---- 炽热熔岩之斧 +5 2D8+5 -> 1D10+5 ----
+		COPY_EXISTING ~S!saxe01.itm~ ~override~
+			SAY DESC @26010630
+			READ_LONG 0x64 ext_off
+			READ_BYTE (ext_off + 0x16) old_sides
+			READ_BYTE (ext_off + 0x18) old_thrown
+			WRITE_BYTE (ext_off + 0x16) 10
+			WRITE_BYTE (ext_off + 0x18) 1
+			PATCH_PRINT ~[gsConfigIA] %SOURCE_FILE%：伤害 %old_thrown%D%old_sides%+5 -> 1D10+5~
+			LPF gs_sibel_strip_usable END
+
+		// ---- 锤斧 +5: 破险者的梦想：+20 钝击 -> +10（主攻击 1D8+5 不变）----
+		COPY_EXISTING ~S!saxe02.itm~ ~override~
+			SAY DESC @26060636
+			LPF gs_sibel_saxe02_crush END
+			LPF gs_sibel_strip_usable END
+
+		// ---- 湖岸行者的梦想 +5 2D8+5 -> 1D10+5 ----
+		COPY_EXISTING ~S!saxe03.itm~ ~override~
+			SAY DESC @26060654
+			READ_LONG 0x64 ext_off
+			READ_BYTE (ext_off + 0x16) old_sides
+			READ_BYTE (ext_off + 0x18) old_thrown
+			WRITE_BYTE (ext_off + 0x16) 10
+			WRITE_BYTE (ext_off + 0x18) 1
+			PATCH_PRINT ~[gsConfigIA] %SOURCE_FILE%：伤害 %old_thrown%D%old_sides%+5 -> 1D10+5~
+			LPF gs_sibel_strip_usable END
+
+		// ---- 红珊瑚甲 +8：物理伤害抗性 20% -> 15% ----
+		COPY_EXISTING ~S!slea04.itm~ ~override~
+			SAY DESC @26010656
+			LPF gs_sibel_set_param INT_VAR opcode=86 match_p1=20 new_p1=15 END
+			LPF gs_sibel_set_param INT_VAR opcode=87 match_p1=20 new_p1=15 END
+			LPF gs_sibel_set_param INT_VAR opcode=88 match_p1=20 new_p1=15 END
+			LPF gs_sibel_set_param INT_VAR opcode=89 match_p1=20 new_p1=15 END
+			LPF gs_sibel_strip_usable END
+
+		// ---- 专注战斗靴：命中 +5->+3、AC +5->+3、额外伤害 +10->+5 ----
+		//      op 54 = THAC0、op 0 = AC（param1 是数值，param2 = 0 表示全部类型）、op 73 = 额外伤害
+		COPY_EXISTING ~S!sboo04.itm~ ~override~
+			SAY DESC @26060662
+			LPF gs_sibel_set_param INT_VAR opcode=54 match_p1=5 new_p1=3 END
+			LPF gs_sibel_set_param INT_VAR opcode=0  match_p1=5 new_p1=3 END
+			LPF gs_sibel_set_param INT_VAR opcode=73 match_p1=10 new_p1=5 END
+
+		// ==== 二、只剥手写可用性段（数值不动）================================
+		// 8 件（S!sw04 / S!sw11 / blun14 / blun30 / blun30c / blun30d / sper10 / S!sw02）
+		// 的描述里本来就没有这段，剥的时候匹配不到，是无害的 no-op。
+		ACTION_FOR_EACH sibel_itm IN
+			~S!sw04.itm~ ~S!sioun1.itm~ ~S!shorn.itm~ ~S!sioun2.itm~ ~S!sbel01.itm~
+			~S!srin01.itm~ ~S!shorn2.itm~ ~S!sw11.itm~ ~S!sbrac1.itm~ ~blun14.itm~
+			~blun30c.itm~ ~blun30d.itm~ ~blun30.itm~ ~sper10.itm~ ~S!sboo02.itm~
+			~S!sboo03.itm~ ~S!samu01.itm~ ~S!sstaf2.itm~ ~S!sw02.itm~ ~S!samu02.itm~
+			~S!sshld2.itm~ ~S!srin02.itm~
+		BEGIN
+			ACTION_IF (FILE_EXISTS_IN_GAME ~%sibel_itm%~) BEGIN
+				COPY_EXISTING ~%sibel_itm%~ ~override~
+					LPF gs_sibel_strip_usable END
+			END ELSE BEGIN
+				PRINT ~[gsConfigIA] 找不到 %sibel_itm%，跳过~
+			END
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] base/d：未安装 SibelNPC（找不到 S!sblu01.itm），跳过物品削弱~
+	END
+END
+
+// ----------------------------------------------------------------------------
+// 基础 D 主体
+// ----------------------------------------------------------------------------
 DEFINE_ACTION_FUNCTION d_spells_items_kits BEGIN
-	PRINT ~[gsConfigIA] base/d_spells_items_kits：法术/物品/职业修改（占位，未做实际改动）~
+	PRINT ~[gsConfigIA] base/d_spells_items_kits：法术/物品/职业修改~
 
 	//许愿 RVE新增战前buff选项
 	ACTION_IF FILE_EXISTS_IN_GAME ~wish25.dlg~ BEGIN
 		COMPILE EVALUATE_BUFFER ~%mod_root%/dlg/pre_wish.d~
-  	END
+	END
 
-  	ACTION_IF FILE_EXISTS_IN_GAME ~IASPY4.dlg~ BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~IASPY4.dlg~ BEGIN
 		COMPILE EVALUATE_BUFFER ~%mod_root%/dlg/pre_rve.d~
-  	END
+	END
 
-  	//连锁意外8小时
+	//连锁意外8小时
 	COPY_EXISTING spwi908.spl override
 		LPF ALTER_EFFECT INT_VAR match_duration=4700 duration=2350 END
+
+	//SibelNPC 超模物品削弱 + 手写可用性段剥离
+	LAF d_sibel_item_nerf END
 END
