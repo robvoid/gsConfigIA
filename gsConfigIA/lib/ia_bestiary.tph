@@ -26,10 +26,13 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 
 	// ---- 分类标签与描述：同一段文本只解析一次，避免 tlk 里塞进 141 份副本 ----
 	OUTER_SET gsia_t25110001 = RESOLVE_STR_REF (@25110001)
-	OUTER_SET gsia_t25110040 = RESOLVE_STR_REF (@25110040)
+	OUTER_SET gsia_t25110064 = RESOLVE_STR_REF (@25110064)
 	OUTER_SET gsia_t25110002 = RESOLVE_STR_REF (@25110002)
+	OUTER_SET gsia_t25110040 = RESOLVE_STR_REF (@25110040)
 	OUTER_SET gsia_t25110003 = RESOLVE_STR_REF (@25110003)
+	OUTER_SET gsia_t25110065 = RESOLVE_STR_REF (@25110065)
 	OUTER_SET gsia_t25110004 = RESOLVE_STR_REF (@25110004)
+	OUTER_SET gsia_t25110070 = RESOLVE_STR_REF (@25110070)
 	OUTER_SET gsia_t25110005 = RESOLVE_STR_REF (@25110005)
 	OUTER_SET gsia_t25110006 = RESOLVE_STR_REF (@25110006)
 	OUTER_SET gsia_t25110007 = RESOLVE_STR_REF (@25110007)
@@ -38,6 +41,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 	OUTER_SET gsia_t25110010 = RESOLVE_STR_REF (@25110010)
 	OUTER_SET gsia_t25110043 = RESOLVE_STR_REF (@25110043)
 	OUTER_SET gsia_t25110011 = RESOLVE_STR_REF (@25110011)
+	OUTER_SET gsia_t25110066 = RESOLVE_STR_REF (@25110066)
 	OUTER_SET gsia_t25110012 = RESOLVE_STR_REF (@25110012)
 	OUTER_SET gsia_t25110013 = RESOLVE_STR_REF (@25110013)
 	OUTER_SET gsia_t25110014 = RESOLVE_STR_REF (@25110014)
@@ -54,6 +58,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 	OUTER_SET gsia_t25110045 = RESOLVE_STR_REF (@25110045)
 	OUTER_SET gsia_t25110024 = RESOLVE_STR_REF (@25110024)
 	OUTER_SET gsia_t25110025 = RESOLVE_STR_REF (@25110025)
+	OUTER_SET gsia_t25110068 = RESOLVE_STR_REF (@25110068)
 	OUTER_SET gsia_t25110026 = RESOLVE_STR_REF (@25110026)
 	OUTER_SET gsia_t25110054 = RESOLVE_STR_REF (@25110054)
 	OUTER_SET gsia_t25110027 = RESOLVE_STR_REF (@25110027)
@@ -66,6 +71,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 	OUTER_SET gsia_t25110056 = RESOLVE_STR_REF (@25110056)
 	OUTER_SET gsia_t25110042 = RESOLVE_STR_REF (@25110042)
 	OUTER_SET gsia_t25110029 = RESOLVE_STR_REF (@25110029)
+	OUTER_SET gsia_t25110071 = RESOLVE_STR_REF (@25110071)
 	OUTER_SET gsia_t25110062 = RESOLVE_STR_REF (@25110062)
 	OUTER_SET gsia_t25110047 = RESOLVE_STR_REF (@25110047)
 	OUTER_SET gsia_t25110030 = RESOLVE_STR_REF (@25110030)
@@ -74,7 +80,9 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 	OUTER_SET gsia_t25110049 = RESOLVE_STR_REF (@25110049)
 	OUTER_SET gsia_t25110060 = RESOLVE_STR_REF (@25110060)
 	OUTER_SET gsia_t25110032 = RESOLVE_STR_REF (@25110032)
+	OUTER_SET gsia_t25110069 = RESOLVE_STR_REF (@25110069)
 	OUTER_SET gsia_t25110033 = RESOLVE_STR_REF (@25110033)
+	OUTER_SET gsia_t25110067 = RESOLVE_STR_REF (@25110067)
 	OUTER_SET gsia_t25110034 = RESOLVE_STR_REF (@25110034)
 	OUTER_SET gsia_t25110048 = RESOLVE_STR_REF (@25110048)
 	OUTER_SET gsia_t25110035 = RESOLVE_STR_REF (@25110035)
@@ -247,7 +255,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 			PRINT ~[gsConfigIA] 图鉴：跳过 琥珀魔像（代表 CRE S!amber 没有名字 strref）~
 			OUTER_SET gsia_skip = gsia_skip + 1
 		END ELSE BEGIN
-			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='S!AMBER',desc='%gsia_t25110040%',grp='%gsia_t25110001%',pic=80,img='RGDBST2'})--琥珀魔像~
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='S!AMBER',desc='%gsia_t25110064%',grp='%gsia_t25110001%',pic=80,img='RGDBST2'})--琥珀魔像~
 			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
 			OUTER_SET gsia_total = gsia_total + 1
 		END
@@ -413,7 +421,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 			PRINT ~[gsConfigIA] 图鉴：跳过 宝石魔像（代表 CRE S!gem 没有名字 strref）~
 			OUTER_SET gsia_skip = gsia_skip + 1
 		END ELSE BEGIN
-			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='S!GEM',desc='%gsia_t25110040%',grp='%gsia_t25110003%',pic=80,img='RGDBST2'})--宝石魔像~
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='S!GEM',desc='%gsia_t25110065%',grp='%gsia_t25110003%',pic=80,img='RGDBST2'})--宝石魔像~
 			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
 			OUTER_SET gsia_total = gsia_total + 1
 		END
@@ -496,7 +504,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 			PRINT ~[gsConfigIA] 图鉴：跳过 钱币魔像（代表 CRE S!coin 没有名字 strref）~
 			OUTER_SET gsia_skip = gsia_skip + 1
 		END ELSE BEGIN
-			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='S!COIN',desc='%gsia_t25110040%',grp='%gsia_t25110004%',pic=80,img='RGDBST2'})--钱币魔像~
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='S!COIN',desc='%gsia_t25110070%',grp='%gsia_t25110004%',pic=80,img='RGDBST2'})--钱币魔像~
 			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
 			OUTER_SET gsia_total = gsia_total + 1
 		END
@@ -828,7 +836,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 			PRINT ~[gsConfigIA] 图鉴：跳过 高等琥珀魔像（代表 CRE S!sgamb 没有名字 strref）~
 			OUTER_SET gsia_skip = gsia_skip + 1
 		END ELSE BEGIN
-			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='S!SGAMB',desc='%gsia_t25110040%',grp='%gsia_t25110006%',pic=80,img='RGDBST2'})--高等琥珀魔像~
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='S!SGAMB',desc='%gsia_t25110064%',grp='%gsia_t25110006%',pic=80,img='RGDBST2'})--高等琥珀魔像~
 			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
 			OUTER_SET gsia_total = gsia_total + 1
 		END
@@ -1492,7 +1500,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 			PRINT ~[gsConfigIA] 图鉴：跳过 硬木魔像（代表 CRE S!woogo1 没有名字 strref）~
 			OUTER_SET gsia_skip = gsia_skip + 1
 		END ELSE BEGIN
-			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='S!WOOGO1',desc='%gsia_t25110040%',grp='%gsia_t25110011%',pic=80,img='RGDBST2'})--硬木魔像~
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='S!WOOGO1',desc='%gsia_t25110066%',grp='%gsia_t25110011%',pic=80,img='RGDBST2'})--硬木魔像~
 			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
 			OUTER_SET gsia_total = gsia_total + 1
 		END
@@ -4231,7 +4239,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 			PRINT ~[gsConfigIA] 图鉴：跳过 蛛网魔像（代表 CRE S!sencoi 没有名字 strref）~
 			OUTER_SET gsia_skip = gsia_skip + 1
 		END ELSE BEGIN
-			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='S!SENCOI',desc='%gsia_t25110040%',grp='%gsia_t25110025%',pic=80,img='RGDBST2'})--蛛网魔像~
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='S!SENCOI',desc='%gsia_t25110068%',grp='%gsia_t25110025%',pic=80,img='RGDBST2'})--蛛网魔像~
 			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
 			OUTER_SET gsia_total = gsia_total + 1
 		END
@@ -5974,7 +5982,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 			PRINT ~[gsConfigIA] 图鉴：跳过 奴隶魔像（代表 CRE S!slave 没有名字 strref）~
 			OUTER_SET gsia_skip = gsia_skip + 1
 		END ELSE BEGIN
-			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='S!SLAVE',desc='%gsia_t25110040%',grp='%gsia_t25110029%',pic=80,img='RGDBST2'})--奴隶魔像~
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='S!SLAVE',desc='%gsia_t25110071%',grp='%gsia_t25110029%',pic=80,img='RGDBST2'})--奴隶魔像~
 			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
 			OUTER_SET gsia_total = gsia_total + 1
 		END
@@ -7136,7 +7144,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 			PRINT ~[gsConfigIA] 图鉴：跳过 弱等琥珀魔像（代表 CRE S!slamb1 没有名字 strref）~
 			OUTER_SET gsia_skip = gsia_skip + 1
 		END ELSE BEGIN
-			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='S!SLAMB1',desc='%gsia_t25110040%',grp='%gsia_t25110031%',pic=80,img='RGDBST2'})--弱等琥珀魔像~
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='S!SLAMB1',desc='%gsia_t25110064%',grp='%gsia_t25110031%',pic=80,img='RGDBST2'})--弱等琥珀魔像~
 			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
 			OUTER_SET gsia_total = gsia_total + 1
 		END
@@ -8381,7 +8389,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 			PRINT ~[gsConfigIA] 图鉴：跳过 禁魔监狱的探子（代表 CRE S!gempp 没有名字 strref）~
 			OUTER_SET gsia_skip = gsia_skip + 1
 		END ELSE BEGIN
-			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='S!GEMPP',desc='%gsia_t25110040%',grp='%gsia_t25110032%',pic=80,img='RGDBST2'})--禁魔监狱的探子~
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='S!GEMPP',desc='%gsia_t25110069%',grp='%gsia_t25110032%',pic=80,img='RGDBST2'})--禁魔监狱的探子~
 			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
 			OUTER_SET gsia_total = gsia_total + 1
 		END
@@ -8547,7 +8555,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 			PRINT ~[gsConfigIA] 图鉴：跳过 秘银魔像（代表 CRE S!mitgol 没有名字 strref）~
 			OUTER_SET gsia_skip = gsia_skip + 1
 		END ELSE BEGIN
-			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='S!MITGOL',desc='%gsia_t25110040%',grp='%gsia_t25110033%',pic=80,img='RGDBST2'})--秘银魔像~
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='S!MITGOL',desc='%gsia_t25110067%',grp='%gsia_t25110033%',pic=80,img='RGDBST2'})--秘银魔像~
 			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
 			OUTER_SET gsia_total = gsia_total + 1
 		END

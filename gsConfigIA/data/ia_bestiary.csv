@@ -1,13 +1,13 @@
 name,rep_resref,grp_ref,grp,desc_ref,pic,variants,note
 骷髅王,S!skelg5,RGG_UNDS,RGG_UNDS,15999,75,S!skelg1 S!skelg2 S!skelg3 S!skelg4 S!skelg5 S!skelg6 S!skelgr S!skelo1 S!skelo2 S!skelo3 S!skelo4 S!skelo5 S!skelo6 S!skelo7 S!skelo8 S!skelre S!sskelg S!sskelm,变体 18
-琥珀魔像,S!amber,@25110001,魔像·琥珀,@25110040,80,S!amber S!amber2 S!amber3 S!amber4 S!amberd S!ambere S!amberg S!amberl S!ambers S!samb01 S!samb02 S!samb03 S!samb08 S!samb09 S!samb10 S!samb11 S!samber,变体 17
+琥珀魔像,S!amber,@25110001,魔像·琥珀,@25110064,80,S!amber S!amber2 S!amber3 S!amber4 S!amberd S!ambere S!amberg S!amberl S!ambers S!samb01 S!samb02 S!samb03 S!samb08 S!samb09 S!samb10 S!samb11 S!samber,变体 17
 元素魔像,S!elego1,@25110002,魔像·元素,@25110040,57,S!elego1 S!elego2 S!elego3 S!elego4 S!elego5 S!elego6 S!elego7 S!elegob S!elegoe S!elegog S!elegoh S!elegol S!elegow S!elegra S!elegwi S!elernd,变体 16
-宝石魔像,S!gem,@25110003,魔像·宝石,@25110040,80,S!gem S!gem2 S!gem3 S!gemc S!gemg S!gemgy S!gemhel S!geml S!gemran S!gemrnd S!gems S!gemt S!gemw S!gemwi S!ggem S!roegol,变体 16
-钱币魔像,S!coin,@25110004,魔像·钱币,@25110040,80,S!coin S!coin2 S!coin3 S!coinb S!coinc S!coinco S!coing S!coingy S!coinhe S!coinra S!coins S!coinw S!coinwi S!coirnd S!gcoin,变体 15
+宝石魔像,S!gem,@25110003,魔像·宝石,@25110065,80,S!gem S!gem2 S!gem3 S!gemc S!gemg S!gemgy S!gemhel S!geml S!gemran S!gemrnd S!gems S!gemt S!gemw S!gemwi S!ggem S!roegol,变体 16
+钱币魔像,S!coin,@25110004,魔像·钱币,@25110070,80,S!coin S!coin2 S!coin3 S!coinb S!coinc S!coinco S!coing S!coingy S!coinhe S!coinra S!coins S!coinw S!coinwi S!coirnd S!gcoin,变体 15
 骷髅领主,S!skel,RGG_UNDS,RGG_UNDS,15999,75,S!skel S!skel2 S!skel3 S!skeld S!skell1 S!skell2 S!skell3 S!skell4 S!skell5 S!skelpp S!skelr2 S!skels S!skelsu,变体 13
 九命妖猫,S!cat1,RGG_ANIM,RGG_ANIM,RGB_CATS,20,S!cat1 S!cat2 S!cat3 S!cat4 S!cat5 S!cat6 S!cat7 S!cat8 S!cat9,变体 9
 痛苦的巫妖,S!glchra,@25110005,不死生物 高等·巫妖,RGB_LICH,258,S!glchra S!grlch1 S!grlch2 S!grlch3 S!grlch4 S!grlch5 S!grlch6 S!grlch7 S!grlch8,变体 9
-高等琥珀魔像,S!sgamb,@25110006,魔像·高等琥珀,@25110040,80,S!sgamb S!sgamb2 S!sgamb3 S!sgamb4 S!sgamb5 S!sgamb6 S!sgamb7 S!sgamb8 S!sgamb9,变体 9
+高等琥珀魔像,S!sgamb,@25110006,魔像·高等琥珀,@25110064,80,S!sgamb S!sgamb2 S!sgamb3 S!sgamb4 S!sgamb5 S!sgamb6 S!sgamb7 S!sgamb8 S!sgamb9,变体 9
 低声耳语的蜘蛛,S!spidwf,@25110007,蜘蛛,16000,156,S!spidpp S!spidwd S!spidwf S!spidwh S!spidwr S!spiwd2 S!spiwd3,变体 7
 鬼灵蜘蛛,S!senspi,@25110007,蜘蛛,16000,156,S!senspi S!spidbo S!spided S!spideg S!spideh S!spidet S!spidgr,变体 7
 吸血鬼长老,S!orvam,@25110008,不死生物 高等·吸血鬼,RGB_VAMP,177,S!masvam S!orvam S!srvam1 S!srvam2 S!srvam3 S!srvam4,变体 6
@@ -15,7 +15,7 @@ name,rep_resref,grp_ref,grp,desc_ref,pic,variants,note
 六臂蛇魔贵族,S!lady2,RGG_DEMO,RGG_DEMO,RGB_MARI,33,S!lady2 S!ladyde S!ladygy S!ladyhe S!ladyud,变体 5
 卢普·加鲁,S!loup01,RGG_LYCA,RGG_LYCA,RGB_WEWO,206,S!loup01 S!loup02 S!loup03 S!loup04 S!loup05,变体 5
 杀手首领,S!sqass2,@25110010,人类,@25110043,89,S!sqass2 S!sqass3 S!sqass4 S!sqass5 S!sqassa,变体 5
-硬木魔像,S!woogo1,@25110011,魔像·硬木,@25110040,80,S!woogo1 S!woogo2 S!woogo3 S!woogo4 S!woogol,变体 5
+硬木魔像,S!woogo1,@25110011,魔像·硬木,@25110066,80,S!woogo1 S!woogo2 S!woogo3 S!woogo4 S!woogol,变体 5
 超级魔像,S!ultgg1,@25110012,魔像·超级,@25110040,78,S!ultgg1 S!ultgg2 S!ultgoa S!ultgod S!ultgol,变体 5
 反-审判者,S!inqui1,@25110013,吉斯洋基,RGB_GITH,70,S!inqui1 S!inqui2 S!inqui3 S!inqui4,变体 4
 大型元素魔像,S!elegoa,@25110014,魔像·大型元素,@25110040,57,S!elegoa S!elegos S!gelego S!gelegs,变体 4
@@ -48,7 +48,7 @@ name,rep_resref,grp_ref,grp,desc_ref,pic,variants,note
 王座守卫,S!smtg1,RGG_UNDS,RGG_UNDS,15999,190,S!smtg1 S!smtg2,变体 2
 王牌刺客,S!rune2,@25110010,人类,@25110045,61,S!rune2 S!runef2,变体 2
 精华魔像,S!smgol1,@25110024,魔像·精华,@25110040,80,S!smgol1 S!smgol2,变体 2
-蛛网魔像,S!sencoi,@25110025,魔像·蛛网,@25110040,80,S!sencoi S!sengem,变体 2
+蛛网魔像,S!sencoi,@25110025,魔像·蛛网,@25110068,80,S!sencoi S!sengem,变体 2
 送葬者,S!sund01,RGG_UNDP,RGG_UNDP,RGB_SHAW,171,S!sund01 S!sund02,变体 2
 镜-影魔,S!shadm1,RGG_UNDP,RGG_UNDP,RGB_SHAW,145,S!shadm1 S!shadmi,变体 2
 镜-毒蛇,S!vipmi1,@25110026,蛇,RGB_SNAK,150,S!vipmi1 S!vipmir,变体 2
@@ -69,7 +69,7 @@ name,rep_resref,grp_ref,grp,desc_ref,pic,variants,note
 大主教卡祖尔,S!kazuul,RGG_BOSS,RGG_BOSS,RGB_BOSS,130,S!kazuul,变体 1
 大祭司怒龙迦,S!nulong,@25110010,人类,@25110056,258,S!nulong,变体 1
 大蛇人,S!yuansu,@25110042,蛇人,RGB_YUAN,219,S!yuansu,变体 1
-奴隶魔像,S!slave,@25110029,魔像·奴隶,@25110040,80,S!slave,变体 1
+奴隶魔像,S!slave,@25110029,魔像·奴隶,@25110071,80,S!slave,变体 1
 姆拉,S!mlar,@25110013,吉斯洋基,RGB_GITH,70,S!mlar,变体 1
 守护者鬼魂,S!gghost,RGG_UNDP,RGG_UNDP,RGB_SHAW,171,S!gghost,变体 1
 安德里亚斯·安伯维尔,S!sandri,RGG_UNDG,RGG_UNDG,RGB_LICH,258,S!sandri,变体 1
@@ -83,7 +83,7 @@ name,rep_resref,grp_ref,grp,desc_ref,pic,variants,note
 幻影魔像,S!illgol,@25110030,魔像·幻影,@25110040,80,S!illgol,变体 1
 幻术师,S!illusi,@25110010,人类,@25110050,91,S!illusi,变体 1
 弗朗西斯·安伯维尔,S!sfran,RGG_UNDG,RGG_UNDG,RGB_LICH,258,S!sfran,变体 1
-弱等琥珀魔像,S!slamb1,@25110031,魔像·弱等琥珀,@25110040,80,S!slamb1,变体 1
+弱等琥珀魔像,S!slamb1,@25110031,魔像·弱等琥珀,@25110064,80,S!slamb1,变体 1
 恶臭的老鼠,S!rat1,RGG_ANIM,RGG_ANIM,RGB_RATS,134,S!rat1,变体 1
 恶魔轰爆,S!dembom,RGG_DEMO,RGG_DEMO,RGB_TANA,29,S!dembom,变体 1
 有毒的老鼠,S!rat2,RGG_ANIM,RGG_ANIM,RGB_RATS,134,S!rat2,变体 1
@@ -98,9 +98,9 @@ name,rep_resref,grp_ref,grp,desc_ref,pic,variants,note
 琥珀池,S!spool1,RGG_SLIM,RGG_SLIM,RGB_SLIM,149,S!spool1,变体 1
 白色狼人恶魔,S!dabwhi,RGG_DEMO,RGG_DEMO,RGB_TANA,23,S!dabwhi,变体 1
 神圣之卡苟斯,S!kargot,RGG_UNDG,RGG_UNDG,RGB_LICH,30,S!kargot,变体 1
-禁魔监狱的探子,S!gempp,@25110032,魔像·黏土,@25110040,80,S!gempp,变体 1
+禁魔监狱的探子,S!gempp,@25110032,魔像·黏土,@25110069,80,S!gempp,变体 1
 福特斯库·安伯维尔,S!sfort,RGG_UNDG,RGG_UNDG,RGB_LICH,258,S!sfort,变体 1
-秘银魔像,S!mitgol,@25110033,魔像·秘银,@25110040,80,S!mitgol,变体 1
+秘银魔像,S!mitgol,@25110033,魔像·秘银,@25110067,80,S!mitgol,变体 1
 突变毒鼠,S!srat1,RGG_ANIM,RGG_ANIM,RGB_RATS,134,S!srat1,变体 1
 精灵,S!samb06,@25110010,人类,RGB_ELVE,61,S!samb06,变体 1
 精英变形怪,S!dopple,@25110034,变形怪,RGB_DOPP,45,S!dopple,变体 1
