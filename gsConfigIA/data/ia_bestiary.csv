@@ -119,7 +119,7 @@ name,rep_resref,grp_ref,grp,desc_ref,pic,variants,note
 蓝色狼人恶魔,S!dabblu,RGG_DEMO,RGG_DEMO,RGB_TANA,23,S!dabblu,变体 1
 被控制的圣武士,S!dompal,@25110010,人类,@25110057,89,S!dompal,变体 1
 被控制的游侠,S!domran,@25110010,人类,@25110057,89,S!domran,变体 1
-贝尔查瑞斯克,S!belch,RGG_DEMO,RGG_DEMO,@25110073,33,S!belch,变体 1
+贝尔查瑞斯克,S!belch,RGG_DEMO,RGG_DEMO,@25110073,25,S!belch,变体 1
 贾格杜,S!jagdu,@25110036,地精,RGB_GOBL,73,S!jagdu,变体 1
 远古巫妖,S!mflich,@25110005,不死生物 高等·巫妖,RGB_LICH,258,S!mflich,变体 1
 远古法师,S!weagua,@25110010,人类,@25110052,61,S!weagua,变体 1
@@ -140,12 +140,18 @@ name,rep_resref,grp_ref,grp,desc_ref,pic,variants,note
 魔符刺客,S!samb07,@25110010,人类,@25110048,97,S!samb07,变体 1
 黑色狼人恶魔,S!dabbla,RGG_DEMO,RGG_DEMO,RGB_TANA,23,S!dabbla,变体 1
 龙巫妖,S!dracol,@25110039,不死生物 高等·龙巫妖,@25110041,239,S!dracol,变体 1
-奥库斯,S!orcus,RGG_BOSS,RGG_BOSS,@25110072,243,S!orcus,变体 1
-恶魔亲王,S!demgod,RGG_BOSS,RGG_BOSS,@25110075,33,S!demgod,变体 1
+奥库斯,S!orcus,RGG_BOSS,RGG_BOSS,@25110072,25,S!orcus,变体 1
+恶魔亲王,S!demgod,RGG_BOSS,RGG_BOSS,@25110075,25,S!demgod,变体 1
 奇才利麦克,S!limak,RGG_BOSS,RGG_BOSS,@25110076,61,S!limak,变体 1
 蜘蛛女王,S!spideq,RGG_BOSS,RGG_BOSS,@25110077,156,S!spideq,变体 1
 德拉古·费若斯,S!dracof,RGG_BOSS,RGG_BOSS,@25110078,214,S!dracof,变体 1
-恶魔领主,S!dlord,RGG_BOSS,RGG_BOSS,@25110079,33,S!dlord,变体 1
+恶魔领主,S!dlord,RGG_BOSS,RGG_BOSS,@25110079,25,S!dlord,变体 1
 纠缠符记刺客会老爹,S!runef,RGG_BOSS,RGG_BOSS,@25110080,89,S!runef,变体 1
 图书管理员,S!bolich,RGG_BOSS,RGG_BOSS,@25110081,258,S!bolich,变体 1
 皮革魔像,S!sleat1,@25110074,魔像·皮革,@25110082,80,S!sleat1 S!sleat2 S!sleat3 S!sleat4 S!sleat5,变体 5
+罗煞妖王子,S!rakp,@25110015,邪兽鬼,RGB_RAKS,133,S!rakp,变体 1
+劳伦斯·安伯维尔,S!slawr1,RGG_UNDG,RGG_UNDG,RGB_LICH,258,S!slawr1,变体 1
+剑齿虎首领,S!smiede,RGG_ANIM,RGG_ANIM,RGB_CATS,20,S!smiede,变体 1
+高等巨灵,S!swish1,@25110023,巨灵,RGB_DJIN,41,S!swish1,变体 1
+奇怪的生物,S!tanncr,@25110034,变形怪,RGB_DOPP,44,S!tanncr,变体 1
+蜘蛛贵族,S!spidsu,@25110007,蜘蛛,16000,156,S!spidsu,变体 1
