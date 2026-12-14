@@ -151,7 +151,7 @@ B 的行为在 2026-12-12 用探针 tp2 在 bak 副本实测过：
 
 ```
 data/ia_bestiary.csv  --gen-->  lib/ia_bestiary.tph  --安装期-->  override/M_RGBST1.lua
-（resref/分类/描述/图帧）        （141 段读 CRE + 追加）          （rgBeasts2 末尾 141 行）
+（resref/分类/描述/图帧）        （150 段读 CRE + 追加）          （rgBeasts2 末尾 150 行）
 ```
 
 - `python gsConfigIA/scripts/gen_ia_bestiary_tph.py` 重新生成 `.tph`（产物提交）；
