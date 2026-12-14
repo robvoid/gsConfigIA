@@ -129,7 +129,7 @@ B 的行为在 2026-12-12 用探针 tp2 在 bak 副本实测过：
 - 不能用 `AT_UNINSTALL_EXIT`：它在整轮 WeiDU 结束时才执行，重装场景下会排在**新安装之后**，
   把刚写好的标记删掉。
 
-## 两个 WeiDU 解析期的坑（已踩）
+## 三个 WeiDU 解析期 / 运行期的坑（已踩）
 
 - **`REQUIRE_PREDICATE` 必须是组件里的第一条语句**，前面不能有任何动作（`AT_UNINSTALL`、
   `PRINT` 都不行），否则报 `PARSE ERROR ... at REQUIRE_PREDICATE`。所以 `AT_UNINSTALL`
@@ -138,6 +138,12 @@ B 的行为在 2026-12-12 用探针 tp2 在 bak 副本实测过：
   是空字符串，`FILE_EXISTS ~%marker_dir%/base.mrk~` 会恒假（同一条路径放在 `ACTION_IF` 里
   就正常）。所以断言里要写死字面路径 `~_gsmods_external/gsConfigIA_markers/base.mrk~`，
   与 `lib/_core.tph` 的 `marker_dir` 保持一致。
+- **`AT_UNINSTALL` 里的路径不能用 `ALWAYS` 变量（`%mod_root%`）**：单独跑
+  `Setup-gsConfigIA.exe --force-uninstall N` 时 WeiDU **不执行 `ALWAYS`**，`%mod_root%` 是空的，
+  命令变成 `\lib\markers_uninstall.bat`，cmd 只打印 `The system cannot find the path specified.`
+  ——钩子静默失效。因为标记是 `COPY` 产物、WeiDU 回滚时本来就会删，这个失效**从结果上看不出来**
+  （2026-12-14 安装测试才发现）。改用 `%MOD_FOLDER%`（解析期常量、由 tp2 所在目录决定）即可；
+  实测钩子恢复，trace 显示 `arg=[base] cwd=[<游戏目录>]`。
 
 **图鉴数据（e_bestiary）**
 

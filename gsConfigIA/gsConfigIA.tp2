@@ -51,7 +51,9 @@ LAF gs_base_install END
 
 // 被卸载（含重装前的自动卸载）时删掉 base.mrk，下次安装才会全量重跑。
 // AT_UNINSTALL 是动作，必须排在 REQUIRE_PREDICATE 之后。
-AT_UNINSTALL ~%mod_root%\lib\markers_uninstall.bat base~
+// 路径用 %MOD_FOLDER%（解析期常量）：单独跑 --force-uninstall 时 WeiDU 不执行 ALWAYS，
+// 那时 %mod_root% 是空的，命令会变成 \lib\markers_uninstall.bat 而静默失效。
+AT_UNINSTALL ~%MOD_FOLDER%\lib\markers_uninstall.bat base~
 
 // ----------------------------------------------------------------------------
 // 组件 2：增量升级
@@ -64,4 +66,4 @@ REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
 LAF gs_upgrade_install END
 
 // 同上：清掉全部 upgrade.*.mrk，重装后所有单元重新应用
-AT_UNINSTALL ~%mod_root%\lib\markers_uninstall.bat upgrade~
+AT_UNINSTALL ~%MOD_FOLDER%\lib\markers_uninstall.bat upgrade~
