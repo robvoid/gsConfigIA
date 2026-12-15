@@ -5,7 +5,7 @@ name,rep_resref,grp_ref,grp,desc_ref,pic,variants,note,source
 宝石魔像,S!gem,@25110003,魔像·宝石,@25110065,80,S!gem S!gem2 S!gem3 S!gemc S!gemg S!gemgy S!gemhel S!geml S!gemran S!gemrnd S!gems S!gemt S!gemw S!gemwi S!ggem S!roegol,变体 16,ia_new
 钱币魔像,S!coin,@25110004,魔像·钱币,@25110070,80,S!coin S!coin2 S!coin3 S!coinb S!coinc S!coinco S!coing S!coingy S!coinhe S!coinra S!coins S!coinw S!coinwi S!coirnd S!gcoin,变体 15,ia_new
 骷髅领主,S!skel,RGG_UNDS,RGG_UNDS,15999,75,S!skel S!skel2 S!skel3 S!skeld S!skell1 S!skell2 S!skell3 S!skell4 S!skell5 S!skelpp S!skelr2 S!skels S!skelsu,变体 13,ia_new
-九命妖猫,S!cat1,RGG_ANIM,RGG_ANIM,RGB_CATS,20,S!cat1 S!cat2 S!cat3 S!cat4 S!cat5 S!cat6 S!cat7 S!cat8 S!cat9,变体 9,ia_new
+九命妖猫,S!cat1,RGG_BOSS,RGG_BOSS,RGB_CATS,20,S!cat1 S!cat2 S!cat3 S!cat4 S!cat5 S!cat6 S!cat7 S!cat8 S!cat9,变体 9,ia_new
 痛苦的巫妖,S!glchra,@25110005,不死生物 高等·巫妖,RGB_LICH,258,S!glchra S!grlch1 S!grlch2 S!grlch3 S!grlch4 S!grlch5 S!grlch6 S!grlch7 S!grlch8,变体 9,ia_new
 高等琥珀魔像,S!sgamb,@25110006,魔像·高等琥珀,@25110064,80,S!sgamb S!sgamb2 S!sgamb3 S!sgamb4 S!sgamb5 S!sgamb6 S!sgamb7 S!sgamb8 S!sgamb9,变体 9,ia_new
 低声耳语的蜘蛛,S!spidwf,@25110007,蜘蛛,16000,156,S!spidpp S!spidwd S!spidwf S!spidwh S!spidwr S!spiwd2 S!spiwd3,变体 7,ia_new
@@ -72,13 +72,13 @@ name,rep_resref,grp_ref,grp,desc_ref,pic,variants,note,source
 奴隶魔像,S!slave,@25110029,魔像·奴隶,@25110071,80,S!slave,变体 1,ia_new
 姆拉,S!mlar,@25110013,吉斯洋基,RGB_GITH,70,S!mlar,变体 1,ia_new
 守护者鬼魂,S!gghost,RGG_UNDP,RGG_UNDP,RGB_SHAW,171,S!gghost,变体 1,ia_new
-安德里亚斯·安伯维尔,S!sandri,RGG_UNDG,RGG_UNDG,RGB_LICH,258,S!sandri,变体 1,ia_new
+安德里亚斯·安伯维尔,S!sandri,RGG_BOSS,RGG_BOSS,RGB_LICH,258,S!sandri,变体 1,ia_new
 对阴影痴迷的人,S!shados,@25110010,人类,@25110062,145,S!shados,变体 1,ia_new
 小型血妖,S!lvarg,RGG_DEMO,RGG_DEMO,RGB_TANA,188,S!lvarg,变体 1,ia_new
 工会会长,S!rune1,@25110010,人类,@25110047,89,S!rune1,变体 1,ia_new
 巨型眼镜蛇,S!vipe3,@25110026,蛇,RGB_SNAK,150,S!vipe3,变体 1,ia_new
-巨魔之王,S!trollk,@25110018,巨魔,RGB_TROL,164,S!trollk,变体 1,ia_new
-巨魔王后,S!trollq,@25110018,巨魔,RGB_TROL,164,S!trollq,变体 1,ia_new
+巨魔之王,S!trollk,RGG_BOSS,RGG_BOSS,RGB_TROL,164,S!trollk,变体 1,ia_new
+巨魔王后,S!trollq,RGG_BOSS,RGG_BOSS,RGB_TROL,164,S!trollq,变体 1,ia_new
 幻影吸血鬼,S!illvam,@25110008,不死生物 高等·吸血鬼,RGB_VAMP,177,S!illvam,变体 1,ia_new
 幻影魔像,S!illgol,@25110030,魔像·幻影,@25110040,80,S!illgol,变体 1,ia_new
 幻术师,S!illusi,@25110010,人类,@25110050,91,S!illusi,变体 1,ia_new
@@ -89,7 +89,7 @@ name,rep_resref,grp_ref,grp,desc_ref,pic,variants,note,source
 有毒的老鼠,S!rat2,RGG_ANIM,RGG_ANIM,RGB_RATS,134,S!rat2,变体 1,ia_new
 森蚺,S!anacsu,@25110026,蛇,RGB_SNAK,150,S!anacsu,变体 1,ia_new
 次阶幽灵蜘蛛,S!spide3,RGG_UNDP,RGG_UNDP,RGB_SHAW,155,S!spide3,变体 1,ia_new
-毒蛇女王,S!vipe1,@25110026,蛇,RGB_SNAK,150,S!vipe1,变体 1,ia_new
+毒蛇女王,S!vipe1,RGG_BOSS,RGG_BOSS,RGB_SNAK,150,S!vipe1,变体 1,ia_new
 法师,S!samb04,@25110010,人类,@25110049,91,S!samb04,变体 1,ia_new
 海蛇,S!sahvip,@25110026,蛇,RGB_SNAK,150,S!sahvip,变体 1,ia_new
 混体雾魔,S!gormis,RGG_MIST,RGG_MIST,RGB_MIST,118,S!gormis,变体 1,ia_new
@@ -110,12 +110,12 @@ name,rep_resref,grp_ref,grp,desc_ref,pic,variants,note,source
 纠缠符记精英刺客,S!tanthf,@25110010,人类,@25110048,97,S!tanthf,变体 1,ia_new
 红色狼人恶魔,S!dabred,RGG_DEMO,RGG_DEMO,RGB_TANA,23,S!dabred,变体 1,ia_new
 终结者,S!demarc,RGG_BOSS,RGG_BOSS,RGB_BOSS,89,S!demarc,变体 1,ia_new
-绿色巨龙,S!draggr,@25110035,龙,RGB_DRAG,214,S!draggr,变体 1,ia_new
+绿色巨龙,S!draggr,RGG_BOSS,RGG_BOSS,RGB_DRAG,214,S!draggr,变体 1,ia_new
 绿色狼人恶魔,S!dabgre,RGG_DEMO,RGG_DEMO,RGB_TANA,23,S!dabgre,变体 1,ia_new
 罗斯梵克,S!rozvan,RGG_UNDG,RGG_UNDG,RGB_LICH,181,S!rozvan,变体 1,ia_new
 胡拉克尼尔,S!hrack,@25110013,吉斯洋基,RGB_GITH,70,S!hrack,变体 1,ia_new
 莱斯利·安伯维尔,S!slesl,RGG_UNDG,RGG_UNDG,RGB_LICH,258,S!slesl,变体 1,ia_new
-蒸气元素王子,S!elemmu,@25110020,元素,RGB_ELEA,55,S!elemmu,变体 1,ia_new
+蒸气元素王子,S!elemmu,RGG_BOSS,RGG_BOSS,RGB_ELEA,55,S!elemmu,变体 1,ia_new
 蓝色狼人恶魔,S!dabblu,RGG_DEMO,RGG_DEMO,RGB_TANA,23,S!dabblu,变体 1,ia_new
 被控制的圣武士,S!dompal,@25110010,人类,@25110057,89,S!dompal,变体 1,ia_new
 被控制的游侠,S!domran,@25110010,人类,@25110057,89,S!domran,变体 1,ia_new
@@ -135,11 +135,11 @@ name,rep_resref,grp_ref,grp,desc_ref,pic,variants,note,source
 风元素大师,S!windm1,@25110020,元素,RGB_ELEA,55,S!windm1,变体 1,ia_new
 飞头蛮,S!varg,RGG_DEMO,RGG_DEMO,RGB_TANA,188,S!varg,变体 1,ia_new
 高等纠缠符记魔像,S!gtwist,@25110009,魔像·符记,@25110040,80,S!gtwist,变体 1,ia_new
-高等龙巫妖,S!slawr2,@25110039,不死生物 高等·龙巫妖,@25110041,47,S!slawr2,变体 1,ia_new
+高等龙巫妖,S!slawr2,RGG_BOSS,RGG_BOSS,@25110041,47,S!slawr2,变体 1,ia_new
 魅影杀手,S!killer,@25110010,人类,@25110063,118,S!killer,变体 1,ia_new
 魔符刺客,S!samb07,@25110010,人类,@25110048,97,S!samb07,变体 1,ia_new
 黑色狼人恶魔,S!dabbla,RGG_DEMO,RGG_DEMO,RGB_TANA,23,S!dabbla,变体 1,ia_new
-龙巫妖,S!dracol,@25110039,不死生物 高等·龙巫妖,@25110041,239,S!dracol,变体 1,ia_new
+龙巫妖,S!dracol,RGG_BOSS,RGG_BOSS,@25110041,239,S!dracol,变体 1,ia_new
 奥库斯,S!orcus,RGG_BOSS,RGG_BOSS,@25110072,25,S!orcus,变体 1,ia_new
 恶魔亲王,S!demgod,RGG_BOSS,RGG_BOSS,@25110075,25,S!demgod,变体 1,ia_new
 奇才利麦克,S!limak,RGG_BOSS,RGG_BOSS,@25110076,61,S!limak,变体 1,ia_new
@@ -319,17 +319,17 @@ WORGSU,WORGSU,,,,,WORGSU,ia_override,ia_override
 WRAITH01,WRAITH01,,,,,WRAITH01,ia_override,ia_override
 YAGA01,YAGA01,,,,,YAGA01,ia_override,ia_override
 YSSOLD01,YSSOLD01,,,,,YSSOLD01,ia_override,ia_override
-马尔弗隆,q6mc_a,@25110083,火神宫·首领,@25110085,140,q6mc_a,老1,qin06mc
-杜马达尔,q6mc_b,@25110083,火神宫·首领,@25110086,63,q6mc_b,老2,qin06mc
-盖尔赫纳斯,q6mc_c,@25110083,火神宫·首领,@25110087,39,q6mc_c,老3,qin06mc
-加尔贡,q6mc_d,@25110083,火神宫·首领,@25110088,56,q6mc_d,老4,qin06mc
-伊格顿,q6mc_e,@25110083,火神宫·首领,@25110089,79,q6mc_e,老5,qin06mc
-莎丝艾尔,q6mc_f,@25110083,火神宫·首领,@25110090,178,q6mc_f,老6,qin06mc
-泽隆,q6mc_g,@25110083,火神宫·首领,@25110091,219,q6mc_g,老7,qin06mc
-索林,q6mc_h,@25110083,火神宫·首领,@25110092,54,q6mc_h,老8,qin06mc
-埃克瑟科,q6mc_j,@25110083,火神宫·首领,@25110093,221,q6mc_j,老9（生命共享，HP 999）,qin06mc
-拉达洛斯,q6mc_k,@25110083,火神宫·首领,@25110094,57,q6mc_k,老10,qin06mc
-桑德文,q6mc_la,@25110083,火神宫·首领,@25110095,55,q6mc_la q6mc_l q6mc_l1 q6mc_l2 q6mc_l3 q6mc_l4 q6mc_l5 q6mc_l6 q6mc_l7 q6mc_l8 q6mc_l9,老11（代表取最终战形态 la）,qin06mc
+马尔弗隆,q6mc_a,RGG_BOSS,RGG_BOSS,@25110085,140,q6mc_a,老1,qin06mc
+杜马达尔,q6mc_b,RGG_BOSS,RGG_BOSS,@25110086,63,q6mc_b,老2,qin06mc
+盖尔赫纳斯,q6mc_c,RGG_BOSS,RGG_BOSS,@25110087,39,q6mc_c,老3,qin06mc
+加尔贡,q6mc_d,RGG_BOSS,RGG_BOSS,@25110088,56,q6mc_d,老4,qin06mc
+伊格顿,q6mc_e,RGG_BOSS,RGG_BOSS,@25110089,79,q6mc_e,老5,qin06mc
+莎丝艾尔,q6mc_f,RGG_BOSS,RGG_BOSS,@25110090,178,q6mc_f,老6,qin06mc
+泽隆,q6mc_g,RGG_BOSS,RGG_BOSS,@25110091,219,q6mc_g,老7,qin06mc
+索林,q6mc_h,RGG_BOSS,RGG_BOSS,@25110092,54,q6mc_h,老8,qin06mc
+埃克瑟科,q6mc_j,RGG_BOSS,RGG_BOSS,@25110093,221,q6mc_j,老9（生命共享，HP 999）,qin06mc
+拉达洛斯,q6mc_k,RGG_BOSS,RGG_BOSS,@25110094,57,q6mc_k,老10,qin06mc
+桑德文,q6mc_la,RGG_BOSS,RGG_BOSS,@25110095,55,q6mc_la q6mc_l q6mc_l1 q6mc_l2 q6mc_l3 q6mc_l4 q6mc_l5 q6mc_l6 q6mc_l7 q6mc_l8 q6mc_l9,老11（代表取最终战形态 la）,qin06mc
 岩誓者,q6mc_da,@25110084,火神宫·仆从,@25110096,56,q6mc_da,加尔贡召唤,qin06mc
 信徒,q6mc_ga,@25110084,火神宫·仆从,@25110097,112,q6mc_ga,泽隆召唤,qin06mc
 献祭者,q6mc_gb,@25110084,火神宫·仆从,@25110098,197,q6mc_gb q6mc_jc,0 XP 炮灰,qin06mc
@@ -338,3 +338,22 @@ YSSOLD01,YSSOLD01,,,,,YSSOLD01,ia_override,ia_override
 烈焰之子,q6mc_ka,@25110084,火神宫·仆从,@25110101,57,q6mc_ka,拉达洛斯召唤,qin06mc
 逐风者的禁锢之颅,q6mc_kb,@25110084,火神宫·仆从,@25110102,172,q6mc_kb,老10 战目标,qin06mc
 贵族风巨灵,q6mc_l1a,@25110084,火神宫·仆从,@25110103,41,q6mc_l1a,老11 召唤,qin06mc
+远古之龙,FSDRAGON,RGG_BOSS,RGG_BOSS,@25110105,47,FSDRAGON,观察者堡垒古龙,ia_new
+欧格马奇,ELEMOGRE,RGG_BOSS,RGG_BOSS,@25110106,56,ELEMOGRE,元素食人魔,ia_new
+五彩恶魔,GORCHR,RGG_BOSS,RGG_BOSS,@25110107,25,GORCHR,观察者堡垒四层,ia_new
+卡拉修,GORBAT1,RGG_BOSS,RGG_BOSS,@25110108,35,GORBAT1,心脏是任务物品,ia_new
+塔哈札,GORTAN1,RGG_BOSS,RGG_BOSS,@25110109,25,GORTAN1,巴洛魔族,ia_new
+欧达马隆,SENLICH,RGG_BOSS,RGG_BOSS,@25110110,258,SENLICH,巫妖,ia_new
+至高领袖,GORGIT,RGG_BOSS,RGG_BOSS,@25110111,70,GORGIT,吉斯洋基首领,ia_new
+阿兹曼提斯,GORLIC01,RGG_BOSS,RGG_BOSS,@25110112,258,GORLIC01,巫妖,ia_new
+蕾茵,HLLAYEN,RGG_BOSS,RGG_BOSS,@25110113,91,HLLAYEN,女法师,ia_new
+香格拉,HLSHANG,RGG_BOSS,RGG_BOSS,@25110114,258,HLSHANG,巫妖,ia_new
+库鲁因,KRUIN,RGG_BOSS,RGG_BOSS,@25110115,70,KRUIN,吉斯洋基,ia_new
+混乱,DRSHCH01,RGG_MIST,RGG_MIST,@25110116,118,DRSHCH01,类型怪，不做首领,ia_new
+奴隶工头,SENGUA04,@25110104,精灵,@25110117,61,SENGUA04,精英杂兵，不做首领,ia_new
+S!SUPGOL,S!SUPGOL,,,,,S!SUPGOL S!SUPGOW,原版表已有同名条目,ia_override
+S!ICEGO1,S!ICEGO1,,,,,S!ICEGO1 S!ICEGO2 S!ICEGOA S!ICEGOL,原版表已有同名条目,ia_override
+FINMEL01,FINMEL01,,,,,FINMEL01,原版表已有同名条目,ia_override
+Q6MC_TE,Q6MC_TE,,,,,Q6MC_TE,原版表已有同名条目,ia_override
+BALOR01,BALOR01,,,,,BALOR01 GORDEM GORDEMC1 JONDEM02 JONDEM04,原版表已有同名条目,ia_override
+SUJON,SUJON,,,,,SUJON,原版表已有同名条目,ia_override

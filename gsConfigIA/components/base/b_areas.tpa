@@ -1,22 +1,328 @@
 // ============================================================================
 // 基础 B：游戏关卡修改
 // ----------------------------------------------------------------------------
-// 计划内容（占位，实际内容后续填充）：
-//   1) 增加遭遇
-//      - 区域脚本放 baf/，用 EXTEND_TOP / REPLACE_BCS_BLOCK 挂到目标 .bcs
-//      - 新 CRE 放 cre/，安装期写 override
-//   2) 调整奖励（经验、掉落、容器内容）
-//      - 掉落/容器多走 CRE/ARE 补丁；经验走 XP 相关 2DA 或脚本
-//   3) 自定义战斗修改
-//      - 只改 IA 已有战斗的数值/行为时优先 COPY_EXISTING + 定点 patch，
-//        不要整文件替换（会让后续 mod 的兼容性变差）
+// 内容：
+//   1) 香格拉 / 地狱 / 狄摩高根：脚本里的 Player(n) 改成 PartySlotN
+//   2) b1 任务线解禁（移植 Improved Anvil Rebalance 的 IATweaks 300/301/302/303）
+//      - 拆掉「法师 / 游侠 / 流浪者」这类职业门槛，让任何主角都能推进
+//        吉普赛、利马克、微光的秘密、善恶丑四条线，并拿到对应掉落与锻造
+//      - 补上游没做的一处：BALDUR/BALDUR25 里「非游侠就没收 S!axe02/03、S!leat05」
+//      - 方案与逐文件对照见 docs/iatweaks-port.md
+//   3) 自定义战斗修改 —— 暂空
+//      只改 IA 已有战斗的数值/行为时优先 COPY_EXISTING + 定点 patch，
+//      不要整文件替换（会让后续 mod 的兼容性变差）
 //
 // 本文件只在基础部分整体应用时跑一次（整体标记 base.mrk）。已发布后不要改本文件，
 // 新改动请新建 components/upgrade/uNNN_*.tpa。
 // ============================================================================
 
+// ----------------------------------------------------------------------------
+// b1：任务线解禁（IATweaks 300/301/302/303 的等价实现 + 上游漏掉的一处没收）
+// ----------------------------------------------------------------------------
+// 全部是「删判定」，不加剧情、不改数值、不动文本。几处值得记下的写法：
+//
+// 1) 只删单行时用整行图案（~Class(Player1,RANGER_ALL)~ → 空）；
+//    需要跨行定位时用 [ %TAB%%LNL%%MNL%%WNL%]+ 拼，不在图案里写字面换行
+//    （tp2 是 CRLF、WeiDU 反编译出来的是 LF，字面换行匹配不上）。
+// 2) 浪人（Vagrant）门的宗派符号在本机解析成 c4JediA（kit.ids 里 0x402f），
+//    而部分文件里是 VAGRANT（0x402a）——两套编号都出现过，所以统一写成
+//    \(Kit(Player1,VAGRANT)\|Kit(Player1,c4JediA)\)，两种都吃。
+// 3) BALDUR / BALDUR25 里「任务没做完就收走 S!axe02/03、S!leat05」的块写成
+//    OR(5) { 进度条件… !Class(Player1,RANGER_ALL) !CheckStat(...) Class(CLERIC_ALL) }，
+//    OR(n) 要求 n 条同时成立，所以不能简单删一行（会让整个 OR 永远假、连
+//    「没做完就没收」也失效）。改法是把那条判定换成 True()，语义等于「不再看职业」。
+// 4) 每个文件装完立刻用 COUNT_REGEXP_INSTANCES 数一遍剩余门槛，与预期不符就
+//    PATCH_WARN —— 把 IATweaks 那种「图案没匹配上、安装却显示成功」变成可见问题。
+// 5) 没做「扩展法师据点」（AR0411 的熔炉成功率网格 + 学徒进度）：上游那两块图案
+//    本身就是错的（用 LastSeenBy(Myself) 匹配、要求 Global 紧邻），要做得整段重排
+//    成功率，见 docs/iatweaks-port.md §1.5，留作独立单元。
+DEFINE_ACTION_FUNCTION b_iatweaks_quests BEGIN
+	ACTION_IF (FILE_EXISTS_IN_GAME ~AR0411.bcs~) BEGIN
+		PRINT ~[gsConfigIA] base/b：IATweaks 任务线解禁（b1）~
+
+		// ==== 300 法师线：吉普赛 + 码头·利马克 ==============================
+
+		// 码头·利马克：两块法师门（还要 PartyHasItem("S!robe01") + Iarobeforged + Chapter>5）。
+		// 这里只是拆显性门，非法师实际仍遇不到他——法袍只能从球体学徒链拿，见方案 §1.6。
+		ACTION_IF (FILE_EXISTS_IN_GAME ~AR0300.bcs~) BEGIN
+			COPY_EXISTING ~AR0300.bcs~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					REPLACE_TEXTUALLY ~Class(Player1,MAGE_ALL)~ ~~
+					COUNT_REGEXP_INSTANCES ~Class(Player1,MAGE_ALL)~ gs_b1_left
+					PATCH_IF (gs_b1_left > 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] AR0300：还剩 %gs_b1_left% 处法师门（预期 0）~
+					END
+				END
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] 找不到 AR0300.bcs，跳过~
+		END
+
+		// 位面球·吉普赛：4 个块（法师 + 非战士/盗贼/牧师），Old Ones 4 块留在 b2
+		ACTION_IF (FILE_EXISTS_IN_GAME ~AR0411.bcs~) BEGIN
+			COPY_EXISTING ~AR0411.bcs~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					REPLACE_TEXTUALLY ~Class(Player1,MAGE_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,FIGHTER_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,THIEF_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,CLERIC_ALL)~ ~~
+					COUNT_REGEXP_INSTANCES ~Class(Player1,MAGE_ALL)~ gs_b1_left
+					PATCH_IF (gs_b1_left > 17) BEGIN
+						PATCH_WARN ~[gsConfigIA] AR0411：还剩 %gs_b1_left% 处法师门（预期 17 = Old Ones 4 + 熔炉学徒 13）~
+					END
+				END
+		END
+
+		// ==== 301 游侠线：微光的秘密 + 善恶丑 ================================
+
+		// 影龙神殿，开启游侠任务
+		ACTION_IF (FILE_EXISTS_IN_GAME ~AR1401.bcs~) BEGIN
+			COPY_EXISTING ~AR1401.bcs~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					REPLACE_TEXTUALLY ~Class(Player1,RANGER_ALL)~ ~~
+				END
+		END
+
+		// 微光·乌玛洞窟
+		ACTION_IF (FILE_EXISTS_IN_GAME ~AR1106.bcs~) BEGIN
+			COPY_EXISTING ~AR1106.bcs~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					REPLACE_TEXTUALLY ~Class(Player1,RANGER_ALL)~ ~~
+				END
+		END
+
+		// 刺客公会长的便条（AI 脚本）与下水道里的另一张便条
+		ACTION_FOR_EACH b1_note IN ~S!rune1.bcs~ ~AR0404.bcs~ BEGIN
+			ACTION_IF (FILE_EXISTS_IN_GAME ~%b1_note%~) BEGIN
+				COPY_EXISTING ~%b1_note%~ ~override~
+					DECOMPILE_AND_PATCH BEGIN
+						REPLACE_TEXTUALLY ~Class(Player1,RANGER_ALL)~ ~~
+					END
+			END ELSE BEGIN
+				PRINT ~[gsConfigIA] 找不到 %b1_note%，跳过~
+			END
+		END
+
+		// 游侠小屋：3 块只看游侠职业的 + 1 块「游侠 && 非牧师 && 浪人」
+		ACTION_IF (FILE_EXISTS_IN_GAME ~AR1107.bcs~) BEGIN
+			COPY_EXISTING ~AR1107.bcs~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					REPLACE_TEXTUALLY ~Class(Player1,RANGER_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,CLERIC_ALL)[ %TAB%%LNL%%MNL%%WNL%]+\(Kit(Player1,VAGRANT)\|Kit(Player1,c4JediA)\)[ %TAB%%LNL%%MNL%%WNL%]+GlobalGT("Iarangerjob","GLOBAL",11)~ ~GlobalGT("Iarangerjob","GLOBAL",11)~
+					REPLACE_TEXTUALLY ~Class(Player1,RANGER_ALL)~ ~~
+					COUNT_REGEXP_INSTANCES ~Class(Player1,RANGER_ALL)~ gs_b1_left
+					PATCH_IF (gs_b1_left > 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] AR1107：还剩 %gs_b1_left% 处游侠门（预期 0）~
+					END
+				END
+		END
+
+		// 乌玛丘陵：9 处游侠门 + 7 处浪人门（S!dryad、S!auriel 一系）
+		ACTION_IF (FILE_EXISTS_IN_GAME ~AR1100.bcs~) BEGIN
+			COPY_EXISTING ~AR1100.bcs~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					REPLACE_TEXTUALLY ~Class(Player1,RANGER_ALL)~ ~~
+					REPLACE_TEXTUALLY ~\(Kit(Player1,VAGRANT)\|Kit(Player1,c4JediA)\)~ ~~
+					COUNT_REGEXP_INSTANCES ~Class(Player1,RANGER_ALL)~ gs_b1_left
+					PATCH_IF (gs_b1_left > 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] AR1100：还剩 %gs_b1_left% 处游侠门（预期 0）~
+					END
+					COUNT_REGEXP_INSTANCES ~Kit(Player1,\(VAGRANT\|c4JediA\))~ gs_b1_left
+					PATCH_IF (gs_b1_left > 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] AR1100：还剩 %gs_b1_left% 处浪人门（预期 0）~
+					END
+				END
+		END
+
+		// 桥上的马尔巴、占卜师旅店、乌玛丘陵的浪人分支、占卜师藏身处
+		ACTION_FOR_EACH b1_swan IN ~AR0500.bcs~ ~AR0511.bcs~ ~ARia18.bcs~ BEGIN
+			ACTION_IF (FILE_EXISTS_IN_GAME ~%b1_swan%~) BEGIN
+				COPY_EXISTING ~%b1_swan%~ ~override~
+					DECOMPILE_AND_PATCH BEGIN
+						REPLACE_TEXTUALLY ~Class(Player1,RANGER_ALL)~ ~~
+						REPLACE_TEXTUALLY ~\(Kit(Player1,VAGRANT)\|Kit(Player1,c4JediA)\)~ ~~
+						COUNT_REGEXP_INSTANCES ~Class(Player1,RANGER_ALL)~ gs_b1_left
+						PATCH_IF (gs_b1_left > 0) BEGIN
+							PATCH_WARN ~[gsConfigIA] %SOURCE_FILE%：还剩 %gs_b1_left% 处游侠门（预期 0）~
+						END
+					END
+			END ELSE BEGIN
+				PRINT ~[gsConfigIA] 找不到 %b1_swan%，跳过~
+			END
+		END
+
+		// 麦克斯拉的巢穴：OR(2){ 进度<5 | 非浪人 } —— 只去掉非浪人那条、保留进度
+		ACTION_IF (FILE_EXISTS_IN_GAME ~AR0705.bcs~) BEGIN
+			COPY_EXISTING ~AR0705.bcs~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					REPLACE_TEXTUALLY ~OR(2)[ %TAB%%LNL%%MNL%%WNL%]+GlobalLT("Iaswanmejob","GLOBAL",5)[ %TAB%%LNL%%MNL%%WNL%]+!\(Kit(Player1,VAGRANT)\|Kit(Player1,c4JediA)\)~ ~GlobalLT("Iaswanmejob","GLOBAL",5)~
+					COUNT_REGEXP_INSTANCES ~Kit(Player1,\(VAGRANT\|c4JediA\))~ gs_b1_left
+					PATCH_IF (gs_b1_left > 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] AR0705：还剩 %gs_b1_left% 处浪人门（预期 0）~
+					END
+				END
+		END
+
+		// ==== 302 掉落 / 303 物品：让奖励不再看职业 ==========================
+
+		// 海盗洞的红珊瑚：红珊瑚甲材料（锻造对话在下面两个 .dlg 里）
+		ACTION_IF (FILE_EXISTS_IN_GAME ~AR0310.bcs~) BEGIN
+			COPY_EXISTING ~AR0310.bcs~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					REPLACE_TEXTUALLY ~Class(Player1,RANGER_ALL)~ ~~
+					REPLACE_TEXTUALLY ~!Class(Player1,CLERIC_ALL)~ ~~
+					REPLACE_TEXTUALLY ~\(Kit(Player1,VAGRANT)\|Kit(Player1,c4JediA)\)~ ~~
+					COUNT_REGEXP_INSTANCES ~Class(Player1,RANGER_ALL)~ gs_b1_left
+					PATCH_IF (gs_b1_left > 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] AR0310：还剩 %gs_b1_left% 处游侠门（预期 0）~
+					END
+				END
+		END
+
+		// 观察者堡垒四层：黄金束带（原判定「非法师」）
+		ACTION_IF (FILE_EXISTS_IN_GAME ~AR3017.bcs~) BEGIN
+			COPY_EXISTING ~AR3017.bcs~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					REPLACE_TEXTUALLY ~!Class(Player1,MAGE_ALL)~ ~~
+					COUNT_REGEXP_INSTANCES ~MAGE_ALL~ gs_b1_left
+					PATCH_IF (gs_b1_left > 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] AR3017：还剩 %gs_b1_left% 处法师门（预期 0）~
+					END
+				END
+		END
+
+		// 位面球导航室：每 7 天往容器 1 塞 6~9 级卷轴（两块，都是「法师且非战/盗/牧」）
+		ACTION_IF (FILE_EXISTS_IN_GAME ~AR0410.bcs~) BEGIN
+			COPY_EXISTING ~AR0410.bcs~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					REPLACE_TEXTUALLY ~Class(Player1,MAGE_ALL)~ ~~
+					REPLACE_TEXTUALLY ~!Class(Player1,FIGHTER_ALL)~ ~~
+					REPLACE_TEXTUALLY ~!Class(Player1,THIEF_ALL)~ ~~
+					REPLACE_TEXTUALLY ~!Class(Player1,CLERIC_ALL)~ ~~
+					COUNT_REGEXP_INSTANCES ~Class(Player1,~ gs_b1_left
+					PATCH_IF (gs_b1_left > 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] AR0410：还剩 %gs_b1_left% 处职业门（预期 0）~
+					END
+				END
+		END
+
+		// 禁魔监狱：两块掉落共用 Iaitem，只有一块能生效；拆门的同时把变量拆开
+		// （斗篷那块 → Iaitem1，卷轴那块 → Iaitem2），两块都能各发一次。
+		ACTION_IF (FILE_EXISTS_IN_GAME ~AR1514.bcs~) BEGIN
+			COPY_EXISTING ~AR1514.bcs~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					REPLACE_TEXTUALLY ~Global("Iaitem","AR1514",0)[ %TAB%%LNL%%MNL%%WNL%]+Global("closedDoor","AR1514",2)[ %TAB%%LNL%%MNL%%WNL%]+Class(Player1,RANGER_ALL)[ %TAB%%LNL%%MNL%%WNL%]+\(Kit(Player1,VAGRANT)\|Kit(Player1,c4JediA)\)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,CLERIC_ALL)~ ~Global("Iaitem1","AR1514",0) Global("closedDoor","AR1514",2)~
+					REPLACE_TEXTUALLY ~SetGlobal("Iaitem","AR1514",1)[ %TAB%%LNL%%MNL%%WNL%]+GiveItemCreate("S!clck03",Player1,0,0,0)~ ~SetGlobal("Iaitem1","AR1514",1) GiveItemCreate("S!clck03",Player1,0,0,0)~
+					REPLACE_TEXTUALLY ~Global("Iaitem","AR1514",0)[ %TAB%%LNL%%MNL%%WNL%]+Global("closedDoor","AR1514",2)[ %TAB%%LNL%%MNL%%WNL%]+[ %TAB%%LNL%%MNL%%WNL%]+OR(3)[ %TAB%%LNL%%MNL%%WNL%]+Class(Player1,MAGE_ALL)[ %TAB%%LNL%%MNL%%WNL%]+Class(Player1,DRUID_ALL)[ %TAB%%LNL%%MNL%%WNL%]+Class(Player1,SHAMAN)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,FIGHTER_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,THIEF_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,CLERIC_ALL)~ ~Global("Iaitem2","AR1514",0) Global("closedDoor","AR1514",2)~
+					REPLACE_TEXTUALLY ~SetGlobal("Iaitem","AR1514",1)[ %TAB%%LNL%%MNL%%WNL%]+GiveItemCreate("S!misc01",Player1,0,0,0)~ ~SetGlobal("Iaitem2","AR1514",1) GiveItemCreate("S!misc01",Player1,0,0,0)~
+					COUNT_REGEXP_INSTANCES ~Class(Player1,~ gs_b1_left
+					PATCH_IF (gs_b1_left > 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] AR1514：还剩 %gs_b1_left% 处职业门（预期 0）~
+					END
+				END
+		END
+
+		// 观察者堡垒三层：红石榴石（原判定「游荡剑客 && 非战/牧/法」）
+		ACTION_IF (FILE_EXISTS_IN_GAME ~AR3014.bcs~) BEGIN
+			COPY_EXISTING ~AR3014.bcs~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					REPLACE_TEXTUALLY ~Kit(Player1,SWASHBUCKLER)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,FIGHTER_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,CLERIC_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,MAGE_ALL)~ ~~
+					COUNT_REGEXP_INSTANCES ~SWASHBUCKLER~ gs_b1_left
+					PATCH_IF (gs_b1_left > 5) BEGIN
+						PATCH_WARN ~[gsConfigIA] AR3014：还剩 %gs_b1_left% 处游荡剑客门（预期 5，即 Player2-6 那组）~
+					END
+				END
+		END
+
+		// 布林罗岛妓院：耐力之甲（原判定 OR(6) 任一队员是游荡剑客）
+		ACTION_IF (FILE_EXISTS_IN_GAME ~pirmur01.bcs~) BEGIN
+			COPY_EXISTING ~pirmur01.bcs~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					REPLACE_TEXTUALLY ~OR(6)[ %TAB%%LNL%%MNL%%WNL%]+Kit(Player1,SWASHBUCKLER)[ %TAB%%LNL%%MNL%%WNL%]+Kit(Player2,SWASHBUCKLER)[ %TAB%%LNL%%MNL%%WNL%]+Kit(Player3,SWASHBUCKLER)[ %TAB%%LNL%%MNL%%WNL%]+Kit(Player4,SWASHBUCKLER)[ %TAB%%LNL%%MNL%%WNL%]+Kit(Player5,SWASHBUCKLER)[ %TAB%%LNL%%MNL%%WNL%]+Kit(Player6,SWASHBUCKLER)~ ~~
+					COUNT_REGEXP_INSTANCES ~SWASHBUCKLER~ gs_b1_left
+					PATCH_IF (gs_b1_left > 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] pirmur01：还剩 %gs_b1_left% 处游荡剑客门（预期 0）~
+					END
+				END
+		END
+
+		// 禁魔监狱斗篷：散掉「只有游侠宗派能穿」的两个可用位
+		// 0x2b bit1 = 驯兽师、0x2d bit7 = 浪人（IESDP ITM v1 Kit Usability）
+		ACTION_IF (FILE_EXISTS_IN_GAME ~s!clck03.itm~) BEGIN
+			COPY_EXISTING ~s!clck03.itm~ ~override~
+				WRITE_BYTE 0x2b (THIS BAND 0b11111101)
+				WRITE_BYTE 0x2d (THIS BAND 0b01111111)
+		END
+
+		// ==== 全局脚本：奖励不再没收 + 球体卷轴计数器 =========================
+
+		// BALDUR：拆球体卷轴计数器里的法师门；拆「非游侠」就没收三件任务物品的块；
+		// 顺手把「非法师/死灵法」销毁 S!robe01 的块整块删掉（303 的做法）。
+		ACTION_IF (FILE_EXISTS_IN_GAME ~BALDUR.bcs~) BEGIN
+			COPY_EXISTING ~BALDUR.bcs~ ~override~
+				REPLACE_BCS_BLOCK ~%mod_root%/baf/b1_no_mota.baf~ ~%mod_root%/baf/b1_empty.baf~
+				DECOMPILE_AND_PATCH BEGIN
+					REPLACE_TEXTUALLY ~Class(Player1,MAGE_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,FIGHTER_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,THIEF_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,CLERIC_ALL)[ %TAB%%LNL%%MNL%%WNL%]+GlobalGT("LavokOutside","GLOBAL",0)~ ~GlobalGT("LavokOutside","GLOBAL",0)~
+					REPLACE_TEXTUALLY ~!Class(Player1,RANGER_ALL)~ ~True()~
+					REPLACE_TEXTUALLY ~Class(Player1,RANGER_ALL)~ ~~
+					COUNT_REGEXP_INSTANCES ~Class(Player1,RANGER_ALL)~ gs_b1_left
+					PATCH_IF (gs_b1_left > 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] BALDUR：还剩 %gs_b1_left% 处游侠门（预期 0）~
+					END
+					COUNT_REGEXP_INSTANCES ~S!robe01~ gs_b1_left
+					PATCH_IF (gs_b1_left > 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] BALDUR：还剩 %gs_b1_left% 处 S!robe01（预期 0）~
+					END
+				END
+		END
+
+		// BALDUR25：同样的三件任务物品 + S!robe01（没有球体卷轴计数器）
+		ACTION_IF (FILE_EXISTS_IN_GAME ~BALDUR25.bcs~) BEGIN
+			COPY_EXISTING ~BALDUR25.bcs~ ~override~
+				REPLACE_BCS_BLOCK ~%mod_root%/baf/b1_no_mota.baf~ ~%mod_root%/baf/b1_empty.baf~
+				DECOMPILE_AND_PATCH BEGIN
+					REPLACE_TEXTUALLY ~!Class(Player1,RANGER_ALL)~ ~True()~
+					REPLACE_TEXTUALLY ~Class(Player1,RANGER_ALL)~ ~~
+					COUNT_REGEXP_INSTANCES ~Class(Player1,RANGER_ALL)~ gs_b1_left
+					PATCH_IF (gs_b1_left > 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] BALDUR25：还剩 %gs_b1_left% 处游侠门（预期 0）~
+					END
+				END
+		END
+
+		// ==== 锻造对话：凯斯皮纳 / 克伦威尔 ==================================
+
+		// 两个铁匠的分支判定里夹着职业门（浪人专属的珊瑚甲与三叉戟、死灵法护符、
+		// 用 clck29 打造法袍、S!helm07 换护符）。同一个图案两边各跑一遍。
+		ACTION_FOR_EACH b1_smith IN ~BOTSMITH.DLG~ ~WSMITH01.DLG~ BEGIN
+			ACTION_IF (FILE_EXISTS_IN_GAME ~%b1_smith%~) BEGIN
+				COPY_EXISTING ~%b1_smith%~ ~override~
+					DECOMPILE_AND_PATCH BEGIN
+						REPLACE_TEXTUALLY ~Class(Player1,RANGER_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,CLERIC_ALL)[ %TAB%%LNL%%MNL%%WNL%]+Global("Iaflailplace","GLOBAL",3)~ ~Global("Iaflailplace","GLOBAL",3)~
+						REPLACE_TEXTUALLY ~PartyHasItem("waflail")[ %TAB%%LNL%%MNL%%WNL%]+Class(Player1,RANGER_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,CLERIC_ALL)~ ~PartyHasItem("waflail")~
+						REPLACE_TEXTUALLY ~Global("Iacoralforged","GLOBAL",0)[ %TAB%%LNL%%MNL%%WNL%]+Class(Player1,RANGER_ALL)[ %TAB%%LNL%%MNL%%WNL%]+\(Kit(Player1,VAGRANT)\|Kit(Player1,c4JediA)\)~ ~Global("Iacoralforged","GLOBAL",0)~
+						REPLACE_TEXTUALLY ~PartyHasItem("S!leat04")[ %TAB%%LNL%%MNL%%WNL%]+Class(Player1,RANGER_ALL)[ %TAB%%LNL%%MNL%%WNL%]+\(Kit(Player1,VAGRANT)\|Kit(Player1,c4JediA)\)~ ~PartyHasItem("S!leat04")~
+						REPLACE_TEXTUALLY ~Class(Player1,MAGE_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,CLERIC_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,FIGHTER_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,BARD_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,THIEF_ALL)[ %TAB%%LNL%%MNL%%WNL%]+PartyHasItem("clck29")~ ~PartyHasItem("clck29")~
+						REPLACE_TEXTUALLY ~PartyHasItem("S!helm07")[ %TAB%%LNL%%MNL%%WNL%]+GlobalGT("Iaoldsquijob","GLOBAL",3)[ %TAB%%LNL%%MNL%%WNL%]+GlobalGT("Iasquirjob","GLOBAL",8)[ %TAB%%LNL%%MNL%%WNL%]+Class(Player1,MAGE_ALL)~ ~PartyHasItem("S!helm07") GlobalGT("Iaoldsquijob","GLOBAL",3) GlobalGT("Iasquirjob","GLOBAL",8)~
+						REPLACE_TEXTUALLY ~PartyHasItem("S!amul05")[ %TAB%%LNL%%MNL%%WNL%]+Class(Player1,MAGE_ALL)[ %TAB%%LNL%%MNL%%WNL%]+Kit(Player1,MAGESCHOOL_NECROMANCER)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,THIEF_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,FIGHTER_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,CLERIC_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,SORCERER)~ ~PartyHasItem("S!amul05")~
+						REPLACE_TEXTUALLY ~Global("Iaamul06forged","GLOBAL",0)[ %TAB%%LNL%%MNL%%WNL%]+Class(Player1,MAGE_ALL)[ %TAB%%LNL%%MNL%%WNL%]+Kit(Player1,MAGESCHOOL_NECROMANCER)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,THIEF_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,FIGHTER_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,CLERIC_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,SORCERER)~ ~Global("Iaamul06forged","GLOBAL",0)~
+						COUNT_REGEXP_INSTANCES ~Class(Player1,RANGER_ALL)~ gs_b1_left
+						PATCH_IF (gs_b1_left > 0) BEGIN
+							PATCH_WARN ~[gsConfigIA] %SOURCE_FILE%：还剩 %gs_b1_left% 处游侠门（预期 0）~
+						END
+						COUNT_REGEXP_INSTANCES ~Kit(Player1,\(VAGRANT\|c4JediA\))~ gs_b1_left
+						PATCH_IF (gs_b1_left > 0) BEGIN
+							PATCH_WARN ~[gsConfigIA] %SOURCE_FILE%：还剩 %gs_b1_left% 处浪人门（预期 0）~
+						END
+					END
+			END ELSE BEGIN
+				PRINT ~[gsConfigIA] 找不到 %b1_smith%，跳过~
+			END
+		END
+
+		PRINT ~[gsConfigIA] base/b：b1 完成（如有百分比行提示剩余门槛，说明 IA 换了脚本写法，需复核）~
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] base/b：找不到 AR0411.bcs，跳过 b1 任务线解禁~
+	END
+END
+
 DEFINE_ACTION_FUNCTION b_areas BEGIN
-	PRINT ~[gsConfigIA] base/b_areas：游戏关卡修改（占位，未做实际改动）~
+	PRINT ~[gsConfigIA] base/b_areas：游戏关卡修改~
 
 	//香格拉，地狱，狄摩高根位置
 	ACTION_FOR_EACH script IN ~shangalr~ ~cut85b~ ~s!cutdmi~ BEGIN
@@ -26,4 +332,7 @@ DEFINE_ACTION_FUNCTION b_areas BEGIN
 			END
 			BUT_ONLY
 	END
+
+	//IATweaks 任务线解禁（b1）
+	LAF b_iatweaks_quests END
 END

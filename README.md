@@ -19,21 +19,24 @@ WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
 
 ## 内容
 
-- **基础修改**（组件 1）：a 游戏系统 / b 关卡 / c NPC 仍是占位；**d 法术物品职业**已实装
+- **基础修改**（组件 1）：a 游戏系统 / c NPC 仍是占位；**b 关卡**已实装 b1「任务线解禁」
+  （拆掉吉普赛 / 利马克 / 微光 / 善恶丑的职业门槛，含掉落与锻造，见下）；**d 法术物品职业**已实装
   SibelNPC 超模物品削弱（15 件改数值 + 22 件剥手写可用性段，没装 SibelNPC 时整段跳过）；
-  **e 是怪物图鉴数据**——按 `gsConfigIA/data/ia_bestiary.csv`（当前 **339 条**）在安装期读取
+  **e 是怪物图鉴数据**——按 `gsConfigIA/data/ia_bestiary.csv`（当前 **358 条**）在安装期读取
   游戏里实际生效的 CRE，往 InfinityUI 的 `override/M_RGBST1.lua` 追加 `rgBeasts2` 行。
-  表里用 `source` 列分三类：`ia_new`（156 条，IA 自建怪，自带分类/描述/图帧）、
-  `ia_override`（164 条，IA 改过数据的原版怪，只更新数值，分类/描述/图沿用 InfinityUI 原版——
+  表里用 `source` 列分三类：`ia_new`（169 条，IA 自建怪，自带分类/描述/图帧）、
+  `ia_override`（170 条，IA 改过数据的原版怪，只更新数值，分类/描述/图沿用 InfinityUI 原版——
   同名条目后插入覆盖先插入的）、`qin06mc`（19 条，《淬炼：火神宫》的 11 个首领 + 8 个仆从；
   没装这个 mod 时逐条静默跳过）。数值都跟着实际资源和当前语言走，不写死 strref；
   改内容只改 CSV 再跑 `scripts/gen_ia_bestiary_tph.py`。
 - **增量升级**（组件 2）：目前只有占位单元 `u001_placeholder`。
 
-**计划中的 b 关卡**：把 IA Rebalance（IATweaks）里「任务线对任意主角开放」的那部分重做进 b，
-分两层——b1 拆职业类门槛（吉普赛 / 利马克 / 微光 / 善恶丑，含修掉「放行任务但没收奖励」的遗留），
-b2 开 kit 专属大线（死灵法的 The Old Ones、浪人的 The Ancient Secret）。范围、门槛清单与实施纪律见
-[docs/iatweaks-port.md](docs/iatweaks-port.md)。
+**b 关卡 = b1 任务线解禁（已实装，2026-12-15）**：把 IA Rebalance（IATweaks）里「任务线对任意主角开放」
+的那部分重做进 b——任何主角都能推进吉普赛、微光的秘密、善恶丑三条线，并拿到对应掉落与锻造
+（含修掉「放行任务但没收奖励」的遗留）。码头·利马克只拆了显性职业门，实际要等「扩展法师据点」：
+他的入口还要求持有「学徒的记忆」（`S!robe01`）且法袍已锻造，这两样只能从球体的学徒链拿到。
+还没做的是 b2（死灵法的 The Old Ones、浪人的 The Ancient Secret）与「扩展法师据点」。
+范围、门槛清单与实施纪律见 [docs/iatweaks-port.md](docs/iatweaks-port.md)。
 
 图鉴的描述策略（哪些沿用原版、哪些自写、弱点怎么核）与物品削弱的实现细节见
 [docs/architecture.md](docs/architecture.md) 的对应小节。

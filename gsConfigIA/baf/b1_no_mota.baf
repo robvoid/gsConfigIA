@@ -1,0 +1,18 @@
+// b1 用：BALDUR / BALDUR25 里「主角不是法师/死灵法时销毁 S!robe01」的那一块。
+// REPLACE_BCS_BLOCK 拿它去匹配，再换成 b1_empty.baf（整块删掉）。
+// 图案必须与 IA v7.0 编译出来的块逐字一致（触发条件、响应、动作）。
+IF
+	OR(7)
+		!Class(Player1,MAGE_ALL)
+		Class(Player1,CLERIC_ALL)
+		Class(Player1,BARD_ALL)
+		Class(Player1,FIGHTER_ALL)
+		Class(Player1,THIEF_ALL)
+		Global("Iarobeforged","GLOBAL",0)
+		Global("Ianomemory","GLOBAL",1)
+	PartyHasItem("S!robe01")
+THEN
+	RESPONSE #100
+		TakePartyItem("S!robe01")
+		DestroyItem("S!robe01")
+END

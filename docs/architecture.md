@@ -25,6 +25,7 @@
 ├── .gitattributes /.gitignore
 ├── docs/
 │   ├── architecture.md
+│   ├── b2-kit-quests.md       # b2 两条 kit 专属线的条件清单（死灵法 / 浪人）
 │   └── iatweaks-port.md       # b 关卡（任务线解禁）的移植方案，见文末
 └── gsConfigIA/             # ← mod 本体，整个目录拷进游戏目录
     ├── gsConfigIA.tp2      # 入口：两个组件 + 前置条件
@@ -37,7 +38,7 @@
     │   ├── base.tpa        # 基础编排：查 base.mrk，按顺序跑五个单元
     │   ├── base/
     │   │   ├── a_system.tpa            # a. 游戏系统（dialog.tlk / 字体）
-    │   │   ├── b_areas.tpa             # b. 关卡（遭遇 / 奖励 / 战斗）
+    │   │   ├── b_areas.tpa             # b. 关卡（含 b1 任务线解禁）
     │   │   ├── c_npcs.tpa              # c. NPC（基础职业 / 属性）
     │   │   ├── d_spells_items_kits.tpa # d. 法术 / 物品 / 职业（含 SibelNPC 物品削弱）
     │   │   └── e_bestiary.tpa          # e. InfinityUI 图鉴补 IA 怪物
@@ -153,7 +154,7 @@ B 的行为在 2026-12-12 用探针 tp2 在 bak 副本实测过：
 
 ```
 data/ia_bestiary.csv  --gen-->  lib/ia_bestiary.tph  --安装期-->  override/M_RGBST1.lua
-（resref/分类/描述/图帧）        （339 段读 CRE + 追加）          （rgBeasts2 末尾 339 行）
+（resref/分类/描述/图帧）        （358 段读 CRE + 追加）          （rgBeasts2 末尾 358 行）
 ```
 
 - `python gsConfigIA/scripts/gen_ia_bestiary_tph.py` 重新生成 `.tph`（产物提交）；
@@ -180,11 +181,11 @@ CSV 最后两列是 `note,source`。`source` 决定生成器怎么拼 `table.ins
 
 | source | 行数 | 生成器写入 | 用途 |
 |---|---|---|---|
-| `ia_new` | 156 | 全部字段（含 `desc` / `grp` / `pic`） | IA 自建怪，图鉴里原本没有，要自带分类/描述/图帧 |
-| `ia_override` | 164 | 只写数值，**不写 `desc` / `grp` / `pic`** | IA 改过数据的原版怪，图鉴里已有条目，只需刷新数值 |
+| `ia_new` | 169 | 全部字段（含 `desc` / `grp` / `pic`） | IA 自建怪，图鉴里原本没有，要自带分类/描述/图帧 |
+| `ia_override` | 170 | 只写数值，**不写 `desc` / `grp` / `pic`** | IA 改过数据的原版怪，图鉴里已有条目，只需刷新数值 |
 | `qin06mc` | 19 | 同 `ia_new`，整段包 `FILE_EXISTS_IN_GAME ~<代表 CRE>.cre~` | 《淬炼：火神宫》的怪，图鉴里原本没有；可选前置，没装就静默跳过 |
 
-`ia_override` 这 164 条对应 InfinityUI 原版图鉴里存在、但 IA 改了 CRE 数据的怪（如 `DEMOGOR2` 狄摩高根、
+`ia_override` 这 170 条对应 InfinityUI 原版图鉴里存在、但 IA 改了 CRE 数据的怪（如 `DEMOGOR2` 狄摩高根、
 `DRAGBLAC` 黑龙、`SENDAI` 塞丹妮、`GOLMAG01` 魔法魔像）。处理方式：
 
 - 生成器只在 CRE 阶段读数值，`table.insert` 里**不写** `desc`/`grp`/`pic`——于是 Lua 表里保留的是
@@ -202,7 +203,12 @@ CSV 最后两列是 `note,source`。`source` 决定生成器怎么拼 `table.ins
 `qin06mc` 这 19 条（11 个首领 + 8 个仆从）与 `ia_new` 写法一致，区别只在来源与**安装期守卫**：
 整条 `table.insert` 块被 `ACTION_IF FILE_EXISTS_IN_GAME ~q6mc_xx.cre~` 包住，没装
 《淬炼：火神宫》或该 CRE 缺失时整条静默跳过（不打印「跳过」噪音，也不 FATAL）。
-分类用两段伪层级标签 `@25110083`「火神宫·首领」/ `@25110084`「火神宫·仆从」。
+分类：**首领 11 条必须写成 InfinityUI 的 `RGG_BOSS`**，仆从 8 条用 `@25110084`「火神宫·仆从」。
+2026-12-16 实测：图鉴的「首领 / 野兽」两页是 `rgGetBestiaryBoss()` 把分类串与
+`BestiaryStrings['RGG_BOSS'] .. ', '` **逐字比较**（`UI.MENU:47149-47155`），只认 `grp='RGG_BOSS'`。
+原来给首领自建的 `@25110083`「火神宫·首领」会让分类串变成「火神宫·首领, 」，比较不成立，
+11 条首领全落到「野兽」页（行首还带着「火神宫·首领, 」前缀）。自建标签在首领页根本不显示，
+所以改用 `RGG_BOSS` 不丢信息；`@25110083` 现已无人引用。
 桑德文有 11 个同名形态（`q6mc_l`、`q6mc_l1..l9`、`q6mc_la`），CSV 里把 `q6mc_la`（最终战形态，
 29659 HP）放在 `variants` 首位当代表，否则会按「第一个存在的变体」取到只有 312 HP 的投影形态。
 
@@ -220,18 +226,49 @@ SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓�
   「标题行 + 紧跟的缩进行」，所以 `S!srin02` 段后的「需求: 智慧19」会留下。
 - 西贝尔专属三件（`S!sblu01/02/05`）保留手写段，只改数值。
 
+**任务线解禁（b_areas → b_iatweaks_quests）**
+
+把 Improved Anvil Rebalance（IATweaks 300/301/302/303）里「任务线对任意主角开放」的部分重做进 base 的 b，
+方案与逐文件对照见 [iatweaks-port.md](iatweaks-port.md)，这里只记落地要点：
+
+- 覆盖四条线：吉普赛（`AR0411`）、码头·利马克（`AR0300`）、微光的秘密与善恶丑（`AR1100`/`AR1107`/`AR0500`/
+  `AR0511`/`AR0705`/`ARia18`/`AR1401`/`AR1106`/`S!rune1`/`AR0404`），以及对应掉落与锻造
+  （`AR0310`/`AR3014`/`AR3017`/`AR0410`/`AR1514`/`pirmur01`/`s!clck03.itm`/`BOTSMITH.DLG`/`WSMITH01.DLG`）。
+- 利马克那条**只拆掉了显性门，实际没解锁**：`AR0300` 两块除了 `Class(MAGE_ALL)` 还要
+  `PartyHasItem("S!robe01")` + `Iarobeforged=1` + `Chapter>5`。`S!robe01` 只有 `cespy.d`/`crom.d` 的 robe 分支
+  产出（无职业判定，但要 `Iaclck29made=1` + 材料 + 75000 金），而 `Iaclck29made` 全库只有 `AR0411.baf`
+  一个带 `Class(Player1,MAGE_ALL)` 的块会置 1（`Iarotaforge=1` 也全在职业分档的 9 块网格里）。
+  所以非法师拿不到法袍 → 利马克永远不出现；那两处删除留着无害，等「扩展法师据点」拆完 13 块自然生效。
+  （`BOTSMITH`/`WSMITH01` 里开的 `clck29` 分支是消耗 `clck29` 的配方，不产出法袍，救不了这条。）
+- 一律 `COPY_EXISTING … DECOMPILE_AND_PATCH … REPLACE_TEXTUALLY`，不整文件替换；跨行图案只写
+  `[ %TAB%%LNL%%MNL%%WNL%]+`，不在图案里写字面换行（tp2 是 CRLF、WeiDU 反编译出来的是 LF）。
+- 浪人门两种宗派符号都要吃：`\(Kit(Player1,VAGRANT)\|Kit(Player1,c4JediA)\)`。原因是 `Kit()` 比的是数字，
+  编号在编译那一刻定型（IA 用 `EXTEND_TOP ~AR1100.BCS~ ~…/AR1100.BAF~`，`ADD_KIT` 又是动态取号），
+  本机同一份 install 里两种编号并存：一部分文件是 16431（现在的 `c4JediA`）、一部分是 16426（`VAGRANT`）。
+- `BALDUR`/`BALDUR25` 里「没做完就收走 S!axe02/03、S!leat05」的块写成 `OR(n)`，直接删一行会让整块永远为假，
+  所以把那条 `!Class(Player1,RANGER_ALL)` 换成 `True()`；`S!robe01` 销毁块用 `baf/b1_no_mota.baf` →
+  `baf/b1_empty.baf` 整块对掉。
+- 每个文件装完用 `COUNT_REGEXP_INSTANCES` 数剩余门槛，不符预期 `PATCH_WARN`——IA 换写法时能立刻看见，
+  不会像上游那样「图案没匹配上、安装却显示成功」。
+- 唯一被拆掉的死灵法条件是锻造对话里两条护符分支（`S!amul05`/`S!amul06`）：上游图案把
+  「法师 + 死灵法 kit」整段删了，b1 照抄，所以现在只看材料。要恢复只用改那两条图案。死灵法任务线
+  （`AR0411` 旧 Ones 4 块、`AR0809`/`AR2802`/`AR2811`/`AR3014` 容器块、`AR0602`/`AR0711` 反向 `!Kit`、
+  `cespy.d`/`crom.d`/`iaorcus.d`）一处没动。
+- **没做** IATweaks 303 的 `AR0411` 熔炉/学徒那两块：上游图案本身写错（`LastSeenBy(Myself)`、
+  要求 `Global` 紧邻），要整段重排成功率，留给独立的「扩展法师据点」单元。
+
 **图鉴条目与文案（2026-12-15 现状）**
 
-**规模**：`data/ia_bestiary.csv` **339 行** = **156 条 `ia_new`** + **164 条 `ia_override`**
-+ **19 条 `qin06mc`**。安装期往 `rgBeasts2` 追加 339 行（`qin06mc` 那 19 条只在装了
+**规模**：`data/ia_bestiary.csv` **358 行** = **169 条 `ia_new`** + **170 条 `ia_override`**
++ **19 条 `qin06mc`**。安装期往 `rgBeasts2` 追加 358 行（`qin06mc` 那 19 条只在装了
 《淬炼：火神宫》时写入）：`ia_new` / `qin06mc` 自带分类/描述/图帧，`ia_override` 只刷新数值、
 其余字段沿用 InfinityUI 原版（见上一节）。
 
-**描述来源**（`ia_new` 156 行）：
+**描述来源**（`ia_new` 169 行）：
 
 | 来源 | 行数 | 说明 |
 |---|---|---|
-| 自写 tra | ~65 行 / ~52 段 | `@25110040` 高阶魔像共用 ×9、`@25110041` 龙巫妖 ×2、`@25110043..63` 人类一带、`@25110064..82` 单类魔像与 boss；b29ed8b 新增 @72–82（11 段），27d2184 新增 6 条但复用已有 tra |
+| 自写 tra | ~65 行 / ~52 段 | `@25110040` 高阶魔像共用 ×9、`@25110041` 龙巫妖 ×2、`@25110043..63` 人类一带、`@25110064..82` 单类魔像与 boss；b29ed8b 新增 @72–82（11 段），27d2184 新增 6 条但复用已有 tra，2026-12-16 新增 11 个高 XP 首领 + 2 个杂兵（`@25110105..117`，13 段） |
 | 原版 tlk | 11 行 | `15999` 骷髅、`16000` 巨蜘蛛（UI 对 15000<strref<16100 会自动去掉首行名字） |
 | 复用 `RGB_*` | 80 行 | InfinityUI 的 `BestiaryStrings`，含精灵的 `RGB_ELVE`；其中 2 行（大主教卡祖尔、终结者）用的 `RGB_BOSS` 各语言都是空串，首领页无描述 |
 
@@ -278,8 +315,10 @@ SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓�
   IA 的 boss 在 CRE 里 EA 常写 128 NEUTRAL、脚本刷的怪 XP=0，按 EA/XP 单条筛会漏。
 
 **分类**：`grp` 用 `@25110001..@25110042` 的伪层级标签（「魔像·琥珀」这类）加 2026-12-14 新增的
-`@25110074`「魔像·皮革」；`qin06mc` 用 `@25110083`「火神宫·首领」/ `@25110084`「火神宫·仆从」；
-其余复用 InfinityUI 的 `RGG_*`。新增自写描述从 **`@25110104`** 起排。
+`@25110074`「魔像·皮革」；`qin06mc` 首领 11 条用 `RGG_BOSS`（首领页只认这一个键，见上文
+「三类条目」那节）、仆从 8 条用 `@25110084`「火神宫·仆从」；
+其余复用 InfinityUI 的 `RGG_*`。2026-12-16 新增 `@25110104`「精灵」（奴隶工头用，`pic` 61）与
+`@25110116` 的「混乱」（直接复用 `RGG_MIST`，雾状）。新增自写描述从 **`@25110118`** 起排。
 
 ## 新增内容
 
@@ -303,14 +342,22 @@ SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓�
 
 - **b1 职业泛化**：拆掉吉普赛 / 利马克 / 微光 / 善恶丑的职业类门槛，并补上上游没做的
   奖励侧缺口（`BALDUR`/`BALDUR25` 里非游侠收走任务物品那几段）。上游的 302/303 已经分别
-  处理了掉落与部分锻造，方案里核对过分工。
+  处理了掉落与部分锻造，方案里核对过分工。利马克只拆到显性门，实际入口在学徒链上，
+  验收归据点单元（见上一节与方案 §1.6）。
 - **b2 kit 专属大线**：《The Old Ones》（死灵法）与《The Ancient Secret of Suldanesselar》
-  （浪人）——上游明确没做，需要 BCS + DLG + 物品三处一起改。
+  （浪人）——上游明确没做，需要 BCS + DLG + 物品三处一起改。两条线的逐条条件、
+  任务门/奖励门/噪音的分类、以及两个结构性死结（死灵法的 `S!robe01` 依赖据点、浪人的
+  `S!misc45` 单份矛盾）见 [b2-kit-quests.md](b2-kit-quests.md)。
 - **据点单元（待定，见方案 1.5）**：IA 的「扩展法师据点」只看职业、不看据点归属；上游 303
   对球体熔炉的替换只生效了 2 块（另 9 块模式写错没匹配），非法师至今无法启动学徒/熔炉链。
 
-b1 直接写进 `b_areas.tpa`；若 b1 先发布（`base.mrk` 已产生），b2 与据点单元必须改为
-`components/upgrade/uNNN_*.tpa`。
+b1 已落地（`b_areas.tpa` 的 `b_iatweaks_quests`，2026-12-15）；b2 与据点单元必须走
+`components/upgrade/uNNN_*.tpa`，因为 base 已在本机装过（`base.mrk` 已产生）。
+
+顺带记一条 IA 自身的坑（细节见上一节「任务线解禁」与 [iatweaks-port.md](iatweaks-port.md) §6）：
+IA 用 `ADD_KIT` 动态取 kit 号，本机 IA 脚本里一部分浪人门指向 16431（现在的 `c4JediA`）、
+另一部分指向 16426（`VAGRANT`）。b1 拆掉这些门后不受影响，但单独修 IA 浪人线时得按编号核对，
+别只看符号名。
 
 ## 已知边界
 
