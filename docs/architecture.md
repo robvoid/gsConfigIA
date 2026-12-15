@@ -47,7 +47,8 @@
     ├── data/ia_bestiary.csv    # 图鉴条目清单（人工维护的唯一数据源）
     ├── scripts/
     │   ├── gen_ia_bestiary_tph.py   # CSV -> lib/ia_bestiary.tph
-    │   └── audit_ia_bestiary.py     # 静态自检（字段/重名/与生成物同步/游戏目录核对）
+    │   ├── audit_ia_bestiary.py     # 静态自检（字段/重名/与生成物同步/游戏目录核对）
+    │   └── find_ia_override.py      # 扫出 IA 改过数据的原版图鉴怪（ia_override 名单）
     ├── lang/schinese/{setup,game}.tra
     └── font/ lua/ dlg/ baf/ spl/ itm/ cre/ eff/ 2da/ ui/   # 资源目录
 ```
@@ -151,7 +152,7 @@ B 的行为在 2026-12-12 用探针 tp2 在 bak 副本实测过：
 
 ```
 data/ia_bestiary.csv  --gen-->  lib/ia_bestiary.tph  --安装期-->  override/M_RGBST1.lua
-（resref/分类/描述/图帧）        （156 段读 CRE + 追加）          （rgBeasts2 末尾 156 行）
+（resref/分类/描述/图帧）        （320 段读 CRE + 追加）          （rgBeasts2 末尾 320 行）
 ```
 
 - `python gsConfigIA/scripts/gen_ia_bestiary_tph.py` 重新生成 `.tph`（产物提交）；
@@ -172,6 +173,30 @@ data/ia_bestiary.csv  --gen-->  lib/ia_bestiary.tph  --安装期-->  override/M_
   原表没有对应类型时（半兽人、矮人、猫、魔法眼…）才借最接近的帧。
 - 卸载靠 WeiDU 对 `M_RGBST1.lua` 的备份还原；`-- GSIA-BEGIN/END` 只是重复安装的守卫与标记。
 
+**两类条目：`ia_new` 与 `ia_override`（CSV 的 `source` 列）**
+
+CSV 最后两列是 `note,source`。`source` 决定生成器怎么拼 `table.insert` 行：
+
+| source | 行数 | 生成器写入 | 用途 |
+|---|---|---|---|
+| `ia_new` | 156 | 全部字段（含 `desc` / `grp` / `pic`） | IA 自建怪，图鉴里原本没有，要自带分类/描述/图帧 |
+| `ia_override` | 164 | 只写数值，**不写 `desc` / `grp` / `pic`** | IA 改过数据的原版怪，图鉴里已有条目，只需刷新数值 |
+
+`ia_override` 这 164 条对应 InfinityUI 原版图鉴里存在、但 IA 改了 CRE 数据的怪（如 `DEMOGOR2` 狄摩高根、
+`DRAGBLAC` 黑龙、`SENDAI` 塞丹妮、`GOLMAG01` 魔法魔像）。处理方式：
+
+- 生成器只在 CRE 阶段读数值，`table.insert` 里**不写** `desc`/`grp`/`pic`——于是 Lua 表里保留的是
+  InfinityUI 原版的字符串键（`RGG_DEMO`、`RGB_LICH`、tlk `15999` 等），运行期照走 `BestiaryStrings`，
+  描述/分类/图和原版逐字一致，**不会因为 IA 改数值而换掉文案**。
+- 图鉴按显示名字符串匹配，同名条目**后插入的覆盖先插入的**：原版行在前（InfinityUI 装时写入），
+  我们的 override 行在后（gsConfigIA 最后装时追加），所以数值以 IA 为准、其余沿用原版。
+- CSV 里 `ia_override` 行的 `name` 列填的是 **CRE resref**（如 `DEMOGOR2`），只是给人读的标签；
+  实际匹配靠安装期从 CRE `0x08` 读出的显示名 strref，所以与 InfinityUI 原版条目对得上。
+  `audit_ia_bestiary.py` 对 `ia_override` 行跳过 `pic`/`grp_ref`/`desc_ref` 非空校验。
+
+> 注意：这与「原版已有的怪不能重复加行」不矛盾——那条规则针对的是 **`ia_new`**（自带 `grp`/`desc`，
+> 重名会把原版文案顶掉）。要改原版怪的数据就用 `ia_override`，它故意不写那三列。
+
 **物品削弱（d_spells_items_kits → d_sibel_item_nerf）**
 
 SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓库根）改数值，另外 22 件只把
@@ -186,17 +211,22 @@ SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓�
   「标题行 + 紧跟的缩进行」，所以 `S!srin02` 段后的「需求: 智慧19」会留下。
 - 西贝尔专属三件（`S!sblu01/02/05`）保留手写段，只改数值。
 
-**图鉴条目与文案（2026-12-14 现状）**
+**图鉴条目与文案（2026-12-15 现状）**
 
-**规模**：`data/ia_bestiary.csv` **156 行**，安装期往 `rgBeasts2` 追加 156 行（`lib/ia_bestiary.tph` 里 156 个自包含块）。
+**规模**：`data/ia_bestiary.csv` **320 行** = **156 条 `ia_new`** + **164 条 `ia_override`**。
+安装期往 `rgBeasts2` 追加 320 行：`ia_new` 自带分类/描述/图帧，`ia_override` 只刷新数值、
+其余字段沿用 InfinityUI 原版（见上一节）。
 
-**描述来源**（156 行）：
+**描述来源**（`ia_new` 156 行）：
 
 | 来源 | 行数 | 说明 |
 |---|---|---|
 | 自写 tra | ~65 行 / ~52 段 | `@25110040` 高阶魔像共用 ×9、`@25110041` 龙巫妖 ×2、`@25110043..63` 人类一带、`@25110064..82` 单类魔像与 boss；b29ed8b 新增 @72–82（11 段），27d2184 新增 6 条但复用已有 tra |
 | 原版 tlk | 11 行 | `15999` 骷髅、`16000` 巨蜘蛛（UI 对 15000<strref<16100 会自动去掉首行名字） |
 | 复用 `RGB_*` | 80 行 | InfinityUI 的 `BestiaryStrings`，含精灵的 `RGB_ELVE`；其中 2 行（大主教卡祖尔、终结者）用的 `RGB_BOSS` 各语言都是空串，首领页无描述 |
+
+`ia_override` 164 行**不新增 tra、不改描述**——它们的 `grp`/`desc`/`pic` 全部留空，由 InfinityUI
+原版条目提供（`RGB_*` / `RGG_*` / tlk strref）。所以新增自写文案的活只落在 `ia_new` 上。
 
 **自写文案的两条规矩**（都是踩过才定的）：
 
@@ -214,8 +244,16 @@ SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓�
 - **图鉴按显示名字符串匹配**（`Infinity_FetchString(entry.name)`），差一个字就是两条，同名才会互相覆盖。
   所以两只「图书管理员」不冲突：`S!bolich` = 图书管理员（巫妖，strref 103724）、
   `s!libmag` = 图书馆管理员（人类，103763），各成一条。
-- **原版/InfinityUI 已有的怪不能重复加行**（如 `DEMOGOR2` 狄摩高根），重名会被静默覆盖，
-  `audit_ia_bestiary.py` 也会报「与原版图鉴表重名」。它们的描述是 `RGB_BOSS`（空），本项目不改上游。
+- **要给原版已有的怪改数据，用 `ia_override` 而不是 `ia_new`**：`ia_new` 自带 `grp`/`desc`/`pic`，
+  重名会把原版文案顶掉；`ia_override` 故意不写这三列，只刷新数值，文案照旧。
+  原版图鉴里已有、IA 又改了数据的怪共 **164 个**，全部按 `ia_override` 补了行。
+  名单可随时用 `scripts/find_ia_override.py` 重扫（IA 改版后跑一遍，看有没有新增）：
+
+  ```
+  python gsConfigIA/scripts/find_ia_override.py --infinityui <InfinityUI 目录> --game <游戏目录>
+  ```
+
+  识别口径是「override 里的非 `S!` CRE」∩「原版图鉴 `cre='…'`」，IA 自建怪一律 `S!` 前缀，故不混入。
 - **IA 的 boss 常常两边表都没有**：奥库斯（`S!orcus`）原本既不在原表也不在 CSV，
   所以图鉴里根本没有它（击杀不产生日志），2026-12-14 才补行。补 boss 前先按名字把两边都查一遍；
   IA 的 boss 在 CRE 里 EA 常写 128 NEUTRAL、脚本刷的怪 XP=0，按 EA/XP 单条筛会漏。
