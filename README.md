@@ -17,6 +17,18 @@ WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
 
 仓库根只放 `README.md`、`LICENSE`、`docs/` 与 git 配置；`gsConfigIA/` 之外的东西都不用装进游戏。
 
+## 内容
+
+- **基础修改**（组件 1）：a 游戏系统 / b 关卡 / c NPC 仍是占位；**d 法术物品职业**已实装
+  SibelNPC 超模物品削弱（15 件改数值 + 22 件剥手写可用性段，没装 SibelNPC 时整段跳过）；
+  **e 是 IA 怪物图鉴数据**——按 `gsConfigIA/data/ia_bestiary.csv`（当前 **156 条**）在安装期读取
+  IA 的实际 CRE，往 InfinityUI 的 `override/M_RGBST1.lua` 追加 `rgBeasts2` 行。分类、描述与数值
+  都跟着 IA 的资源和当前语言走，不写死 strref；改内容只改 CSV 再跑 `scripts/gen_ia_bestiary_tph.py`。
+- **增量升级**（组件 2）：目前只有占位单元 `u001_placeholder`。
+
+图鉴的描述策略（哪些沿用原版、哪些自写、弱点怎么核）与物品削弱的实现细节见
+[docs/architecture.md](docs/architecture.md) 的对应小节。
+
 ## 注意
 
 - **gsConfigIA 要排在 mod 列表最后**：更新时 WeiDU 需要能卸载它，它会先回滚上一次的改动、
