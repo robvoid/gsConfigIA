@@ -9,6 +9,7 @@ IATweaks 没做到的部分。
 | 层 | 内容 | 现状（IATweaks） | 风险 |
 |---|---|---|---|
 | **b1** | 任务线解禁：把「法师 / 游侠」这类**职业类**门槛拆掉（吉普赛、利马克、微光、善恶丑），并让任务奖励不再被没收 | 300/301 开任务线、302 开掉落、303 开部分锻造与对话，合计约九成；球体熔炉/学徒链对非法师仍是死的（见 1.5），利马克因此实际也开不了（见 1.6） | 低：只删判定，不加内容 |
+| **b1.5** | 306 审判日 + 307 德鲁伊《埋藏的野心》：同一批「对任意主角开放」的剩余组件 | 上游把两个组件都做全了；原方案漏看（`GROUP @3` 实际 8 个组件），2026-12-16 补上 | 低：纯删门 + 一处 XP 门槛 |
 | **b2** | kit 专属大线解禁：《The Old Ones》（死灵法）、《The Ancient Secret of Suldanesselar》（浪人） | **0**，源码注释明确写着「保持专属」 | 高：BCS + DLG + 物品三处一起改，牵动剧情分支 |
 
 ## 0. 上游实装核对（2026-12-15 结论）
@@ -18,6 +19,11 @@ IATweaks 没做到的部分。
 都带 `REQUIRE_PREDICATE (MOD_IS_INSTALLED ~ImprovedAnvil/Setup-ImprovedAnvil.tp2~ ~0~)`。
 手法一律是 `COPY_EXISTING` + `DECOMPILE_AND_PATCH` + `REPLACE_TEXTUALLY`（303 另有两处
 `REPLACE_BCS_BLOCK` 与一个 ITM 可用性位修改），不改剧情文本。
+
+> 2026-12-16 补正：`GROUP @3` 实际有 **8 个**组件。304 `@64` 是「ch2-3 最难版本战斗」、
+> 305 `@65` 是「初始地牢加属性书」，属内容改动、不在本方案的移植口径里；
+> **306 `@67` 审判日**与 **307 `@68` 德鲁伊**同样是「任务线对任意主角开放」，
+> 本文最初只核了 300–303，把它们漏了——现已实装，见 §2A。
 
 在 IA v7.0 的脚本上用 WeiDU 装 300+301、按反编译文本统计门槛数量（改前 → 改后）：
 
@@ -223,6 +229,42 @@ b1 在 `BOTSMITH.DLG`/`WSMITH01.DLG` 开的 `clck29` 分支也救不了：那条
    放开任务就必须先解决「谁给你法袍」——建议做法是保留物品存在、把「装备法袍」改为
    `PartyHasItem` 而不是 `HasItemEquiped`，避免非法师主角无法装备而卡住。
 
+## 2A. 306 审判日 / 307 德鲁伊（2026-12-16 落地）
+
+`GROUP @3` 的另外两个组件，实装进 base 的 `components/base/b_areas.tpa`
+（函数 `b_iatweaks_jd_druid`，由 `b_areas` 末尾 `LAF` 调用；改 base 后重装「基础修改」即生效）：
+
+| 组件 | 内容 | 落点 |
+|---|---|---|
+| 306 `all_protagonists_JD_quest` | 观察者堡垒恶魔领主、古龙 / Torgal 的 JD 精元、JD 锻造 | `AR3000`、`S!FSDRAG`、`AR3024`、`S!TORGAL`、`BOTSMITH`/`WSMITH01` |
+| 307 `all_protagonists_druid_quests` | 大德鲁伊挑战的 XP 门槛、三张狼人笔记、狼人窝、德鲁伊林地、EDE | `CECHALLE`、`TRCUT07`、`UHRANG01`、`AR1202`、`AR1403`、`AR1901`、`AR4500` |
+
+与上游的差异：
+
+1. 306 上游用 `REPLACE_BCS_BLOCK` 整块对掉，这里改成逐条 `REPLACE_TEXTUALLY`：图案从
+   `!Class(Player1,THIEF_ALL)` 一路吃到 `Alignment(Player1,MASK_GOOD)`（7 条触发器），
+   本机四个 BCS 里各只出现 1 次。`S!FSDRAG` / `S!TORGAL` 另外去掉
+   `!GlobalGT("Iap1notgood","GLOBAL",0)`（阵营历史记录）。
+2. 307 的 `OR(2) Class(Player1,DRUID_ALL) Class(Player1,SHAMAN)` 一律换成 `True()`、不直接删：
+   WeiDU 反编译 BAF 时会给带物品名的触发器加 `// ~名字~` 注释，图案若连带吞掉上一行换行，
+   会把注释和 `THEN` 连成一行（b1 在 `BALDUR` 踩过同类坑）。`True()` 语义等价。
+3. `CECHALLE` 的「现在没有人可以挑战」那条 `OR(2) XPLT / !DRUID` 换 `False()`；挑战分支只去掉
+   `XPGT(2499999)`，**保留 `Class(Player1,DRUID_ALL)`**——上游也是这么留的，即「任务线对所有人开放，
+   但大德鲁伊头衔仍归德鲁伊」。
+4. `TRCUT07` 两条回话换成 `False()` / `True()`，于是所有人都能拿到 `S!misc74`。
+5. `UHRANG01` 的 `OR(2)` 直接删空（「非德鲁伊看到」的那条已先换 `False()`），留下
+   `IF ~  NumTimesTalkedTo(0)\n~` 这种空触发器列表——WeiDU 能编译，回读 roundtrip 无差异。
+
+**顺带查清的一个坑**：本机 `CLASS.IDS` 里 `202` 同时是 `LONG_BOW` 与 `MAGE_ALL`（原版就这样），
+`ni decompile` 显示前者、WeiDU 显示后者。读反编译文本时两种写法都要认，图案里统一写
+`\(MAGE_ALL\|LONG_BOW\)`。
+
+**验证**（沙箱：`--game` 指向真实目录、把 `~override~` 换成 `~out~`，输出落沙箱，不碰游戏）：
+13 个文件全部 `DECOMPILE_AND_PATCH` 成功并重新编译；改完复核 `MASK_GOOD=0`（5 个文件）、
+`Iap1notgood=0`（2 个）、`Class(Player1,DRUID_ALL)=0`（6 个）、`CECHALLE` 剩 `DRUID=1`（挑战分支）、
+`XPLT`/`XPGT=0`；5 个 DLG 过 `ni validate` roundtrip 一致，BCS 逐个反编译看过块结构
+（`ni validate` 对本机这些 BCS 本身就报 parser 异常，原文件同样报，不是补丁引起的）。
+
 ## 3. 落到 gsConfigIA 的哪一层
 
 - **b1 走 `components/base/b_areas.tpa`**：b 还是占位，语义就是「关卡/遭遇/奖励」，正好匹配。
@@ -306,6 +348,9 @@ b1 把这些门整条删掉后不再有影响；要单独修 IA 浪人线，两�
 `\(Kit(Player1,VAGRANT)\|Kit(Player1,c4JediA)\)`，并把「重编译后还剩几处」写进自检。
 
 ## 7. 待定项
+
+- **306/307 已于 2026-12-16 落地**（base 的 `b_areas.tpa` → `b_iatweaks_jd_druid`，见 §2A），
+  下面几条只关乎 300–303 与据点线。
 
 - **死灵法护符的锻造**（`S!amul05`/`S!amul06`，凯斯皮纳与克伦威尔各一份）：上游 303 的图案把
   `Class(MAGE_ALL)` 和 `Kit(MAGESCHOOL_NECROMANCER)` 一起删了，b1 照抄，所以现在只看材料、不看 kit。

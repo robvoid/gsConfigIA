@@ -8,7 +8,8 @@
 //        吉普赛、利马克、微光的秘密、善恶丑四条线，并拿到对应掉落与锻造
 //      - 补上游没做的一处：BALDUR/BALDUR25 里「非游侠就没收 S!axe02/03、S!leat05」
 //      - 方案与逐文件对照见 docs/iatweaks-port.md
-//   3) 自定义战斗修改 —— 暂空
+//   3) b1.5 长尾（306 审判日 / 307 德鲁伊《埋藏的野心》），见函数 b_iatweaks_jd_druid
+//   4) 自定义战斗修改 —— 暂空
 //      只改 IA 已有战斗的数值/行为时优先 COPY_EXISTING + 定点 patch，
 //      不要整文件替换（会让后续 mod 的兼容性变差）
 //
@@ -321,6 +322,213 @@ DEFINE_ACTION_FUNCTION b_iatweaks_quests BEGIN
 	END
 END
 
+// b1.5：IATweaks 306（审判日）+ 307（德鲁伊《Buried Ambitions》）
+// ----------------------------------------------------------------------------
+// 对应 Improved Anvil Rebalance / IATweaks 的 GROUP @3 里 b1 未覆盖的两个组件：
+//   306 all_protagonists_JD_quest      —— 观察者堡垒恶魔领主、古龙/Torgal 精元、JD 锻造
+//   307 all_protagonists_druid_quests  —— 大德鲁伊挑战、三张笔记、狼人窝、法阵、EDE
+// 全部是删「职业 / 阵营」门，不改数值、不加遭遇、不动剧情文本。
+//
+// 与上游写法的差异（都是踩过才改的）：
+//   1) 306 上游用 REPLACE_BCS_BLOCK 整块对掉；这里改成逐条 REPLACE_TEXTUALLY，
+//      图案跨行一律用 [ %TAB%%LNL%%MNL%%WNL%]+，不在图案里写字面换行。
+//   2) 307 的 OR(2) Class(DRUID_ALL) Class(SHAMAN) 用 True() 顶掉、不直接删：
+//      WeiDU 反编译 BAF 时会在带物品名的触发器后加 // 注释，图案若连带吞掉
+//      上一行换行，会把注释和 THEN 连成一行（b1 在 BALDUR 踩过同类坑）。
+//      True() 语义等价，且不留空白/注释拼接风险。
+//   3) 每处改完用 COUNT_REGEXP_INSTANCES 数残留，与预期不符就 PATCH_WARN，
+//      避免 IATweaks 那种「图案没匹配上、安装照样成功」。
+//   4) 306 的锻造对话（BOTSMITH 176 / WSMITH01 73）不做整段重编译：那两处
+//      Alignment + 六重职业否定在本机两份 DLG 里各只有 1 份，直接删两片即可。
+//
+// 注意：大德鲁伊挑战本身仍保留 Class(Player1,DRUID_ALL)（上游也是这么留的），
+// 307 只拆 XP 门槛与「谁能推进任务线」，不把大德鲁伊头衔发给非德鲁伊。
+// ----------------------------------------------------------------------------
+DEFINE_ACTION_FUNCTION b_iatweaks_jd_druid BEGIN
+	ACTION_IF (FILE_EXISTS_IN_GAME ~AR3000.bcs~) BEGIN
+		PRINT ~[gsConfigIA] base/b：IATweaks 306（审判日）/ 307（德鲁伊 Buried Ambitions）~
+
+		// ==== 306 审判日：观察者堡垒恶魔领主 ==============================
+		// 原条件：六重 !Class + Alignment(GOOD) + 持安格维多 + 至高领袖已死。
+		// 只留物品与剧情变量，职业/阵营不再过问。
+		COPY_EXISTING ~AR3000.bcs~ ~override~
+			DECOMPILE_AND_PATCH BEGIN
+				REPLACE_TEXTUALLY ~[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,THIEF_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,BARD_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,CLERIC_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,\(MAGE_ALL\|LONG_BOW\))[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,DRUID_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,MONK)[ %TAB%%LNL%%MNL%%WNL%]+Alignment(Player1,MASK_GOOD)~ ~~
+				COUNT_REGEXP_INSTANCES ~Alignment(Player1,MASK_GOOD)~ gs_bjd_left
+				PATCH_IF (gs_bjd_left > 0) BEGIN
+					PATCH_WARN ~[gsConfigIA] AR3000：还剩 %gs_bjd_left% 处阵营门（预期 0）~
+				END
+			END
+
+		// ==== 306 审判日：古龙的 JD 精元（S!misc08）======================
+		// 除了六重职业门 + 阵营，上游还去掉了 !GlobalGT("Iap1notgood")（阵营历史记录）。
+		COPY_EXISTING ~S!FSDRAG.bcs~ ~override~
+			DECOMPILE_AND_PATCH BEGIN
+				REPLACE_TEXTUALLY ~[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,THIEF_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,BARD_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,CLERIC_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,\(MAGE_ALL\|LONG_BOW\))[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,DRUID_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,MONK)[ %TAB%%LNL%%MNL%%WNL%]+Alignment(Player1,MASK_GOOD)~ ~~
+				REPLACE_TEXTUALLY ~Global("Iatreasure4","LOCALS",0)[ %TAB%%LNL%%MNL%%WNL%]+!GlobalGT("Iap1notgood","GLOBAL",0)~ ~Global("Iatreasure4","LOCALS",0)~
+				COUNT_REGEXP_INSTANCES ~Alignment(Player1,MASK_GOOD)~ gs_bjd_left
+				PATCH_IF (gs_bjd_left > 0) BEGIN
+					PATCH_WARN ~[gsConfigIA] S!FSDRAG：还剩 %gs_bjd_left% 处阵营门（预期 0）~
+				END
+				COUNT_REGEXP_INSTANCES ~!GlobalGT("Iap1notgood","GLOBAL",0)~ gs_bjd_left
+				PATCH_IF (gs_bjd_left > 0) BEGIN
+					PATCH_WARN ~[gsConfigIA] S!FSDRAG：还剩 %gs_bjd_left% 处 Iap1notgood 门（预期 0）~
+				END
+			END
+
+		// ==== 306 审判日：古龙死后置 Iajdmage ============================
+		COPY_EXISTING ~AR3024.bcs~ ~override~
+			DECOMPILE_AND_PATCH BEGIN
+				REPLACE_TEXTUALLY ~[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,THIEF_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,BARD_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,CLERIC_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,\(MAGE_ALL\|LONG_BOW\))[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,DRUID_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,MONK)[ %TAB%%LNL%%MNL%%WNL%]+Alignment(Player1,MASK_GOOD)~ ~~
+				COUNT_REGEXP_INSTANCES ~Alignment(Player1,MASK_GOOD)~ gs_bjd_left
+				PATCH_IF (gs_bjd_left > 0) BEGIN
+					PATCH_WARN ~[gsConfigIA] AR3024：还剩 %gs_bjd_left% 处阵营门（预期 0）~
+				END
+			END
+
+		// ==== 306 审判日：Torgal 的 JD 精元（S!misc07）====================
+		COPY_EXISTING ~S!TORGAL.bcs~ ~override~
+			DECOMPILE_AND_PATCH BEGIN
+				REPLACE_TEXTUALLY ~[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,THIEF_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,BARD_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,CLERIC_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,\(MAGE_ALL\|LONG_BOW\))[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,DRUID_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,MONK)[ %TAB%%LNL%%MNL%%WNL%]+Alignment(Player1,MASK_GOOD)~ ~~
+				REPLACE_TEXTUALLY ~!GlobalGT("Iap1notgood","GLOBAL",0)[ %TAB%%LNL%%MNL%%WNL%]+Global("Iatreasure2","LOCALS",0)~ ~Global("Iatreasure2","LOCALS",0)~
+				COUNT_REGEXP_INSTANCES ~Alignment(Player1,MASK_GOOD)~ gs_bjd_left
+				PATCH_IF (gs_bjd_left > 0) BEGIN
+					PATCH_WARN ~[gsConfigIA] S!TORGAL：还剩 %gs_bjd_left% 处阵营门（预期 0）~
+				END
+				COUNT_REGEXP_INSTANCES ~!GlobalGT("Iap1notgood","GLOBAL",0)~ gs_bjd_left
+				PATCH_IF (gs_bjd_left > 0) BEGIN
+					PATCH_WARN ~[gsConfigIA] S!TORGAL：还剩 %gs_bjd_left% 处 Iap1notgood 门（预期 0）~
+				END
+			END
+
+		// ==== 306 审判日：凯斯皮纳 / 克伦威尔的 JD 锻造 ==================
+		// 只留「剧情变量 + 材料 + 金币」，去掉 Alignment(GOOD) 与六重职业否定。
+		ACTION_FOR_EACH u2_smith IN ~BOTSMITH.dlg~ ~WSMITH01.dlg~ BEGIN
+			ACTION_IF (FILE_EXISTS_IN_GAME ~%u2_smith%~) BEGIN
+				COPY_EXISTING ~%u2_smith%~ ~override~
+					DECOMPILE_AND_PATCH BEGIN
+						REPLACE_TEXTUALLY ~Alignment(Player1,MASK_GOOD)[ %TAB%%LNL%%MNL%%WNL%]+Global("Iajdplot","GLOBAL",1)~ ~Global("Iajdplot","GLOBAL",1)~
+						REPLACE_TEXTUALLY ~!Class(Player1,THIEF_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,BARD_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,CLERIC_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,\(MAGE_ALL\|LONG_BOW\))[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,DRUID_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,MONK)~ ~~
+						COUNT_REGEXP_INSTANCES ~Alignment(Player1,MASK_GOOD)~ gs_bjd_left
+						PATCH_IF (gs_bjd_left > 0) BEGIN
+							PATCH_WARN ~[gsConfigIA] JD forge：还剩 %gs_bjd_left% 处阵营门（预期 0）~
+						END
+					END
+			END ELSE BEGIN
+				PRINT ~[gsConfigIA] 找不到 %u2_smith%，跳过 JD 锻造~
+			END
+		END
+
+		// ==== 307 德鲁伊：Grancor 的笔记（S!misc77）=======================
+		COPY_EXISTING ~AR1202.bcs~ ~override~
+			DECOMPILE_AND_PATCH BEGIN
+				REPLACE_TEXTUALLY ~OR(2)[ %TAB%%LNL%%MNL%%WNL%]+Class(Player1,DRUID_ALL)[ %TAB%%LNL%%MNL%%WNL%]+Class(Player1,SHAMAN)~ ~True()~
+				COUNT_REGEXP_INSTANCES ~Class(Player1,DRUID_ALL)~ gs_bjd_left
+				PATCH_IF (gs_bjd_left > 0) BEGIN
+					PATCH_WARN ~[gsConfigIA] AR1202：还剩 %gs_bjd_left% 处德鲁伊门（预期 0）~
+				END
+			END
+
+		// ==== 307 德鲁伊：狼人窝的 Anath 笔记（S!misc76）==================
+		COPY_EXISTING ~AR1403.bcs~ ~override~
+			DECOMPILE_AND_PATCH BEGIN
+				REPLACE_TEXTUALLY ~OR(2)[ %TAB%%LNL%%MNL%%WNL%]+Class(Player1,DRUID_ALL)[ %TAB%%LNL%%MNL%%WNL%]+Class(Player1,SHAMAN)~ ~True()~
+				COUNT_REGEXP_INSTANCES ~Class(Player1,DRUID_ALL)~ gs_bjd_left
+				PATCH_IF (gs_bjd_left > 0) BEGIN
+					PATCH_WARN ~[gsConfigIA] AR1403：还剩 %gs_bjd_left% 处德鲁伊门（预期 0）~
+				END
+			END
+
+		// ==== 307 德鲁伊：德鲁伊林地置 IADruidPlot = 1 ====================
+		// 原块还带 !Class(Player1,FIGHTER_ALL)，一并顶掉（上游同样删除）。
+		COPY_EXISTING ~AR1901.bcs~ ~override~
+			DECOMPILE_AND_PATCH BEGIN
+				REPLACE_TEXTUALLY ~OR(2)[ %TAB%%LNL%%MNL%%WNL%]+Class(Player1,DRUID_ALL)[ %TAB%%LNL%%MNL%%WNL%]+Class(Player1,SHAMAN)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,FIGHTER_ALL)~ ~True()~
+				COUNT_REGEXP_INSTANCES ~Class(Player1,DRUID_ALL)~ gs_bjd_left
+				PATCH_IF (gs_bjd_left > 0) BEGIN
+					PATCH_WARN ~[gsConfigIA] AR1901：还剩 %gs_bjd_left% 处德鲁伊门（预期 0）~
+				END
+			END
+
+		// ==== 307 德鲁伊：EDE 里补刷圣林精魂 S!spiede =====================
+		COPY_EXISTING ~AR4500.bcs~ ~override~
+			DECOMPILE_AND_PATCH BEGIN
+				REPLACE_TEXTUALLY ~OR(2)[ %TAB%%LNL%%MNL%%WNL%]+Class(Player1,DRUID_ALL)[ %TAB%%LNL%%MNL%%WNL%]+Class(Player1,SHAMAN)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,FIGHTER_ALL)~ ~True()~
+				COUNT_REGEXP_INSTANCES ~Class(Player1,DRUID_ALL)~ gs_bjd_left
+				PATCH_IF (gs_bjd_left > 0) BEGIN
+					PATCH_WARN ~[gsConfigIA] AR4500：还剩 %gs_bjd_left% 处德鲁伊门（预期 0）~
+				END
+			END
+
+		// ==== 307 德鲁伊：大德鲁伊挑战（CECHALLE）========================
+		// 上游只拆 XP 门槛（250 万），挑战本身仍是德鲁伊专属：
+		//   - 「现在没有人可以挑战」那条 OR(2) XPLT / !DRUID → False()
+		//   - 挑战分支去掉 XPGT(2499999)
+		//   - 「我还没有准备」那条去掉 Class(DRUID_ALL) + XPLT，变成所有人可看的提示
+		ACTION_IF (FILE_EXISTS_IN_GAME ~CECHALLE.dlg~) BEGIN
+			COPY_EXISTING ~CECHALLE.dlg~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					REPLACE_TEXTUALLY ~OR(2)[ %TAB%%LNL%%MNL%%WNL%]+XPLT(Player1,2500000)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,DRUID_ALL)~ ~False()~
+					REPLACE_TEXTUALLY ~XPGT(Player1,2499999)[ %TAB%%LNL%%MNL%%WNL%]+Global("GreatDruid","GLOBAL",0)~ ~Global("GreatDruid","GLOBAL",0)~
+					REPLACE_TEXTUALLY ~Class(Player1,DRUID_ALL)[ %TAB%%LNL%%MNL%%WNL%]+XPLT(Player1,2500000)~ ~~
+					COUNT_REGEXP_INSTANCES ~XPLT(Player1,2500000)~ gs_bjd_left
+					PATCH_IF (gs_bjd_left > 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] CECHALLE：还剩 %gs_bjd_left% 处 XP 门槛（预期 0）~
+					END
+					COUNT_REGEXP_INSTANCES ~XPGT(Player1,2499999)~ gs_bjd_left
+					PATCH_IF (gs_bjd_left > 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] CECHALLE：还剩 %gs_bjd_left% 处 XPGT 门槛（预期 0）~
+					END
+					// 挑战分支的那条 Class(Player1,DRUID_ALL) 要留下——留着才说明「大德鲁伊仍归德鲁伊」
+					COUNT_REGEXP_INSTANCES ~Class(Player1,DRUID_ALL)~ gs_bjd_left
+					PATCH_IF (gs_bjd_left != 1) BEGIN
+						PATCH_WARN ~[gsConfigIA] CECHALLE：德鲁伊门剩 %gs_bjd_left% 处（预期 1，挑战分支应保留）~
+					END
+				END
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] 找不到 CECHALLE.dlg，跳过大德鲁伊挑战~
+		END
+
+		// ==== 307 德鲁伊：雪人皮奖励（TRCUT07）===========================
+		// 非德鲁伊/萨满那条回话作废（False()），有职业的那条改成无条件（True()），
+		// 于是所有人都会拿到 S!misc74。
+		ACTION_IF (FILE_EXISTS_IN_GAME ~TRCUT07.dlg~) BEGIN
+			COPY_EXISTING ~TRCUT07.dlg~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					REPLACE_TEXTUALLY ~!Class(Player1,DRUID_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,SHAMAN)~ ~False()~
+					REPLACE_TEXTUALLY ~OR(2)[ %TAB%%LNL%%MNL%%WNL%]+Class(Player1,DRUID_ALL)[ %TAB%%LNL%%MNL%%WNL%]+Class(Player1,SHAMAN)~ ~True()~
+					COUNT_REGEXP_INSTANCES ~!Class(Player1,DRUID_ALL)~ gs_bjd_left
+					PATCH_IF (gs_bjd_left > 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] TRCUT07：还剩 %gs_bjd_left% 处德鲁伊门（预期 0）~
+					END
+				END
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] 找不到 TRCUT07.dlg，跳过雪人皮奖励~
+		END
+
+		// ==== 307 德鲁伊：垂死的游侠梅瑞拉（UHRANG01）====================
+		// 原先非德鲁伊只会看到「呃……终于脱离他的控制……（她死了）」并直接 Kill，
+		// 拆门后所有人都会走正常对话拿到线索。上游把 OR(2) 整条删空。
+		ACTION_IF (FILE_EXISTS_IN_GAME ~UHRANG01.dlg~) BEGIN
+			COPY_EXISTING ~UHRANG01.dlg~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					REPLACE_TEXTUALLY ~!Class(Player1,DRUID_ALL)[ %TAB%%LNL%%MNL%%WNL%]+!Class(Player1,SHAMAN)~ ~False()~
+					REPLACE_TEXTUALLY ~OR(2)[ %TAB%%LNL%%MNL%%WNL%]+Class(Player1,DRUID_ALL)[ %TAB%%LNL%%MNL%%WNL%]+Class(Player1,SHAMAN)~ ~~
+					COUNT_REGEXP_INSTANCES ~Class(Player1,DRUID_ALL)~ gs_bjd_left
+					PATCH_IF (gs_bjd_left > 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] UHRANG01：还剩 %gs_bjd_left% 处德鲁伊门（预期 0）~
+					END
+				END
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] 找不到 UHRANG01.dlg，跳过梅瑞拉~
+		END
+
+		PRINT ~[gsConfigIA] base/b：306 审判日 5 处、307 德鲁伊 7 处~
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] base/b：没装 Improved Anvil（缺 AR3000.bcs），整段跳过~
+	END
+END
+
 DEFINE_ACTION_FUNCTION b_areas BEGIN
 	PRINT ~[gsConfigIA] base/b_areas：游戏关卡修改~
 
@@ -335,4 +543,7 @@ DEFINE_ACTION_FUNCTION b_areas BEGIN
 
 	//IATweaks 任务线解禁（b1）
 	LAF b_iatweaks_quests END
+
+	//IATweaks 306 审判日 + 307 德鲁伊（b1.5）
+	LAF b_iatweaks_jd_druid END
 END

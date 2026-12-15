@@ -348,11 +348,17 @@ SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓�
   （浪人）——上游明确没做，需要 BCS + DLG + 物品三处一起改。两条线的逐条条件、
   任务门/奖励门/噪音的分类、以及两个结构性死结（死灵法的 `S!robe01` 依赖据点、浪人的
   `S!misc45` 单份矛盾）见 [b2-kit-quests.md](b2-kit-quests.md)。
+- **b1.5 长尾（2026-12-16 已落地，`b_areas.tpa` 的 `b_iatweaks_jd_druid`）**：
+  IATweaks 组里 b1 没覆盖的另外两个「对任意主角开放」组件——306 审判日（`AR3000`、`S!FSDRAG`、
+  `AR3024`、`S!TORGAL` 与 `BOTSMITH`/`WSMITH01` 的 JD 锻造）与 307 德鲁伊《埋藏的野心》
+  （`CECHALLE`、`TRCUT07`、`UHRANG01`、`AR1202`、`AR1403`、`AR1901`、`AR4500`）。
+  纯删职业/阵营门 + 一处 XP 门槛；大德鲁伊头衔本身仍保留 `Class(Player1,DRUID_ALL)`。
 - **据点单元（待定，见方案 1.5）**：IA 的「扩展法师据点」只看职业、不看据点归属；上游 303
   对球体熔炉的替换只生效了 2 块（另 9 块模式写错没匹配），非法师至今无法启动学徒/熔炉链。
 
-b1 已落地（`b_areas.tpa` 的 `b_iatweaks_quests`，2026-12-15）；b2 与据点单元必须走
-`components/upgrade/uNNN_*.tpa`，因为 base 已在本机装过（`base.mrk` 已产生）。
+b1 与 b1.5 都在 base 里（`b_areas.tpa` 的 `b_iatweaks_quests`、`b_iatweaks_jd_druid`），
+重装「基础修改」即生效。b2 与据点单元必须走 `components/upgrade/uNNN_*.tpa`，
+因为 base 已在本机装过（`base.mrk` 已产生）。
 
 顺带记一条 IA 自身的坑（细节见上一节「任务线解禁」与 [iatweaks-port.md](iatweaks-port.md) §6）：
 IA 用 `ADD_KIT` 动态取 kit 号，本机 IA 脚本里一部分浪人门指向 16431（现在的 `c4JediA`）、
