@@ -319,3 +319,22 @@ WORGSU,WORGSU,,,,,WORGSU,ia_override,ia_override
 WRAITH01,WRAITH01,,,,,WRAITH01,ia_override,ia_override
 YAGA01,YAGA01,,,,,YAGA01,ia_override,ia_override
 YSSOLD01,YSSOLD01,,,,,YSSOLD01,ia_override,ia_override
+马尔弗隆,q6mc_a,@25110083,火神宫·首领,@25110085,140,q6mc_a,老1,qin06mc
+杜马达尔,q6mc_b,@25110083,火神宫·首领,@25110086,63,q6mc_b,老2,qin06mc
+盖尔赫纳斯,q6mc_c,@25110083,火神宫·首领,@25110087,39,q6mc_c,老3,qin06mc
+加尔贡,q6mc_d,@25110083,火神宫·首领,@25110088,56,q6mc_d,老4,qin06mc
+伊格顿,q6mc_e,@25110083,火神宫·首领,@25110089,79,q6mc_e,老5,qin06mc
+莎丝艾尔,q6mc_f,@25110083,火神宫·首领,@25110090,178,q6mc_f,老6,qin06mc
+泽隆,q6mc_g,@25110083,火神宫·首领,@25110091,219,q6mc_g,老7,qin06mc
+索林,q6mc_h,@25110083,火神宫·首领,@25110092,54,q6mc_h,老8,qin06mc
+埃克瑟科,q6mc_j,@25110083,火神宫·首领,@25110093,221,q6mc_j,老9（生命共享，HP 999）,qin06mc
+拉达洛斯,q6mc_k,@25110083,火神宫·首领,@25110094,57,q6mc_k,老10,qin06mc
+桑德文,q6mc_la,@25110083,火神宫·首领,@25110095,55,q6mc_la q6mc_l q6mc_l1 q6mc_l2 q6mc_l3 q6mc_l4 q6mc_l5 q6mc_l6 q6mc_l7 q6mc_l8 q6mc_l9,老11（代表取最终战形态 la）,qin06mc
+岩誓者,q6mc_da,@25110084,火神宫·仆从,@25110096,56,q6mc_da,加尔贡召唤,qin06mc
+信徒,q6mc_ga,@25110084,火神宫·仆从,@25110097,112,q6mc_ga,泽隆召唤,qin06mc
+献祭者,q6mc_gb,@25110084,火神宫·仆从,@25110098,197,q6mc_gb q6mc_jc,0 XP 炮灰,qin06mc
+蛇人护卫,q6mc_ja,@25110084,火神宫·仆从,@25110099,222,q6mc_ja,,qin06mc
+蛇人医师,q6mc_jb,@25110084,火神宫·仆从,@25110100,221,q6mc_jb,,qin06mc
+烈焰之子,q6mc_ka,@25110084,火神宫·仆从,@25110101,57,q6mc_ka,拉达洛斯召唤,qin06mc
+逐风者的禁锢之颅,q6mc_kb,@25110084,火神宫·仆从,@25110102,172,q6mc_kb,老10 战目标,qin06mc
+贵族风巨灵,q6mc_l1a,@25110084,火神宫·仆从,@25110103,41,q6mc_l1a,老11 召唤,qin06mc

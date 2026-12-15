@@ -171,7 +171,16 @@ def check_game(game):
             have.add(f[:-4].upper())
 
     rows = load_csv()
-    missing = [r["rep_resref"] for r in rows if r["rep_resref"].upper() not in have]
+    q6_missing = [r["name"] for r in rows
+                  if r.get("source", "").strip() == "qin06mc"
+                  and r["rep_resref"].upper() not in have]
+    missing = [r["rep_resref"] for r in rows
+               if r.get("source", "").strip() != "qin06mc"
+               and r["rep_resref"].upper() not in have]
+    if q6_missing:
+        # qin06mc 是可选前置，没装时生成物里的 FILE_EXISTS_IN_GAME 守卫会跳过，不算错
+        warn("qin06mc 未安装/未覆盖：%d 条会被安装期守卫跳过（%s）"
+             % (len(q6_missing), ", ".join(q6_missing)))
     if missing:
         # 只报代表 resref；变体缺失是允许的（生成时会 FILE_EXISTS_IN_GAME 跳过）
         err("代表 resref 不在 override：%s" % ", ".join(missing))

@@ -36,6 +36,9 @@ HEAD = u"""// ==================================================================
 //   2) 从代表 CRE 按固定偏移读图鉴要的字段（CRE V1.x 布局，见 IESDP）。
 //   3) 拼一行 table.insert 追加进 M_RGBST1.lua。
 //
+// 来源（CSV 的 source 列）：ia_new = IA 自建、ia_override = IA 改过数据的原版怪、
+// qin06mc = 《淬炼：火神宫》的怪（整条另有 FILE_EXISTS_IN_GAME 守卫，没装就跳过）。
+//
 // 名字 strref、各项数值一律安装期读，不写死；分类/描述是 CSV 里的 @tra 引用，
 // 安装期 RESOLVE_STR_REF 成 tlk strref —— 所以中文版/英文版/整合版都跟着走。
 //
@@ -48,7 +51,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 \tOUTER_SET gsia_total = 0
 \tOUTER_SET gsia_skip = 0
 
-\t// ---- 分类标签与描述：同一段文本只解析一次，避免 tlk 里塞进 141 份副本 ----
+\t// ---- 分类标签与描述：同一段文本只解析一次，避免 tlk 里塞进成百份副本 ----
 """
 
 TAIL = u"""
@@ -147,6 +150,11 @@ STATS_FIELDS = u"name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_h
 INSERT_NEW = u"table.insert(rgBeasts2,{{" + STATS_FIELDS + u",desc='{desc}',grp='{grp}',pic={pic},img='RGDBST2'}})--{name}"
 # ia_override：不带 desc/grp/pic（保留 InfinityUI 原版字符串键）
 INSERT_OVERRIDE = u"table.insert(rgBeasts2,{{" + STATS_FIELDS + u",img='RGDBST2'}})--{name} [ia_override]"
+# qin06mc：字段同 ia_new，只在注释上标来源；整段另有 FILE_EXISTS_IN_GAME 守卫
+INSERT_Q6 = u"table.insert(rgBeasts2,{{" + STATS_FIELDS + u",desc='{desc}',grp='{grp}',pic={pic},img='RGDBST2'}})--{name} [qin06mc]"
+
+# qin06mc 条目的守卫：mod 没装 / 该 CRE 不在游戏里就静默跳过（不打印「跳过」噪音）
+Q6_GUARD = u"\t// qin06mc：未安装或 {resref} 缺失时整条跳过\n\tACTION_IF FILE_EXISTS_IN_GAME ~{resref}.cre~ BEGIN\n"
 
 
 def read_rows():
@@ -196,9 +204,15 @@ def main():
             variants.insert(0, r["rep_resref"])
         source = r.get("source", "ia_new").strip()
         is_override = (source == "ia_override")
+        is_q6 = (source == "qin06mc")
         # 选 insert 行模板：ia_override 不写 desc/grp/pic
-        insert_line = INSERT_OVERRIDE if is_override else INSERT_NEW
-        # ia_new 需要解析 grp/desc 引用；ia_override 留空
+        if is_override:
+            insert_line = INSERT_OVERRIDE
+        elif is_q6:
+            insert_line = INSERT_Q6
+        else:
+            insert_line = INSERT_NEW
+        # ia_new / qin06mc 需要解析 grp/desc 引用；ia_override 留空
         if is_override:
             desc_val = ""
             grp_val = ""
@@ -210,7 +224,7 @@ def main():
             pic_val = r["pic"]
             grp_label = r["grp"]
         # 变体太多时 WEIDU 的 ACTION_FOR_EACH 列表会很长，但仍在一行内
-        out.append(BODY_TMPL.format(
+        block = BODY_TMPL.format(
             idx=i,
             total=len(rows),
             name=r["name"],
@@ -227,7 +241,10 @@ def main():
                 pic=pic_val,
                 name=r["name"],
             ),
-        ))
+        )
+        if is_q6:
+            block = (Q6_GUARD.format(resref=r["rep_resref"]) + block + u"\tEND\n")
+        out.append(block)
 
     out.append(TAIL)
 

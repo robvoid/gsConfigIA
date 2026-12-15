@@ -152,7 +152,7 @@ B 的行为在 2026-12-12 用探针 tp2 在 bak 副本实测过：
 
 ```
 data/ia_bestiary.csv  --gen-->  lib/ia_bestiary.tph  --安装期-->  override/M_RGBST1.lua
-（resref/分类/描述/图帧）        （320 段读 CRE + 追加）          （rgBeasts2 末尾 320 行）
+（resref/分类/描述/图帧）        （339 段读 CRE + 追加）          （rgBeasts2 末尾 339 行）
 ```
 
 - `python gsConfigIA/scripts/gen_ia_bestiary_tph.py` 重新生成 `.tph`（产物提交）；
@@ -173,7 +173,7 @@ data/ia_bestiary.csv  --gen-->  lib/ia_bestiary.tph  --安装期-->  override/M_
   原表没有对应类型时（半兽人、矮人、猫、魔法眼…）才借最接近的帧。
 - 卸载靠 WeiDU 对 `M_RGBST1.lua` 的备份还原；`-- GSIA-BEGIN/END` 只是重复安装的守卫与标记。
 
-**两类条目：`ia_new` 与 `ia_override`（CSV 的 `source` 列）**
+**三类条目：`ia_new` / `ia_override` / `qin06mc`（CSV 的 `source` 列）**
 
 CSV 最后两列是 `note,source`。`source` 决定生成器怎么拼 `table.insert` 行：
 
@@ -181,6 +181,7 @@ CSV 最后两列是 `note,source`。`source` 决定生成器怎么拼 `table.ins
 |---|---|---|---|
 | `ia_new` | 156 | 全部字段（含 `desc` / `grp` / `pic`） | IA 自建怪，图鉴里原本没有，要自带分类/描述/图帧 |
 | `ia_override` | 164 | 只写数值，**不写 `desc` / `grp` / `pic`** | IA 改过数据的原版怪，图鉴里已有条目，只需刷新数值 |
+| `qin06mc` | 19 | 同 `ia_new`，整段包 `FILE_EXISTS_IN_GAME ~<代表 CRE>.cre~` | 《淬炼：火神宫》的怪，图鉴里原本没有；可选前置，没装就静默跳过 |
 
 `ia_override` 这 164 条对应 InfinityUI 原版图鉴里存在、但 IA 改了 CRE 数据的怪（如 `DEMOGOR2` 狄摩高根、
 `DRAGBLAC` 黑龙、`SENDAI` 塞丹妮、`GOLMAG01` 魔法魔像）。处理方式：
@@ -196,6 +197,13 @@ CSV 最后两列是 `note,source`。`source` 决定生成器怎么拼 `table.ins
 
 > 注意：这与「原版已有的怪不能重复加行」不矛盾——那条规则针对的是 **`ia_new`**（自带 `grp`/`desc`，
 > 重名会把原版文案顶掉）。要改原版怪的数据就用 `ia_override`，它故意不写那三列。
+
+`qin06mc` 这 19 条（11 个首领 + 8 个仆从）与 `ia_new` 写法一致，区别只在来源与**安装期守卫**：
+整条 `table.insert` 块被 `ACTION_IF FILE_EXISTS_IN_GAME ~q6mc_xx.cre~` 包住，没装
+《淬炼：火神宫》或该 CRE 缺失时整条静默跳过（不打印「跳过」噪音，也不 FATAL）。
+分类用两段伪层级标签 `@25110083`「火神宫·首领」/ `@25110084`「火神宫·仆从」。
+桑德文有 11 个同名形态（`q6mc_l`、`q6mc_l1..l9`、`q6mc_la`），CSV 里把 `q6mc_la`（最终战形态，
+29659 HP）放在 `variants` 首位当代表，否则会按「第一个存在的变体」取到只有 312 HP 的投影形态。
 
 **物品削弱（d_spells_items_kits → d_sibel_item_nerf）**
 
@@ -213,8 +221,9 @@ SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓�
 
 **图鉴条目与文案（2026-12-15 现状）**
 
-**规模**：`data/ia_bestiary.csv` **320 行** = **156 条 `ia_new`** + **164 条 `ia_override`**。
-安装期往 `rgBeasts2` 追加 320 行：`ia_new` 自带分类/描述/图帧，`ia_override` 只刷新数值、
+**规模**：`data/ia_bestiary.csv` **339 行** = **156 条 `ia_new`** + **164 条 `ia_override`**
++ **19 条 `qin06mc`**。安装期往 `rgBeasts2` 追加 339 行（`qin06mc` 那 19 条只在装了
+《淬炼：火神宫》时写入）：`ia_new` / `qin06mc` 自带分类/描述/图帧，`ia_override` 只刷新数值、
 其余字段沿用 InfinityUI 原版（见上一节）。
 
 **描述来源**（`ia_new` 156 行）：
@@ -226,7 +235,16 @@ SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓�
 | 复用 `RGB_*` | 80 行 | InfinityUI 的 `BestiaryStrings`，含精灵的 `RGB_ELVE`；其中 2 行（大主教卡祖尔、终结者）用的 `RGB_BOSS` 各语言都是空串，首领页无描述 |
 
 `ia_override` 164 行**不新增 tra、不改描述**——它们的 `grp`/`desc`/`pic` 全部留空，由 InfinityUI
-原版条目提供（`RGB_*` / `RGG_*` / tlk strref）。所以新增自写文案的活只落在 `ia_new` 上。
+原版条目提供（`RGB_*` / `RGG_*` / tlk strref）。所以新增自写文案的活只落在 `ia_new` 与 `qin06mc` 上。
+
+`qin06mc` 19 行**全部自写 tra**（`@25110085..103`），文案取《淬炼：火神宫》的对话与物品故事后精简到
+45–60 字：首领段写来历与打法特征（如埃克瑟科「只要还有仆从活着，他就杀不死」、加尔贡的死亡联动），
+仆从段只写一两句。图帧同样按动画 ID 对：火蜥蜴 `0xE900` → 140、冰蜥蜴 `0xE910` → 39、
+双头巨人 `0xE010` → 63、土元素 `0x7300/0x7301` → 56、火元素 `0x7310/0x7311` → 57、
+`salamander` 外的白焰人形 `0x7314` → 79、气元素 `0x7320/0x7321` → 55、蛇人三型
+`0xED00/ED10/ED20` → 222/219/221、矮人战士 `0x6102` → 54、骷髅 `0x6403` → 197、
+半巫妖 `0x7F0E` → 172、巨灵 `0x7F05` → 41；只有女性精灵法师 `0x6211` 原表没有对应类型，
+借了 178（黑袍女性）。
 
 **自写文案的两条规矩**（都是踩过才定的）：
 
@@ -259,7 +277,8 @@ SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓�
   IA 的 boss 在 CRE 里 EA 常写 128 NEUTRAL、脚本刷的怪 XP=0，按 EA/XP 单条筛会漏。
 
 **分类**：`grp` 用 `@25110001..@25110042` 的伪层级标签（「魔像·琥珀」这类）加 2026-12-14 新增的
-`@25110074`「魔像·皮革」；其余复用 InfinityUI 的 `RGG_*`。新增自写描述从 **`@25110083`** 起排。
+`@25110074`「魔像·皮革」；`qin06mc` 用 `@25110083`「火神宫·首领」/ `@25110084`「火神宫·仆从」；
+其余复用 InfinityUI 的 `RGG_*`。新增自写描述从 **`@25110104`** 起排。
 
 ## 新增内容
 
@@ -285,6 +304,8 @@ SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓�
 - IA 判定用 `MOD_IS_INSTALLED ~ImprovedAnvil\Setup-ImprovedAnvil.tp2~ 0`，依赖 tp2 的相对路径；
   如果 IA 换了目录名/安装器名，需要同步改 `gsConfigIA.tp2`。
 - gsCombatStats 判定用 `FILE_EXISTS_IN_GAME ~M_GSCS.lua~`（override 里的核心 Lua）。
+- 图鉴里的 `qin06mc` 19 条依赖《淬炼：火神宫》（可选前置）：没装时生成物里的
+  `FILE_EXISTS_IN_GAME` 守卫会静默跳过；装了它，gsConfigIA 仍要在它之后安装。
 - WeiDU 退出码不可信：验证看 `SETUP-GSCONFIGIA.DEBUG` 里的 `[gsConfigIA]` 行与
   `_gsmods_external/gsConfigIA_markers/` 产物，必要时再用 `ni` 校验资源。
 - 标记是「做过」的记录，不记录「当前是否仍然有效」；其它 mod 后来覆盖了同一资源时，

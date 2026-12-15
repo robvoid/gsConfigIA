@@ -12,6 +12,9 @@
 //   2) 从代表 CRE 按固定偏移读图鉴要的字段（CRE V1.x 布局，见 IESDP）。
 //   3) 拼一行 table.insert 追加进 M_RGBST1.lua。
 //
+// 来源（CSV 的 source 列）：ia_new = IA 自建、ia_override = IA 改过数据的原版怪、
+// qin06mc = 《淬炼：火神宫》的怪（整条另有 FILE_EXISTS_IN_GAME 守卫，没装就跳过）。
+//
 // 名字 strref、各项数值一律安装期读，不写死；分类/描述是 CSV 里的 @tra 引用，
 // 安装期 RESOLVE_STR_REF 成 tlk strref —— 所以中文版/英文版/整合版都跟着走。
 //
@@ -24,7 +27,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 	OUTER_SET gsia_total = 0
 	OUTER_SET gsia_skip = 0
 
-	// ---- 分类标签与描述：同一段文本只解析一次，避免 tlk 里塞进 141 份副本 ----
+	// ---- 分类标签与描述：同一段文本只解析一次，避免 tlk 里塞进成百份副本 ----
 	OUTER_SET gsia_t25110001 = RESOLVE_STR_REF (@25110001)
 	OUTER_SET gsia_t25110064 = RESOLVE_STR_REF (@25110064)
 	OUTER_SET gsia_t25110002 = RESOLVE_STR_REF (@25110002)
@@ -107,9 +110,30 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 	OUTER_SET gsia_t25110081 = RESOLVE_STR_REF (@25110081)
 	OUTER_SET gsia_t25110074 = RESOLVE_STR_REF (@25110074)
 	OUTER_SET gsia_t25110082 = RESOLVE_STR_REF (@25110082)
+	OUTER_SET gsia_t25110083 = RESOLVE_STR_REF (@25110083)
+	OUTER_SET gsia_t25110085 = RESOLVE_STR_REF (@25110085)
+	OUTER_SET gsia_t25110086 = RESOLVE_STR_REF (@25110086)
+	OUTER_SET gsia_t25110087 = RESOLVE_STR_REF (@25110087)
+	OUTER_SET gsia_t25110088 = RESOLVE_STR_REF (@25110088)
+	OUTER_SET gsia_t25110089 = RESOLVE_STR_REF (@25110089)
+	OUTER_SET gsia_t25110090 = RESOLVE_STR_REF (@25110090)
+	OUTER_SET gsia_t25110091 = RESOLVE_STR_REF (@25110091)
+	OUTER_SET gsia_t25110092 = RESOLVE_STR_REF (@25110092)
+	OUTER_SET gsia_t25110093 = RESOLVE_STR_REF (@25110093)
+	OUTER_SET gsia_t25110094 = RESOLVE_STR_REF (@25110094)
+	OUTER_SET gsia_t25110095 = RESOLVE_STR_REF (@25110095)
+	OUTER_SET gsia_t25110084 = RESOLVE_STR_REF (@25110084)
+	OUTER_SET gsia_t25110096 = RESOLVE_STR_REF (@25110096)
+	OUTER_SET gsia_t25110097 = RESOLVE_STR_REF (@25110097)
+	OUTER_SET gsia_t25110098 = RESOLVE_STR_REF (@25110098)
+	OUTER_SET gsia_t25110099 = RESOLVE_STR_REF (@25110099)
+	OUTER_SET gsia_t25110100 = RESOLVE_STR_REF (@25110100)
+	OUTER_SET gsia_t25110101 = RESOLVE_STR_REF (@25110101)
+	OUTER_SET gsia_t25110102 = RESOLVE_STR_REF (@25110102)
+	OUTER_SET gsia_t25110103 = RESOLVE_STR_REF (@25110103)
 
 
-	// ---- 001/320 骷髅王｜RGG_UNDS｜18 变体 ----
+	// ---- 001/339 骷髅王｜RGG_UNDS｜18 变体 ----
 	OUTER_SPRINT gsia_best ~S!skelg1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -192,7 +216,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 002/320 琥珀魔像｜魔像·琥珀｜17 变体 ----
+	// ---- 002/339 琥珀魔像｜魔像·琥珀｜17 变体 ----
 	OUTER_SPRINT gsia_best ~S!amber~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -275,7 +299,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 003/320 元素魔像｜魔像·元素｜16 变体 ----
+	// ---- 003/339 元素魔像｜魔像·元素｜16 变体 ----
 	OUTER_SPRINT gsia_best ~S!elego1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -358,7 +382,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 004/320 宝石魔像｜魔像·宝石｜16 变体 ----
+	// ---- 004/339 宝石魔像｜魔像·宝石｜16 变体 ----
 	OUTER_SPRINT gsia_best ~S!gem~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -441,7 +465,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 005/320 钱币魔像｜魔像·钱币｜15 变体 ----
+	// ---- 005/339 钱币魔像｜魔像·钱币｜15 变体 ----
 	OUTER_SPRINT gsia_best ~S!coin~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -524,7 +548,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 006/320 骷髅领主｜RGG_UNDS｜13 变体 ----
+	// ---- 006/339 骷髅领主｜RGG_UNDS｜13 变体 ----
 	OUTER_SPRINT gsia_best ~S!skel~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -607,7 +631,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 007/320 九命妖猫｜RGG_ANIM｜9 变体 ----
+	// ---- 007/339 九命妖猫｜RGG_ANIM｜9 变体 ----
 	OUTER_SPRINT gsia_best ~S!cat1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -690,7 +714,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 008/320 痛苦的巫妖｜不死生物 高等·巫妖｜9 变体 ----
+	// ---- 008/339 痛苦的巫妖｜不死生物 高等·巫妖｜9 变体 ----
 	OUTER_SPRINT gsia_best ~S!glchra~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -773,7 +797,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 009/320 高等琥珀魔像｜魔像·高等琥珀｜9 变体 ----
+	// ---- 009/339 高等琥珀魔像｜魔像·高等琥珀｜9 变体 ----
 	OUTER_SPRINT gsia_best ~S!sgamb~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -856,7 +880,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 010/320 低声耳语的蜘蛛｜蜘蛛｜7 变体 ----
+	// ---- 010/339 低声耳语的蜘蛛｜蜘蛛｜7 变体 ----
 	OUTER_SPRINT gsia_best ~S!spidpp~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -939,7 +963,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 011/320 鬼灵蜘蛛｜蜘蛛｜7 变体 ----
+	// ---- 011/339 鬼灵蜘蛛｜蜘蛛｜7 变体 ----
 	OUTER_SPRINT gsia_best ~S!senspi~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -1022,7 +1046,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 012/320 吸血鬼长老｜不死生物 高等·吸血鬼｜6 变体 ----
+	// ---- 012/339 吸血鬼长老｜不死生物 高等·吸血鬼｜6 变体 ----
 	OUTER_SPRINT gsia_best ~S!masvam~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -1105,7 +1129,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 013/320 纠缠符记魔像｜魔像·符记｜6 变体 ----
+	// ---- 013/339 纠缠符记魔像｜魔像·符记｜6 变体 ----
 	OUTER_SPRINT gsia_best ~S!twist1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -1188,7 +1212,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 014/320 六臂蛇魔贵族｜RGG_DEMO｜5 变体 ----
+	// ---- 014/339 六臂蛇魔贵族｜RGG_DEMO｜5 变体 ----
 	OUTER_SPRINT gsia_best ~S!lady2~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -1271,7 +1295,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 015/320 卢普·加鲁｜RGG_LYCA｜5 变体 ----
+	// ---- 015/339 卢普·加鲁｜RGG_LYCA｜5 变体 ----
 	OUTER_SPRINT gsia_best ~S!loup01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -1354,7 +1378,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 016/320 杀手首领｜人类｜5 变体 ----
+	// ---- 016/339 杀手首领｜人类｜5 变体 ----
 	OUTER_SPRINT gsia_best ~S!sqass2~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -1437,7 +1461,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 017/320 硬木魔像｜魔像·硬木｜5 变体 ----
+	// ---- 017/339 硬木魔像｜魔像·硬木｜5 变体 ----
 	OUTER_SPRINT gsia_best ~S!woogo1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -1520,7 +1544,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 018/320 超级魔像｜魔像·超级｜5 变体 ----
+	// ---- 018/339 超级魔像｜魔像·超级｜5 变体 ----
 	OUTER_SPRINT gsia_best ~S!ultgg1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -1603,7 +1627,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 019/320 反-审判者｜吉斯洋基｜4 变体 ----
+	// ---- 019/339 反-审判者｜吉斯洋基｜4 变体 ----
 	OUTER_SPRINT gsia_best ~S!inqui1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -1686,7 +1710,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 020/320 大型元素魔像｜魔像·大型元素｜4 变体 ----
+	// ---- 020/339 大型元素魔像｜魔像·大型元素｜4 变体 ----
 	OUTER_SPRINT gsia_best ~S!elegoa~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -1769,7 +1793,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 021/320 暴虐的罗煞妖｜邪兽鬼｜4 变体 ----
+	// ---- 021/339 暴虐的罗煞妖｜邪兽鬼｜4 变体 ----
 	OUTER_SPRINT gsia_best ~S!rak2~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -1852,7 +1876,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 022/320 杀手蜘蛛｜蜘蛛｜4 变体 ----
+	// ---- 022/339 杀手蜘蛛｜蜘蛛｜4 变体 ----
 	OUTER_SPRINT gsia_best ~S!spgrov~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -1935,7 +1959,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 023/320 深渊护卫｜RGG_DEMO｜4 变体 ----
+	// ---- 023/339 深渊护卫｜RGG_DEMO｜4 变体 ----
 	OUTER_SPRINT gsia_best ~S!hlady3~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -2018,7 +2042,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 024/320 火蜥蜴王子｜火蜥蜴｜4 变体 ----
+	// ---- 024/339 火蜥蜴王子｜火蜥蜴｜4 变体 ----
 	OUTER_SPRINT gsia_best ~S!salam~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -2101,7 +2125,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 025/320 罗煞妖贵族｜邪兽鬼｜4 变体 ----
+	// ---- 025/339 罗煞妖贵族｜邪兽鬼｜4 变体 ----
 	OUTER_SPRINT gsia_best ~S!nrak~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -2184,7 +2208,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 026/320 大型骨骸魔像｜魔像·骨骸｜3 变体 ----
+	// ---- 026/339 大型骨骸魔像｜魔像·骨骸｜3 变体 ----
 	OUTER_SPRINT gsia_best ~S!bongof~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -2267,7 +2291,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 027/320 巨魔贵族｜巨魔｜3 变体 ----
+	// ---- 027/339 巨魔贵族｜巨魔｜3 变体 ----
 	OUTER_SPRINT gsia_best ~S!ntrol2~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -2350,7 +2374,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 028/320 异次元猎犬｜RGG_DEMO｜3 变体 ----
+	// ---- 028/339 异次元猎犬｜RGG_DEMO｜3 变体 ----
 	OUTER_SPRINT gsia_best ~S!phoun3~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -2433,7 +2457,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 029/320 新腐粪怪｜食腐怪｜3 变体 ----
+	// ---- 029/339 新腐粪怪｜食腐怪｜3 变体 ----
 	OUTER_SPRINT gsia_best ~S!otyug2~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -2516,7 +2540,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 030/320 费罗·甘｜元素｜3 变体 ----
+	// ---- 030/339 费罗·甘｜元素｜3 变体 ----
 	OUTER_SPRINT gsia_best ~S!ferele~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -2599,7 +2623,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 031/320 阴影巫妖｜不死生物 高等·巫妖｜3 变体 ----
+	// ---- 031/339 阴影巫妖｜不死生物 高等·巫妖｜3 变体 ----
 	OUTER_SPRINT gsia_best ~S!sshad1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -2682,7 +2706,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 032/320 骷髅督军｜RGG_UNDS｜3 变体 ----
+	// ---- 032/339 骷髅督军｜RGG_UNDS｜3 变体 ----
 	OUTER_SPRINT gsia_best ~S!skelfi~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -2765,7 +2789,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 033/320 刺客协调员｜人类｜2 变体 ----
+	// ---- 033/339 刺客协调员｜人类｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!rune3~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -2848,7 +2872,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 034/320 剑齿虎｜RGG_ANIM｜2 变体 ----
+	// ---- 034/339 剑齿虎｜RGG_ANIM｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!smilsu~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -2931,7 +2955,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 035/320 吸血鬼宠姬｜不死生物 高等·吸血鬼｜2 变体 ----
+	// ---- 035/339 吸血鬼宠姬｜不死生物 高等·吸血鬼｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!nevm1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -3014,7 +3038,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 036/320 吸血鬼领主｜不死生物 高等·吸血鬼｜2 变体 ----
+	// ---- 036/339 吸血鬼领主｜不死生物 高等·吸血鬼｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!mfvamp~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -3097,7 +3121,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 037/320 土巨怪长老｜土巨怪｜2 变体 ----
+	// ---- 037/339 土巨怪长老｜土巨怪｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!umbhu2~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -3180,7 +3204,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 038/320 奴隶幽灵｜RGG_UNDP｜2 变体 ----
+	// ---- 038/339 奴隶幽灵｜RGG_UNDP｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!slasp1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -3263,7 +3287,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 039/320 寇涛鱼人公爵｜寇涛鱼人｜2 变体 ----
+	// ---- 039/339 寇涛鱼人公爵｜寇涛鱼人｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!kuodu2~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -3346,7 +3370,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 040/320 幼年狼人｜RGG_LYCA｜2 变体 ----
+	// ---- 040/339 幼年狼人｜RGG_LYCA｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!lwer01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -3429,7 +3453,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 041/320 幽灵蜘蛛｜蜘蛛｜2 变体 ----
+	// ---- 041/339 幽灵蜘蛛｜蜘蛛｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!spid2h~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -3512,7 +3536,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 042/320 暗影｜RGG_UNDP｜2 变体 ----
+	// ---- 042/339 暗影｜RGG_UNDP｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!shado2~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -3595,7 +3619,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 043/320 次阶原力｜人类｜2 变体 ----
+	// ---- 043/339 次阶原力｜人类｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!force1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -3678,7 +3702,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 044/320 死亡领主｜RGG_DEMO｜2 变体 ----
+	// ---- 044/339 死亡领主｜RGG_DEMO｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!minhel~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -3761,7 +3785,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 045/320 火巨灵贵族｜巨灵｜2 变体 ----
+	// ---- 045/339 火巨灵贵族｜巨灵｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!efree2~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -3844,7 +3868,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 046/320 狂热者幽灵｜RGG_UNDP｜2 变体 ----
+	// ---- 046/339 狂热者幽灵｜RGG_UNDP｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!belgua~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -3927,7 +3951,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 047/320 王座守卫｜RGG_UNDS｜2 变体 ----
+	// ---- 047/339 王座守卫｜RGG_UNDS｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!smtg1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -4010,7 +4034,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 048/320 王牌刺客｜人类｜2 变体 ----
+	// ---- 048/339 王牌刺客｜人类｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!rune2~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -4093,7 +4117,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 049/320 精华魔像｜魔像·精华｜2 变体 ----
+	// ---- 049/339 精华魔像｜魔像·精华｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!smgol1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -4176,7 +4200,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 050/320 蛛网魔像｜魔像·蛛网｜2 变体 ----
+	// ---- 050/339 蛛网魔像｜魔像·蛛网｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!sencoi~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -4259,7 +4283,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 051/320 送葬者｜RGG_UNDP｜2 变体 ----
+	// ---- 051/339 送葬者｜RGG_UNDP｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!sund01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -4342,7 +4366,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 052/320 镜-影魔｜RGG_UNDP｜2 变体 ----
+	// ---- 052/339 镜-影魔｜RGG_UNDP｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!shadm1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -4425,7 +4449,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 053/320 镜-毒蛇｜蛇｜2 变体 ----
+	// ---- 053/339 镜-毒蛇｜蛇｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!vipmi1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -4508,7 +4532,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 054/320 镜子大师｜人类｜2 变体 ----
+	// ---- 054/339 镜子大师｜人类｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!mom~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -4591,7 +4615,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 055/320 高等吸血鬼｜不死生物 高等·吸血鬼｜2 变体 ----
+	// ---- 055/339 高等吸血鬼｜不死生物 高等·吸血鬼｜2 变体 ----
 	OUTER_SPRINT gsia_best ~S!vamemi~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -4674,7 +4698,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 056/320 仙黛的宠物｜动物｜1 变体 ----
+	// ---- 056/339 仙黛的宠物｜动物｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!senpet~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -4757,7 +4781,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 057/320 伊尔可汗的祖先｜人类｜1 变体 ----
+	// ---- 057/339 伊尔可汗的祖先｜人类｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!ancest~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -4840,7 +4864,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 058/320 克里斯托弗·安伯维尔｜RGG_UNDG｜1 变体 ----
+	// ---- 058/339 克里斯托弗·安伯维尔｜RGG_UNDG｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!schri~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -4923,7 +4947,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 059/320 刺客｜人类｜1 变体 ----
+	// ---- 059/339 刺客｜人类｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!slassa~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -5006,7 +5030,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 060/320 反-游侠｜人类｜1 变体 ----
+	// ---- 060/339 反-游侠｜人类｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!mircha~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -5089,7 +5113,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 061/320 变种眼镜蛇｜蛇｜1 变体 ----
+	// ---- 061/339 变种眼镜蛇｜蛇｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!vipe2~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -5172,7 +5196,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 062/320 叛军｜沙华鱼人｜1 变体 ----
+	// ---- 062/339 叛军｜沙华鱼人｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!vilmag~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -5255,7 +5279,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 063/320 图书馆管理员｜人类｜1 变体 ----
+	// ---- 063/339 图书馆管理员｜人类｜1 变体 ----
 	OUTER_SPRINT gsia_best ~s!libmag~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -5338,7 +5362,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 064/320 圣者｜人类｜1 变体 ----
+	// ---- 064/339 圣者｜人类｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!avatar~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -5421,7 +5445,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 065/320 地穴女王｜RGG_UNDG｜1 变体 ----
+	// ---- 065/339 地穴女王｜RGG_UNDG｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!crypt~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -5504,7 +5528,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 066/320 城堡毒蛇｜蛇｜1 变体 ----
+	// ---- 066/339 城堡毒蛇｜蛇｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!kpvipe~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -5587,7 +5611,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 067/320 墨尔本·安伯维尔｜RGG_UNDG｜1 变体 ----
+	// ---- 067/339 墨尔本·安伯维尔｜RGG_UNDG｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!smelb~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -5670,7 +5694,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 068/320 大主教卡祖尔｜RGG_BOSS｜1 变体 ----
+	// ---- 068/339 大主教卡祖尔｜RGG_BOSS｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!kazuul~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -5753,7 +5777,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 069/320 大祭司怒龙迦｜人类｜1 变体 ----
+	// ---- 069/339 大祭司怒龙迦｜人类｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!nulong~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -5836,7 +5860,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 070/320 大蛇人｜蛇人｜1 变体 ----
+	// ---- 070/339 大蛇人｜蛇人｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!yuansu~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -5919,7 +5943,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 071/320 奴隶魔像｜魔像·奴隶｜1 变体 ----
+	// ---- 071/339 奴隶魔像｜魔像·奴隶｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!slave~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -6002,7 +6026,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 072/320 姆拉｜吉斯洋基｜1 变体 ----
+	// ---- 072/339 姆拉｜吉斯洋基｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!mlar~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -6085,7 +6109,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 073/320 守护者鬼魂｜RGG_UNDP｜1 变体 ----
+	// ---- 073/339 守护者鬼魂｜RGG_UNDP｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!gghost~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -6168,7 +6192,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 074/320 安德里亚斯·安伯维尔｜RGG_UNDG｜1 变体 ----
+	// ---- 074/339 安德里亚斯·安伯维尔｜RGG_UNDG｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!sandri~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -6251,7 +6275,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 075/320 对阴影痴迷的人｜人类｜1 变体 ----
+	// ---- 075/339 对阴影痴迷的人｜人类｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!shados~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -6334,7 +6358,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 076/320 小型血妖｜RGG_DEMO｜1 变体 ----
+	// ---- 076/339 小型血妖｜RGG_DEMO｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!lvarg~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -6417,7 +6441,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 077/320 工会会长｜人类｜1 变体 ----
+	// ---- 077/339 工会会长｜人类｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!rune1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -6500,7 +6524,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 078/320 巨型眼镜蛇｜蛇｜1 变体 ----
+	// ---- 078/339 巨型眼镜蛇｜蛇｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!vipe3~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -6583,7 +6607,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 079/320 巨魔之王｜巨魔｜1 变体 ----
+	// ---- 079/339 巨魔之王｜巨魔｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!trollk~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -6666,7 +6690,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 080/320 巨魔王后｜巨魔｜1 变体 ----
+	// ---- 080/339 巨魔王后｜巨魔｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!trollq~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -6749,7 +6773,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 081/320 幻影吸血鬼｜不死生物 高等·吸血鬼｜1 变体 ----
+	// ---- 081/339 幻影吸血鬼｜不死生物 高等·吸血鬼｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!illvam~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -6832,7 +6856,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 082/320 幻影魔像｜魔像·幻影｜1 变体 ----
+	// ---- 082/339 幻影魔像｜魔像·幻影｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!illgol~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -6915,7 +6939,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 083/320 幻术师｜人类｜1 变体 ----
+	// ---- 083/339 幻术师｜人类｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!illusi~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -6998,7 +7022,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 084/320 弗朗西斯·安伯维尔｜RGG_UNDG｜1 变体 ----
+	// ---- 084/339 弗朗西斯·安伯维尔｜RGG_UNDG｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!sfran~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -7081,7 +7105,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 085/320 弱等琥珀魔像｜魔像·弱等琥珀｜1 变体 ----
+	// ---- 085/339 弱等琥珀魔像｜魔像·弱等琥珀｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!slamb1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -7164,7 +7188,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 086/320 恶臭的老鼠｜RGG_ANIM｜1 变体 ----
+	// ---- 086/339 恶臭的老鼠｜RGG_ANIM｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!rat1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -7247,7 +7271,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 087/320 恶魔轰爆｜RGG_DEMO｜1 变体 ----
+	// ---- 087/339 恶魔轰爆｜RGG_DEMO｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!dembom~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -7330,7 +7354,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 088/320 有毒的老鼠｜RGG_ANIM｜1 变体 ----
+	// ---- 088/339 有毒的老鼠｜RGG_ANIM｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!rat2~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -7413,7 +7437,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 089/320 森蚺｜蛇｜1 变体 ----
+	// ---- 089/339 森蚺｜蛇｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!anacsu~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -7496,7 +7520,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 090/320 次阶幽灵蜘蛛｜RGG_UNDP｜1 变体 ----
+	// ---- 090/339 次阶幽灵蜘蛛｜RGG_UNDP｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!spide3~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -7579,7 +7603,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 091/320 毒蛇女王｜蛇｜1 变体 ----
+	// ---- 091/339 毒蛇女王｜蛇｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!vipe1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -7662,7 +7686,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 092/320 法师｜人类｜1 变体 ----
+	// ---- 092/339 法师｜人类｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!samb04~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -7745,7 +7769,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 093/320 海蛇｜蛇｜1 变体 ----
+	// ---- 093/339 海蛇｜蛇｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!sahvip~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -7828,7 +7852,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 094/320 混体雾魔｜RGG_MIST｜1 变体 ----
+	// ---- 094/339 混体雾魔｜RGG_MIST｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!gormis~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -7911,7 +7935,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 095/320 溺死的灵魂｜RGG_UNDP｜1 变体 ----
+	// ---- 095/339 溺死的灵魂｜RGG_UNDP｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!drsoul~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -7994,7 +8018,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 096/320 狂战士｜人类｜1 变体 ----
+	// ---- 096/339 狂战士｜人类｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!samb05~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -8077,7 +8101,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 097/320 琥珀池｜RGG_SLIM｜1 变体 ----
+	// ---- 097/339 琥珀池｜RGG_SLIM｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!spool1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -8160,7 +8184,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 098/320 白色狼人恶魔｜RGG_DEMO｜1 变体 ----
+	// ---- 098/339 白色狼人恶魔｜RGG_DEMO｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!dabwhi~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -8243,7 +8267,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 099/320 神圣之卡苟斯｜RGG_UNDG｜1 变体 ----
+	// ---- 099/339 神圣之卡苟斯｜RGG_UNDG｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!kargot~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -8326,7 +8350,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 100/320 禁魔监狱的探子｜魔像·黏土｜1 变体 ----
+	// ---- 100/339 禁魔监狱的探子｜魔像·黏土｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!gempp~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -8409,7 +8433,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 101/320 福特斯库·安伯维尔｜RGG_UNDG｜1 变体 ----
+	// ---- 101/339 福特斯库·安伯维尔｜RGG_UNDG｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!sfort~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -8492,7 +8516,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 102/320 秘银魔像｜魔像·秘银｜1 变体 ----
+	// ---- 102/339 秘银魔像｜魔像·秘银｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!mitgol~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -8575,7 +8599,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 103/320 突变毒鼠｜RGG_ANIM｜1 变体 ----
+	// ---- 103/339 突变毒鼠｜RGG_ANIM｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!srat1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -8658,7 +8682,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 104/320 精灵｜人类｜1 变体 ----
+	// ---- 104/339 精灵｜人类｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!samb06~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -8741,7 +8765,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 105/320 精英变形怪｜变形怪｜1 变体 ----
+	// ---- 105/339 精英变形怪｜变形怪｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!dopple~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -8824,7 +8848,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 106/320 精英巨魔｜巨魔｜1 变体 ----
+	// ---- 106/339 精英巨魔｜巨魔｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!trolsu~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -8907,7 +8931,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 107/320 精英异次元猎犬｜RGG_DEMO｜1 变体 ----
+	// ---- 107/339 精英异次元猎犬｜RGG_DEMO｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!phoun2~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -8990,7 +9014,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 108/320 精英霓吸雾｜RGG_MIST｜1 变体 ----
+	// ---- 108/339 精英霓吸雾｜RGG_MIST｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!nishru~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -9073,7 +9097,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 109/320 纠缠符记精英刺客｜人类｜1 变体 ----
+	// ---- 109/339 纠缠符记精英刺客｜人类｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!tanthf~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -9156,7 +9180,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 110/320 红色狼人恶魔｜RGG_DEMO｜1 变体 ----
+	// ---- 110/339 红色狼人恶魔｜RGG_DEMO｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!dabred~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -9239,7 +9263,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 111/320 终结者｜RGG_BOSS｜1 变体 ----
+	// ---- 111/339 终结者｜RGG_BOSS｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!demarc~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -9322,7 +9346,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 112/320 绿色巨龙｜龙｜1 变体 ----
+	// ---- 112/339 绿色巨龙｜龙｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!draggr~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -9405,7 +9429,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 113/320 绿色狼人恶魔｜RGG_DEMO｜1 变体 ----
+	// ---- 113/339 绿色狼人恶魔｜RGG_DEMO｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!dabgre~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -9488,7 +9512,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 114/320 罗斯梵克｜RGG_UNDG｜1 变体 ----
+	// ---- 114/339 罗斯梵克｜RGG_UNDG｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!rozvan~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -9571,7 +9595,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 115/320 胡拉克尼尔｜吉斯洋基｜1 变体 ----
+	// ---- 115/339 胡拉克尼尔｜吉斯洋基｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!hrack~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -9654,7 +9678,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 116/320 莱斯利·安伯维尔｜RGG_UNDG｜1 变体 ----
+	// ---- 116/339 莱斯利·安伯维尔｜RGG_UNDG｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!slesl~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -9737,7 +9761,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 117/320 蒸气元素王子｜元素｜1 变体 ----
+	// ---- 117/339 蒸气元素王子｜元素｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!elemmu~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -9820,7 +9844,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 118/320 蓝色狼人恶魔｜RGG_DEMO｜1 变体 ----
+	// ---- 118/339 蓝色狼人恶魔｜RGG_DEMO｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!dabblu~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -9903,7 +9927,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 119/320 被控制的圣武士｜人类｜1 变体 ----
+	// ---- 119/339 被控制的圣武士｜人类｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!dompal~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -9986,7 +10010,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 120/320 被控制的游侠｜人类｜1 变体 ----
+	// ---- 120/339 被控制的游侠｜人类｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!domran~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -10069,7 +10093,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 121/320 贝尔查瑞斯克｜RGG_DEMO｜1 变体 ----
+	// ---- 121/339 贝尔查瑞斯克｜RGG_DEMO｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!belch~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -10152,7 +10176,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 122/320 贾格杜｜地精｜1 变体 ----
+	// ---- 122/339 贾格杜｜地精｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!jagdu~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -10235,7 +10259,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 123/320 远古巫妖｜不死生物 高等·巫妖｜1 变体 ----
+	// ---- 123/339 远古巫妖｜不死生物 高等·巫妖｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!mflich~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -10318,7 +10342,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 124/320 远古法师｜人类｜1 变体 ----
+	// ---- 124/339 远古法师｜人类｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!weagua~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -10401,7 +10425,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 125/320 远古祭司｜RGG_UNDS｜1 变体 ----
+	// ---- 125/339 远古祭司｜RGG_UNDS｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!roec01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -10484,7 +10508,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 126/320 远古魔像｜魔像·远古｜1 变体 ----
+	// ---- 126/339 远古魔像｜魔像·远古｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!crogua~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -10567,7 +10591,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 127/320 镜-勇士｜人类｜1 变体 ----
+	// ---- 127/339 镜-勇士｜人类｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!mirrng~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -10650,7 +10674,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 128/320 镜-幽灵蜘蛛｜RGG_UNDP｜1 变体 ----
+	// ---- 128/339 镜-幽灵蜘蛛｜RGG_UNDP｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!spidmi~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -10733,7 +10757,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 129/320 镜-微语蜘蛛｜蜘蛛｜1 变体 ----
+	// ---- 129/339 镜-微语蜘蛛｜蜘蛛｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!spidwm~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -10816,7 +10840,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 130/320 镜-风元素大师｜元素｜1 变体 ----
+	// ---- 130/339 镜-风元素大师｜元素｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!windmi~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -10899,7 +10923,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 131/320 镜-骷髅王｜RGG_UNDS｜1 变体 ----
+	// ---- 131/339 镜-骷髅王｜RGG_UNDS｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!skelmi~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -10982,7 +11006,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 132/320 镜-魔像｜魔像·镜｜1 变体 ----
+	// ---- 132/339 镜-魔像｜魔像·镜｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!gelem1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -11065,7 +11089,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 133/320 附魔师｜人类｜1 变体 ----
+	// ---- 133/339 附魔师｜人类｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!enchan~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -11148,7 +11172,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 134/320 风元素大师｜元素｜1 变体 ----
+	// ---- 134/339 风元素大师｜元素｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!windm1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -11231,7 +11255,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 135/320 飞头蛮｜RGG_DEMO｜1 变体 ----
+	// ---- 135/339 飞头蛮｜RGG_DEMO｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!varg~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -11314,7 +11338,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 136/320 高等纠缠符记魔像｜魔像·符记｜1 变体 ----
+	// ---- 136/339 高等纠缠符记魔像｜魔像·符记｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!gtwist~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -11397,7 +11421,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 137/320 高等龙巫妖｜不死生物 高等·龙巫妖｜1 变体 ----
+	// ---- 137/339 高等龙巫妖｜不死生物 高等·龙巫妖｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!slawr2~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -11480,7 +11504,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 138/320 魅影杀手｜人类｜1 变体 ----
+	// ---- 138/339 魅影杀手｜人类｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!killer~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -11563,7 +11587,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 139/320 魔符刺客｜人类｜1 变体 ----
+	// ---- 139/339 魔符刺客｜人类｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!samb07~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -11646,7 +11670,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 140/320 黑色狼人恶魔｜RGG_DEMO｜1 变体 ----
+	// ---- 140/339 黑色狼人恶魔｜RGG_DEMO｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!dabbla~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -11729,7 +11753,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 141/320 龙巫妖｜不死生物 高等·龙巫妖｜1 变体 ----
+	// ---- 141/339 龙巫妖｜不死生物 高等·龙巫妖｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!dracol~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -11812,7 +11836,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 142/320 奥库斯｜RGG_BOSS｜1 变体 ----
+	// ---- 142/339 奥库斯｜RGG_BOSS｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!orcus~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -11895,7 +11919,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 143/320 恶魔亲王｜RGG_BOSS｜1 变体 ----
+	// ---- 143/339 恶魔亲王｜RGG_BOSS｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!demgod~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -11978,7 +12002,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 144/320 奇才利麦克｜RGG_BOSS｜1 变体 ----
+	// ---- 144/339 奇才利麦克｜RGG_BOSS｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!limak~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -12061,7 +12085,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 145/320 蜘蛛女王｜RGG_BOSS｜1 变体 ----
+	// ---- 145/339 蜘蛛女王｜RGG_BOSS｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!spideq~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -12144,7 +12168,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 146/320 德拉古·费若斯｜RGG_BOSS｜1 变体 ----
+	// ---- 146/339 德拉古·费若斯｜RGG_BOSS｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!dracof~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -12227,7 +12251,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 147/320 恶魔领主｜RGG_BOSS｜1 变体 ----
+	// ---- 147/339 恶魔领主｜RGG_BOSS｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!dlord~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -12310,7 +12334,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 148/320 纠缠符记刺客会老爹｜RGG_BOSS｜1 变体 ----
+	// ---- 148/339 纠缠符记刺客会老爹｜RGG_BOSS｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!runef~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -12393,7 +12417,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 149/320 图书管理员｜RGG_BOSS｜1 变体 ----
+	// ---- 149/339 图书管理员｜RGG_BOSS｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!bolich~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -12476,7 +12500,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 150/320 皮革魔像｜魔像·皮革｜5 变体 ----
+	// ---- 150/339 皮革魔像｜魔像·皮革｜5 变体 ----
 	OUTER_SPRINT gsia_best ~S!sleat1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -12559,7 +12583,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 151/320 罗煞妖王子｜邪兽鬼｜1 变体 ----
+	// ---- 151/339 罗煞妖王子｜邪兽鬼｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!rakp~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -12642,7 +12666,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 152/320 劳伦斯·安伯维尔｜RGG_UNDG｜1 变体 ----
+	// ---- 152/339 劳伦斯·安伯维尔｜RGG_UNDG｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!slawr1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -12725,7 +12749,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 153/320 剑齿虎首领｜RGG_ANIM｜1 变体 ----
+	// ---- 153/339 剑齿虎首领｜RGG_ANIM｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!smiede~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -12808,7 +12832,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 154/320 高等巨灵｜巨灵｜1 变体 ----
+	// ---- 154/339 高等巨灵｜巨灵｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!swish1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -12891,7 +12915,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 155/320 奇怪的生物｜变形怪｜1 变体 ----
+	// ---- 155/339 奇怪的生物｜变形怪｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!tanncr~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -12974,7 +12998,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 156/320 蜘蛛贵族｜蜘蛛｜1 变体 ----
+	// ---- 156/339 蜘蛛贵族｜蜘蛛｜1 变体 ----
 	OUTER_SPRINT gsia_best ~S!spidsu~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -13057,7 +13081,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 157/320 ABISRED1｜[override]｜1 变体 ----
+	// ---- 157/339 ABISRED1｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~ABISRED1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -13140,7 +13164,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 158/320 ALUFIE01｜[override]｜1 变体 ----
+	// ---- 158/339 ALUFIE01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~ALUFIE01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -13223,7 +13247,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 159/320 ANKHEG01｜[override]｜1 变体 ----
+	// ---- 159/339 ANKHEG01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~ANKHEG01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -13306,7 +13330,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 160/320 BAZDRA02｜[override]｜1 变体 ----
+	// ---- 160/339 BAZDRA02｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~BAZDRA02~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -13389,7 +13413,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 161/320 BEARBL｜[override]｜1 变体 ----
+	// ---- 161/339 BEARBL｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~BEARBL~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -13472,7 +13496,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 162/320 BEARBR｜[override]｜1 变体 ----
+	// ---- 162/339 BEARBR｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~BEARBR~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -13555,7 +13579,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 163/320 BEARCA01｜[override]｜1 变体 ----
+	// ---- 163/339 BEARCA01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~BEARCA01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -13638,7 +13662,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 164/320 BEARGR｜[override]｜1 变体 ----
+	// ---- 164/339 BEARGR｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~BEARGR~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -13721,7 +13745,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 165/320 BEARPO01｜[override]｜1 变体 ----
+	// ---- 165/339 BEARPO01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~BEARPO01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -13804,7 +13828,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 166/320 BEHELD01｜[override]｜1 变体 ----
+	// ---- 166/339 BEHELD01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~BEHELD01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -13887,7 +13911,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 167/320 BEHOLD01｜[override]｜1 变体 ----
+	// ---- 167/339 BEHOLD01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~BEHOLD01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -13970,7 +13994,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 168/320 BHEYE｜[override]｜1 变体 ----
+	// ---- 168/339 BHEYE｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~BHEYE~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -14053,7 +14077,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 169/320 C6BODHI｜[override]｜1 变体 ----
+	// ---- 169/339 C6BODHI｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~C6BODHI~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -14136,7 +14160,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 170/320 C6VAMP01｜[override]｜1 变体 ----
+	// ---- 170/339 C6VAMP01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~C6VAMP01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -14219,7 +14243,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 171/320 CARRIO｜[override]｜1 变体 ----
+	// ---- 171/339 CARRIO｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~CARRIO~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -14302,7 +14326,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 172/320 CATJAG01｜[override]｜1 变体 ----
+	// ---- 172/339 CATJAG01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~CATJAG01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -14385,7 +14409,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 173/320 CATTIG01｜[override]｜1 变体 ----
+	// ---- 173/339 CATTIG01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~CATTIG01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -14468,7 +14492,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 174/320 CEFGT02｜[override]｜1 变体 ----
+	// ---- 174/339 CEFGT02｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~CEFGT02~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -14551,7 +14575,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 175/320 CESKEL01｜[override]｜1 变体 ----
+	// ---- 175/339 CESKEL01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~CESKEL01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -14634,7 +14658,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 176/320 CLGOL01｜[override]｜1 变体 ----
+	// ---- 176/339 CLGOL01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~CLGOL01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -14717,7 +14741,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 177/320 COW｜[override]｜1 变体 ----
+	// ---- 177/339 COW｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~COW~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -14800,7 +14824,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 178/320 COWENF1｜[override]｜1 变体 ----
+	// ---- 178/339 COWENF1｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~COWENF1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -14883,7 +14907,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 179/320 DEADDEM1｜[override]｜1 变体 ----
+	// ---- 179/339 DEADDEM1｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~DEADDEM1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -14966,7 +14990,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 180/320 DEATHKNI｜[override]｜1 变体 ----
+	// ---- 180/339 DEATHKNI｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~DEATHKNI~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -15049,7 +15073,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 181/320 DEMBAL01｜[override]｜1 变体 ----
+	// ---- 181/339 DEMBAL01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~DEMBAL01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -15132,7 +15156,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 182/320 DEMGLA01｜[override]｜1 变体 ----
+	// ---- 182/339 DEMGLA01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~DEMGLA01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -15215,7 +15239,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 183/320 DEMILICH｜[override]｜1 变体 ----
+	// ---- 183/339 DEMILICH｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~DEMILICH~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -15298,7 +15322,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 184/320 DEMLORD｜[override]｜1 变体 ----
+	// ---- 184/339 DEMLORD｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~DEMLORD~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -15381,7 +15405,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 185/320 DEMMAU01｜[override]｜1 变体 ----
+	// ---- 185/339 DEMMAU01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~DEMMAU01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -15464,7 +15488,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 186/320 DEMNAB01｜[override]｜1 变体 ----
+	// ---- 186/339 DEMNAB01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~DEMNAB01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -15547,7 +15571,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 187/320 DEMOGOR2｜[override]｜1 变体 ----
+	// ---- 187/339 DEMOGOR2｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~DEMOGOR2~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -15630,7 +15654,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 188/320 DEMOSUM1｜[override]｜1 变体 ----
+	// ---- 188/339 DEMOSUM1｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~DEMOSUM1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -15713,7 +15737,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 189/320 DEMPIT｜[override]｜1 变体 ----
+	// ---- 189/339 DEMPIT｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~DEMPIT~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -15796,7 +15820,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 190/320 DEMPIT01｜[override]｜1 变体 ----
+	// ---- 190/339 DEMPIT01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~DEMPIT01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -15879,7 +15903,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 191/320 DEMSUC01｜[override]｜1 变体 ----
+	// ---- 191/339 DEMSUC01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~DEMSUC01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -15962,7 +15986,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 192/320 DERINY01｜[override]｜1 变体 ----
+	// ---- 192/339 DERINY01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~DERINY01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -16045,7 +16069,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 193/320 DOGWIL01｜[override]｜1 变体 ----
+	// ---- 193/339 DOGWIL01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~DOGWIL01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -16128,7 +16152,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 194/320 DRAGBLAC｜[override]｜1 变体 ----
+	// ---- 194/339 DRAGBLAC｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~DRAGBLAC~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -16211,7 +16235,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 195/320 DRAGBLUE｜[override]｜1 变体 ----
+	// ---- 195/339 DRAGBLUE｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~DRAGBLUE~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -16294,7 +16318,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 196/320 DROW07｜[override]｜1 变体 ----
+	// ---- 196/339 DROW07｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~DROW07~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -16377,7 +16401,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 197/320 DUEGAU01｜[override]｜1 变体 ----
+	// ---- 197/339 DUEGAU01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~DUEGAU01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -16460,7 +16484,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 198/320 ELAIRL01｜[override]｜1 变体 ----
+	// ---- 198/339 ELAIRL01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~ELAIRL01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -16543,7 +16567,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 199/320 ELEARG01｜[override]｜1 变体 ----
+	// ---- 199/339 ELEARG01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~ELEARG01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -16626,7 +16650,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 200/320 ELEARL01｜[override]｜1 变体 ----
+	// ---- 200/339 ELEARL01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~ELEARL01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -16709,7 +16733,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 201/320 ELEOTY01｜[override]｜1 变体 ----
+	// ---- 201/339 ELEOTY01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~ELEOTY01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -16792,7 +16816,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 202/320 ELETRO02｜[override]｜1 变体 ----
+	// ---- 202/339 ELETRO02｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~ELETRO02~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -16875,7 +16899,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 203/320 ETTER01｜[override]｜1 变体 ----
+	// ---- 203/339 ETTER01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~ETTER01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -16958,7 +16982,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 204/320 FIRKRA02｜[override]｜1 变体 ----
+	// ---- 204/339 FIRKRA02｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~FIRKRA02~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -17041,7 +17065,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 205/320 FIRRAK02｜[override]｜1 变体 ----
+	// ---- 205/339 FIRRAK02｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~FIRRAK02~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -17124,7 +17148,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 206/320 GENEFR01｜[override]｜1 变体 ----
+	// ---- 206/339 GENEFR01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~GENEFR01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -17207,7 +17231,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 207/320 GIBBER01｜[override]｜1 变体 ----
+	// ---- 207/339 GIBBER01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~GIBBER01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -17290,7 +17314,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 208/320 GIBMUT01｜[override]｜1 变体 ----
+	// ---- 208/339 GIBMUT01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~GIBMUT01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -17373,7 +17397,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 209/320 GOLADA01｜[override]｜1 变体 ----
+	// ---- 209/339 GOLADA01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~GOLADA01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -17456,7 +17480,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 210/320 GOLBRA01｜[override]｜1 变体 ----
+	// ---- 210/339 GOLBRA01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~GOLBRA01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -17539,7 +17563,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 211/320 GOLFLE01｜[override]｜1 变体 ----
+	// ---- 211/339 GOLFLE01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~GOLFLE01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -17622,7 +17646,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 212/320 GOLICE01｜[override]｜1 变体 ----
+	// ---- 212/339 GOLICE01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~GOLICE01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -17705,7 +17729,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 213/320 GOLIRO01｜[override]｜1 变体 ----
+	// ---- 213/339 GOLIRO01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~GOLIRO01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -17788,7 +17812,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 214/320 GOLJUG01｜[override]｜1 变体 ----
+	// ---- 214/339 GOLJUG01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~GOLJUG01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -17871,7 +17895,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 215/320 GOLMAG01｜[override]｜1 变体 ----
+	// ---- 215/339 GOLMAG01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~GOLMAG01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -17954,7 +17978,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 216/320 GOLSAN01｜[override]｜1 变体 ----
+	// ---- 216/339 GOLSAN01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~GOLSAN01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -18037,7 +18061,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 217/320 GOLSTO01｜[override]｜1 变体 ----
+	// ---- 217/339 GOLSTO01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~GOLSTO01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -18120,7 +18144,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 218/320 GORCAMB6｜[override]｜1 变体 ----
+	// ---- 218/339 GORCAMB6｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~GORCAMB6~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -18203,7 +18227,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 219/320 GORDEM2｜[override]｜1 变体 ----
+	// ---- 219/339 GORDEM2｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~GORDEM2~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -18286,7 +18310,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 220/320 GORMIND｜[override]｜1 变体 ----
+	// ---- 220/339 GORMIND｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~GORMIND~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -18369,7 +18393,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 221/320 GORSAL｜[override]｜1 变体 ----
+	// ---- 221/339 GORSAL｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~GORSAL~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -18452,7 +18476,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 222/320 GRVLCH01｜[override]｜1 变体 ----
+	// ---- 222/339 GRVLCH01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~GRVLCH01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -18535,7 +18559,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 223/320 HGMAG01｜[override]｜1 变体 ----
+	// ---- 223/339 HGMAG01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~HGMAG01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -18618,7 +18642,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 224/320 HGTRL01｜[override]｜1 变体 ----
+	// ---- 224/339 HGTRL01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~HGTRL01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -18701,7 +18725,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 225/320 HGWAR02｜[override]｜1 变体 ----
+	// ---- 225/339 HGWAR02｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~HGWAR02~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -18784,7 +18808,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 226/320 HLDEMI｜[override]｜1 变体 ----
+	// ---- 226/339 HLDEMI｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~HLDEMI~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -18867,7 +18891,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 227/320 HLLICH｜[override]｜1 变体 ----
+	// ---- 227/339 HLLICH｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~HLLICH~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -18950,7 +18974,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 228/320 HLSHADE｜[override]｜1 变体 ----
+	// ---- 228/339 HLSHADE｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~HLSHADE~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -19033,7 +19057,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 229/320 HOBARC01｜[override]｜1 变体 ----
+	// ---- 229/339 HOBARC01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~HOBARC01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -19116,7 +19140,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 230/320 HOBWAR01｜[override]｜1 变体 ----
+	// ---- 230/339 HOBWAR01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~HOBWAR01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -19199,7 +19223,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 231/320 ICBONE01｜[override]｜1 变体 ----
+	// ---- 231/339 ICBONE01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~ICBONE01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -19282,7 +19306,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 232/320 ICFUNG02｜[override]｜1 变体 ----
+	// ---- 232/339 ICFUNG02｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~ICFUNG02~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -19365,7 +19389,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 233/320 ICMIN01｜[override]｜1 变体 ----
+	// ---- 233/339 ICMIN01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~ICMIN01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -19448,7 +19472,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 234/320 ICMYC01｜[override]｜1 变体 ----
+	// ---- 234/339 ICMYC01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~ICMYC01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -19531,7 +19555,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 235/320 ICMYC02｜[override]｜1 变体 ----
+	// ---- 235/339 ICMYC02｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~ICMYC02~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -19614,7 +19638,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 236/320 ICYUAN01｜[override]｜1 变体 ----
+	// ---- 236/339 ICYUAN01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~ICYUAN01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -19697,7 +19721,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 237/320 ICYUAN03｜[override]｜1 变体 ----
+	// ---- 237/339 ICYUAN03｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~ICYUAN03~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -19780,7 +19804,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 238/320 IGOLFLE1｜[override]｜1 变体 ----
+	// ---- 238/339 IGOLFLE1｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~IGOLFLE1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -19863,7 +19887,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 239/320 ILLASERA｜[override]｜1 变体 ----
+	// ---- 239/339 ILLASERA｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~ILLASERA~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -19946,7 +19970,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 240/320 JELLMU｜[override]｜1 变体 ----
+	// ---- 240/339 JELLMU｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~JELLMU~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -20029,7 +20053,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 241/320 KOBCAP01｜[override]｜1 变体 ----
+	// ---- 241/339 KOBCAP01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~KOBCAP01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -20112,7 +20136,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 242/320 KOBSHA01｜[override]｜1 变体 ----
+	// ---- 242/339 KOBSHA01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~KOBSHA01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -20195,7 +20219,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 243/320 KPTROL06｜[override]｜1 变体 ----
+	// ---- 243/339 KPTROL06｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~KPTROL06~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -20278,7 +20302,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 244/320 KUOCAP01｜[override]｜1 变体 ----
+	// ---- 244/339 KUOCAP01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~KUOCAP01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -20361,7 +20385,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 245/320 KUOLIE01｜[override]｜1 变体 ----
+	// ---- 245/339 KUOLIE01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~KUOLIE01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -20444,7 +20468,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 246/320 KUOMAG01｜[override]｜1 变体 ----
+	// ---- 246/339 KUOMAG01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~KUOMAG01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -20527,7 +20551,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 247/320 KUOMON01｜[override]｜1 变体 ----
+	// ---- 247/339 KUOMON01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~KUOMON01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -20610,7 +20634,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 248/320 KUOPRI01｜[override]｜1 变体 ----
+	// ---- 248/339 KUOPRI01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~KUOPRI01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -20693,7 +20717,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 249/320 KUOWAR01｜[override]｜1 变体 ----
+	// ---- 249/339 KUOWAR01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~KUOWAR01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -20776,7 +20800,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 250/320 KUOWHI01｜[override]｜1 变体 ----
+	// ---- 250/339 KUOWHI01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~KUOWHI01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -20859,7 +20883,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 251/320 LAVOK01｜[override]｜1 变体 ----
+	// ---- 251/339 LAVOK01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~LAVOK01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -20942,7 +20966,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 252/320 MDRAK｜[override]｜1 变体 ----
+	// ---- 252/339 MDRAK｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~MDRAK~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -21025,7 +21049,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 253/320 MEPAIR01｜[override]｜1 变体 ----
+	// ---- 253/339 MEPAIR01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~MEPAIR01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -21108,7 +21132,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 254/320 MEPDUS01｜[override]｜1 变体 ----
+	// ---- 254/339 MEPDUS01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~MEPDUS01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -21191,7 +21215,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 255/320 MEPFIR01｜[override]｜1 变体 ----
+	// ---- 255/339 MEPFIR01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~MEPFIR01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -21274,7 +21298,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 256/320 MEPICE01｜[override]｜1 变体 ----
+	// ---- 256/339 MEPICE01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~MEPICE01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -21357,7 +21381,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 257/320 MEPOOZ01｜[override]｜1 变体 ----
+	// ---- 257/339 MEPOOZ01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~MEPOOZ01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -21440,7 +21464,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 258/320 MEPSMO01｜[override]｜1 变体 ----
+	// ---- 258/339 MEPSMO01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~MEPSMO01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -21523,7 +21547,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 259/320 MINDVA01｜[override]｜1 变体 ----
+	// ---- 259/339 MINDVA01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~MINDVA01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -21606,7 +21630,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 260/320 MISTCD01｜[override]｜1 变体 ----
+	// ---- 260/339 MISTCD01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~MISTCD01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -21689,7 +21713,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 261/320 MISTHO01｜[override]｜1 变体 ----
+	// ---- 261/339 MISTHO01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~MISTHO01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -21772,7 +21796,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 262/320 MISTPO01｜[override]｜1 变体 ----
+	// ---- 262/339 MISTPO01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~MISTPO01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -21855,7 +21879,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 263/320 MISTVA01｜[override]｜1 变体 ----
+	// ---- 263/339 MISTVA01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~MISTVA01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -21938,7 +21962,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 264/320 MUMGRE01｜[override]｜1 变体 ----
+	// ---- 264/339 MUMGRE01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~MUMGRE01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -22021,7 +22045,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 265/320 OBSICE01｜[override]｜1 变体 ----
+	// ---- 265/339 OBSICE01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~OBSICE01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -22104,7 +22128,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 266/320 OGREGRSU｜[override]｜1 变体 ----
+	// ---- 266/339 OGREGRSU｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~OGREGRSU~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -22187,7 +22211,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 267/320 OGRILL01｜[override]｜1 变体 ----
+	// ---- 267/339 OGRILL01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~OGRILL01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -22270,7 +22294,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 268/320 OHNREDW｜[override]｜1 变体 ----
+	// ---- 268/339 OHNREDW｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~OHNREDW~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -22353,7 +22377,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 269/320 OHRSHDMK｜[override]｜1 变体 ----
+	// ---- 269/339 OHRSHDMK｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~OHRSHDMK~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -22436,7 +22460,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 270/320 OHRSHMON｜[override]｜1 变体 ----
+	// ---- 270/339 OHRSHMON｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~OHRSHMON~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -22519,7 +22543,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 271/320 ORC01｜[override]｜1 变体 ----
+	// ---- 271/339 ORC01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~ORC01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -22602,7 +22626,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 272/320 ORC02｜[override]｜1 变体 ----
+	// ---- 272/339 ORC02｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~ORC02~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -22685,7 +22709,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 273/320 OTYUGH｜[override]｜1 变体 ----
+	// ---- 273/339 OTYUGH｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~OTYUGH~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -22768,7 +22792,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 274/320 RAKRAJ01｜[override]｜1 变体 ----
+	// ---- 274/339 RAKRAJ01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~RAKRAJ01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -22851,7 +22875,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 275/320 RAKSHA01｜[override]｜1 变体 ----
+	// ---- 275/339 RAKSHA01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~RAKSHA01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -22934,7 +22958,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 276/320 RAT｜[override]｜1 变体 ----
+	// ---- 276/339 RAT｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~RAT~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -23017,7 +23041,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 277/320 REBAND05｜[override]｜1 变体 ----
+	// ---- 277/339 REBAND05｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~REBAND05~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -23100,7 +23124,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 278/320 REFIGH01｜[override]｜1 变体 ----
+	// ---- 278/339 REFIGH01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~REFIGH01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -23183,7 +23207,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 279/320 ROGTRO01｜[override]｜1 变体 ----
+	// ---- 279/339 ROGTRO01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~ROGTRO01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -23266,7 +23290,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 280/320 SENDAI｜[override]｜1 变体 ----
+	// ---- 280/339 SENDAI｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~SENDAI~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -23349,7 +23373,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 281/320 SHADEL｜[override]｜1 变体 ----
+	// ---- 281/339 SHADEL｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~SHADEL~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -23432,7 +23456,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 282/320 SHADOW01｜[override]｜1 变体 ----
+	// ---- 282/339 SHADOW01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~SHADOW01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -23515,7 +23539,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 283/320 SHADRA01｜[override]｜1 变体 ----
+	// ---- 283/339 SHADRA01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~SHADRA01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -23598,7 +23622,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 284/320 SHAWOL01｜[override]｜1 变体 ----
+	// ---- 284/339 SHAWOL01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~SHAWOL01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -23681,7 +23705,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 285/320 SHAWOL02｜[override]｜1 变体 ----
+	// ---- 285/339 SHAWOL02｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~SHAWOL02~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -23764,7 +23788,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 286/320 SHWOLF｜[override]｜1 变体 ----
+	// ---- 286/339 SHWOLF｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~SHWOLF~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -23847,7 +23871,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 287/320 SKELET01｜[override]｜1 变体 ----
+	// ---- 287/339 SKELET01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~SKELET01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -23930,7 +23954,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 288/320 SKELWA｜[override]｜1 变体 ----
+	// ---- 288/339 SKELWA｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~SKELWA~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -24013,7 +24037,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 289/320 SLARCH1｜[override]｜1 变体 ----
+	// ---- 289/339 SLARCH1｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~SLARCH1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -24096,7 +24120,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 290/320 SMSPID02｜[override]｜1 变体 ----
+	// ---- 290/339 SMSPID02｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~SMSPID02~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -24179,7 +24203,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 291/320 SPIDGI01｜[override]｜1 变体 ----
+	// ---- 291/339 SPIDGI01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~SPIDGI01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -24262,7 +24286,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 292/320 SPIDPH01｜[override]｜1 变体 ----
+	// ---- 292/339 SPIDPH01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~SPIDPH01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -24345,7 +24369,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 293/320 SPIDSW01｜[override]｜1 变体 ----
+	// ---- 293/339 SPIDSW01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~SPIDSW01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -24428,7 +24452,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 294/320 SPSPIDER｜[override]｜1 变体 ----
+	// ---- 294/339 SPSPIDER｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~SPSPIDER~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -24511,7 +24535,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 295/320 SUMTAN01｜[override]｜1 变体 ----
+	// ---- 295/339 SUMTAN01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~SUMTAN01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -24594,7 +24618,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 296/320 TELALU1｜[override]｜1 变体 ----
+	// ---- 296/339 TELALU1｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~TELALU1~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -24677,7 +24701,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 297/320 TORGAL｜[override]｜1 变体 ----
+	// ---- 297/339 TORGAL｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~TORGAL~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -24760,7 +24784,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 298/320 TROLDE01｜[override]｜1 变体 ----
+	// ---- 298/339 TROLDE01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~TROLDE01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -24843,7 +24867,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 299/320 TROLFR01｜[override]｜1 变体 ----
+	// ---- 299/339 TROLFR01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~TROLFR01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -24926,7 +24950,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 300/320 TROLGI01｜[override]｜1 变体 ----
+	// ---- 300/339 TROLGI01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~TROLGI01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -25009,7 +25033,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 301/320 TROLIC03｜[override]｜1 变体 ----
+	// ---- 301/339 TROLIC03｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~TROLIC03~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -25092,7 +25116,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 302/320 TROLL01｜[override]｜1 变体 ----
+	// ---- 302/339 TROLL01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~TROLL01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -25175,7 +25199,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 303/320 TROLSI01｜[override]｜1 变体 ----
+	// ---- 303/339 TROLSI01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~TROLSI01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -25258,7 +25282,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 304/320 TROLSP01｜[override]｜1 变体 ----
+	// ---- 304/339 TROLSP01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~TROLSP01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -25341,7 +25365,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 305/320 UDPRINCE｜[override]｜1 变体 ----
+	// ---- 305/339 UDPRINCE｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~UDPRINCE~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -25424,7 +25448,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 306/320 UDUMB02｜[override]｜1 变体 ----
+	// ---- 306/339 UDUMB02｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~UDUMB02~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -25507,7 +25531,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 307/320 VAMFLM01｜[override]｜1 变体 ----
+	// ---- 307/339 VAMFLM01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~VAMFLM01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -25590,7 +25614,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 308/320 VAMVER01｜[override]｜1 变体 ----
+	// ---- 308/339 VAMVER01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~VAMVER01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -25673,7 +25697,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 309/320 WEREGR01｜[override]｜1 变体 ----
+	// ---- 309/339 WEREGR01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~WEREGR01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -25756,7 +25780,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 310/320 WEREGRDR｜[override]｜1 变体 ----
+	// ---- 310/339 WEREGRDR｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~WEREGRDR~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -25839,7 +25863,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 311/320 WEREWO01｜[override]｜1 变体 ----
+	// ---- 311/339 WEREWO01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~WEREWO01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -25922,7 +25946,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 312/320 WOLFDI｜[override]｜1 变体 ----
+	// ---- 312/339 WOLFDI｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~WOLFDI~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -26005,7 +26029,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 313/320 WOLFDR01｜[override]｜1 变体 ----
+	// ---- 313/339 WOLFDR01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~WOLFDR01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -26088,7 +26112,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 314/320 WOLFVA01｜[override]｜1 变体 ----
+	// ---- 314/339 WOLFVA01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~WOLFVA01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -26171,7 +26195,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 315/320 WOLFWE01｜[override]｜1 变体 ----
+	// ---- 315/339 WOLFWE01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~WOLFWE01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -26254,7 +26278,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 316/320 WOLFWI01｜[override]｜1 变体 ----
+	// ---- 316/339 WOLFWI01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~WOLFWI01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -26337,7 +26361,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 317/320 WORGSU｜[override]｜1 变体 ----
+	// ---- 317/339 WORGSU｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~WORGSU~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -26420,7 +26444,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 318/320 WRAITH01｜[override]｜1 变体 ----
+	// ---- 318/339 WRAITH01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~WRAITH01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -26503,7 +26527,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 319/320 YAGA01｜[override]｜1 变体 ----
+	// ---- 319/339 YAGA01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~YAGA01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -26586,7 +26610,7 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 		OUTER_SET gsia_skip = gsia_skip + 1
 	END
 
-	// ---- 320/320 YSSOLD01｜[override]｜1 变体 ----
+	// ---- 320/339 YSSOLD01｜[override]｜1 变体 ----
 	OUTER_SPRINT gsia_best ~YSSOLD01~
 	OUTER_SET gsia_best_xp = 0
 	OUTER_SET gsia_best_found = 0
@@ -26667,6 +26691,1640 @@ DEFINE_ACTION_FUNCTION gsia_bestiary_rows BEGIN
 	END ELSE BEGIN
 		PRINT ~[gsConfigIA] 图鉴：跳过 YSSOLD01（变体一个都不在游戏里）~
 		OUTER_SET gsia_skip = gsia_skip + 1
+	END
+	// qin06mc：未安装或 q6mc_a 缺失时整条跳过
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6mc_a.cre~ BEGIN
+
+	// ---- 321/339 马尔弗隆｜火神宫·首领｜1 变体 ----
+	OUTER_SPRINT gsia_best ~q6mc_a~
+	OUTER_SET gsia_best_xp = 0
+	OUTER_SET gsia_best_found = 0
+	ACTION_FOR_EACH gsia_v IN ~q6mc_a~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%gsia_v%.cre~ BEGIN
+			COPY_EXISTING ~%gsia_v%.cre~ ~override~ READ_LONG 0x14 gsia_vxp BUT_ONLY
+			// 第一个存在的变体先收下，之后只替换 XP 更大的（不用负数字面量，WeiDU 不认裸 -1）
+			ACTION_IF (gsia_best_found = 1) BEGIN
+				ACTION_IF (gsia_vxp > gsia_best_xp) BEGIN
+					OUTER_SPRINT gsia_best ~%gsia_v%~
+					OUTER_SET gsia_best_xp = gsia_vxp
+				END
+			END ELSE BEGIN
+				OUTER_SPRINT gsia_best ~%gsia_v%~
+				OUTER_SET gsia_best_xp = gsia_vxp
+				OUTER_SET gsia_best_found = 1
+			END
+		END
+	END
+	ACTION_IF (gsia_best_found = 1) BEGIN
+		COPY_EXISTING ~%gsia_best%.cre~ ~override~
+			READ_ASCII  0x04 gsia_ver (4)
+			READ_LONG   0x08 gsia_nameref
+			READ_STRREF 0x08 gsia_nametxt
+			READ_SHORT  0x26 gsia_hp
+			READ_SSHORT 0x48 gsia_ac
+			READ_SBYTE  0x52 gsia_thc
+			READ_BYTE   0x53 gsia_apr
+			READ_BYTE   0x234 gsia_lvl
+			READ_BYTE   0x238 gsia_str
+			READ_BYTE   0x23a gsia_int
+			READ_BYTE   0x23b gsia_wis
+			READ_BYTE   0x23c gsia_dex
+			READ_BYTE   0x23d gsia_con
+			READ_BYTE   0x23e gsia_cha
+			READ_BYTE   0x54 gsia_sdea
+			READ_BYTE   0x55 gsia_swan
+			READ_BYTE   0x56 gsia_spol
+			READ_BYTE   0x57 gsia_sbre
+			READ_BYTE   0x58 gsia_sspe
+			READ_SBYTE  0x59 gsia_fir
+			READ_SBYTE  0x5a gsia_col
+			READ_SBYTE  0x5b gsia_ele
+			READ_SBYTE  0x5c gsia_aci
+			READ_SBYTE  0x5d gsia_mag
+			READ_SBYTE  0x5e gsia_mfi
+			READ_SBYTE  0x5f gsia_mco
+			READ_SBYTE  0x60 gsia_sla
+			READ_SBYTE  0x61 gsia_cru
+			READ_SBYTE  0x62 gsia_pie
+			READ_SBYTE  0x63 gsia_mis
+			// 阵营字节的偏移随 CRE 版本变（V9 = 0x2e3，V1.x = 0x27b）；认不出版本就按 0x27b 读，
+			// 映射表落不到就退回绝对中立 1106
+			SET gsia_alg = 1106
+			PATCH_IF ("%gsia_ver%" STRING_EQUAL_CASE "V9.0") BEGIN
+				READ_BYTE 0x2e3 gsia_alg
+			END ELSE BEGIN
+				READ_BYTE 0x27b gsia_alg
+			END
+			PATCH_IF (gsia_alg = 17) BEGIN SET gsia_alg = 1102 END
+			PATCH_IF (gsia_alg = 18) BEGIN SET gsia_alg = 1104 END
+			PATCH_IF (gsia_alg = 19) BEGIN SET gsia_alg = 1103 END
+			PATCH_IF (gsia_alg = 33) BEGIN SET gsia_alg = 1105 END
+			PATCH_IF (gsia_alg = 34) BEGIN SET gsia_alg = 1106 END
+			PATCH_IF (gsia_alg = 35) BEGIN SET gsia_alg = 1107 END
+			PATCH_IF (gsia_alg = 49) BEGIN SET gsia_alg = 1108 END
+			PATCH_IF (gsia_alg = 50) BEGIN SET gsia_alg = 1109 END
+			PATCH_IF (gsia_alg = 51) BEGIN SET gsia_alg = 1110 END
+		BUT_ONLY
+		ACTION_IF (gsia_nameref < 1) BEGIN
+			PRINT ~[gsConfigIA] 图鉴：跳过 马尔弗隆（代表 CRE q6mc_a 没有名字 strref）~
+			OUTER_SET gsia_skip = gsia_skip + 1
+		END ELSE BEGIN
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='Q6MC_A',desc='%gsia_t25110085%',grp='%gsia_t25110083%',pic=140,img='RGDBST2'})--马尔弗隆 [qin06mc]~
+			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
+			OUTER_SET gsia_total = gsia_total + 1
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 图鉴：跳过 马尔弗隆（变体一个都不在游戏里）~
+		OUTER_SET gsia_skip = gsia_skip + 1
+	END
+	END
+	// qin06mc：未安装或 q6mc_b 缺失时整条跳过
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6mc_b.cre~ BEGIN
+
+	// ---- 322/339 杜马达尔｜火神宫·首领｜1 变体 ----
+	OUTER_SPRINT gsia_best ~q6mc_b~
+	OUTER_SET gsia_best_xp = 0
+	OUTER_SET gsia_best_found = 0
+	ACTION_FOR_EACH gsia_v IN ~q6mc_b~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%gsia_v%.cre~ BEGIN
+			COPY_EXISTING ~%gsia_v%.cre~ ~override~ READ_LONG 0x14 gsia_vxp BUT_ONLY
+			// 第一个存在的变体先收下，之后只替换 XP 更大的（不用负数字面量，WeiDU 不认裸 -1）
+			ACTION_IF (gsia_best_found = 1) BEGIN
+				ACTION_IF (gsia_vxp > gsia_best_xp) BEGIN
+					OUTER_SPRINT gsia_best ~%gsia_v%~
+					OUTER_SET gsia_best_xp = gsia_vxp
+				END
+			END ELSE BEGIN
+				OUTER_SPRINT gsia_best ~%gsia_v%~
+				OUTER_SET gsia_best_xp = gsia_vxp
+				OUTER_SET gsia_best_found = 1
+			END
+		END
+	END
+	ACTION_IF (gsia_best_found = 1) BEGIN
+		COPY_EXISTING ~%gsia_best%.cre~ ~override~
+			READ_ASCII  0x04 gsia_ver (4)
+			READ_LONG   0x08 gsia_nameref
+			READ_STRREF 0x08 gsia_nametxt
+			READ_SHORT  0x26 gsia_hp
+			READ_SSHORT 0x48 gsia_ac
+			READ_SBYTE  0x52 gsia_thc
+			READ_BYTE   0x53 gsia_apr
+			READ_BYTE   0x234 gsia_lvl
+			READ_BYTE   0x238 gsia_str
+			READ_BYTE   0x23a gsia_int
+			READ_BYTE   0x23b gsia_wis
+			READ_BYTE   0x23c gsia_dex
+			READ_BYTE   0x23d gsia_con
+			READ_BYTE   0x23e gsia_cha
+			READ_BYTE   0x54 gsia_sdea
+			READ_BYTE   0x55 gsia_swan
+			READ_BYTE   0x56 gsia_spol
+			READ_BYTE   0x57 gsia_sbre
+			READ_BYTE   0x58 gsia_sspe
+			READ_SBYTE  0x59 gsia_fir
+			READ_SBYTE  0x5a gsia_col
+			READ_SBYTE  0x5b gsia_ele
+			READ_SBYTE  0x5c gsia_aci
+			READ_SBYTE  0x5d gsia_mag
+			READ_SBYTE  0x5e gsia_mfi
+			READ_SBYTE  0x5f gsia_mco
+			READ_SBYTE  0x60 gsia_sla
+			READ_SBYTE  0x61 gsia_cru
+			READ_SBYTE  0x62 gsia_pie
+			READ_SBYTE  0x63 gsia_mis
+			// 阵营字节的偏移随 CRE 版本变（V9 = 0x2e3，V1.x = 0x27b）；认不出版本就按 0x27b 读，
+			// 映射表落不到就退回绝对中立 1106
+			SET gsia_alg = 1106
+			PATCH_IF ("%gsia_ver%" STRING_EQUAL_CASE "V9.0") BEGIN
+				READ_BYTE 0x2e3 gsia_alg
+			END ELSE BEGIN
+				READ_BYTE 0x27b gsia_alg
+			END
+			PATCH_IF (gsia_alg = 17) BEGIN SET gsia_alg = 1102 END
+			PATCH_IF (gsia_alg = 18) BEGIN SET gsia_alg = 1104 END
+			PATCH_IF (gsia_alg = 19) BEGIN SET gsia_alg = 1103 END
+			PATCH_IF (gsia_alg = 33) BEGIN SET gsia_alg = 1105 END
+			PATCH_IF (gsia_alg = 34) BEGIN SET gsia_alg = 1106 END
+			PATCH_IF (gsia_alg = 35) BEGIN SET gsia_alg = 1107 END
+			PATCH_IF (gsia_alg = 49) BEGIN SET gsia_alg = 1108 END
+			PATCH_IF (gsia_alg = 50) BEGIN SET gsia_alg = 1109 END
+			PATCH_IF (gsia_alg = 51) BEGIN SET gsia_alg = 1110 END
+		BUT_ONLY
+		ACTION_IF (gsia_nameref < 1) BEGIN
+			PRINT ~[gsConfigIA] 图鉴：跳过 杜马达尔（代表 CRE q6mc_b 没有名字 strref）~
+			OUTER_SET gsia_skip = gsia_skip + 1
+		END ELSE BEGIN
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='Q6MC_B',desc='%gsia_t25110086%',grp='%gsia_t25110083%',pic=63,img='RGDBST2'})--杜马达尔 [qin06mc]~
+			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
+			OUTER_SET gsia_total = gsia_total + 1
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 图鉴：跳过 杜马达尔（变体一个都不在游戏里）~
+		OUTER_SET gsia_skip = gsia_skip + 1
+	END
+	END
+	// qin06mc：未安装或 q6mc_c 缺失时整条跳过
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6mc_c.cre~ BEGIN
+
+	// ---- 323/339 盖尔赫纳斯｜火神宫·首领｜1 变体 ----
+	OUTER_SPRINT gsia_best ~q6mc_c~
+	OUTER_SET gsia_best_xp = 0
+	OUTER_SET gsia_best_found = 0
+	ACTION_FOR_EACH gsia_v IN ~q6mc_c~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%gsia_v%.cre~ BEGIN
+			COPY_EXISTING ~%gsia_v%.cre~ ~override~ READ_LONG 0x14 gsia_vxp BUT_ONLY
+			// 第一个存在的变体先收下，之后只替换 XP 更大的（不用负数字面量，WeiDU 不认裸 -1）
+			ACTION_IF (gsia_best_found = 1) BEGIN
+				ACTION_IF (gsia_vxp > gsia_best_xp) BEGIN
+					OUTER_SPRINT gsia_best ~%gsia_v%~
+					OUTER_SET gsia_best_xp = gsia_vxp
+				END
+			END ELSE BEGIN
+				OUTER_SPRINT gsia_best ~%gsia_v%~
+				OUTER_SET gsia_best_xp = gsia_vxp
+				OUTER_SET gsia_best_found = 1
+			END
+		END
+	END
+	ACTION_IF (gsia_best_found = 1) BEGIN
+		COPY_EXISTING ~%gsia_best%.cre~ ~override~
+			READ_ASCII  0x04 gsia_ver (4)
+			READ_LONG   0x08 gsia_nameref
+			READ_STRREF 0x08 gsia_nametxt
+			READ_SHORT  0x26 gsia_hp
+			READ_SSHORT 0x48 gsia_ac
+			READ_SBYTE  0x52 gsia_thc
+			READ_BYTE   0x53 gsia_apr
+			READ_BYTE   0x234 gsia_lvl
+			READ_BYTE   0x238 gsia_str
+			READ_BYTE   0x23a gsia_int
+			READ_BYTE   0x23b gsia_wis
+			READ_BYTE   0x23c gsia_dex
+			READ_BYTE   0x23d gsia_con
+			READ_BYTE   0x23e gsia_cha
+			READ_BYTE   0x54 gsia_sdea
+			READ_BYTE   0x55 gsia_swan
+			READ_BYTE   0x56 gsia_spol
+			READ_BYTE   0x57 gsia_sbre
+			READ_BYTE   0x58 gsia_sspe
+			READ_SBYTE  0x59 gsia_fir
+			READ_SBYTE  0x5a gsia_col
+			READ_SBYTE  0x5b gsia_ele
+			READ_SBYTE  0x5c gsia_aci
+			READ_SBYTE  0x5d gsia_mag
+			READ_SBYTE  0x5e gsia_mfi
+			READ_SBYTE  0x5f gsia_mco
+			READ_SBYTE  0x60 gsia_sla
+			READ_SBYTE  0x61 gsia_cru
+			READ_SBYTE  0x62 gsia_pie
+			READ_SBYTE  0x63 gsia_mis
+			// 阵营字节的偏移随 CRE 版本变（V9 = 0x2e3，V1.x = 0x27b）；认不出版本就按 0x27b 读，
+			// 映射表落不到就退回绝对中立 1106
+			SET gsia_alg = 1106
+			PATCH_IF ("%gsia_ver%" STRING_EQUAL_CASE "V9.0") BEGIN
+				READ_BYTE 0x2e3 gsia_alg
+			END ELSE BEGIN
+				READ_BYTE 0x27b gsia_alg
+			END
+			PATCH_IF (gsia_alg = 17) BEGIN SET gsia_alg = 1102 END
+			PATCH_IF (gsia_alg = 18) BEGIN SET gsia_alg = 1104 END
+			PATCH_IF (gsia_alg = 19) BEGIN SET gsia_alg = 1103 END
+			PATCH_IF (gsia_alg = 33) BEGIN SET gsia_alg = 1105 END
+			PATCH_IF (gsia_alg = 34) BEGIN SET gsia_alg = 1106 END
+			PATCH_IF (gsia_alg = 35) BEGIN SET gsia_alg = 1107 END
+			PATCH_IF (gsia_alg = 49) BEGIN SET gsia_alg = 1108 END
+			PATCH_IF (gsia_alg = 50) BEGIN SET gsia_alg = 1109 END
+			PATCH_IF (gsia_alg = 51) BEGIN SET gsia_alg = 1110 END
+		BUT_ONLY
+		ACTION_IF (gsia_nameref < 1) BEGIN
+			PRINT ~[gsConfigIA] 图鉴：跳过 盖尔赫纳斯（代表 CRE q6mc_c 没有名字 strref）~
+			OUTER_SET gsia_skip = gsia_skip + 1
+		END ELSE BEGIN
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='Q6MC_C',desc='%gsia_t25110087%',grp='%gsia_t25110083%',pic=39,img='RGDBST2'})--盖尔赫纳斯 [qin06mc]~
+			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
+			OUTER_SET gsia_total = gsia_total + 1
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 图鉴：跳过 盖尔赫纳斯（变体一个都不在游戏里）~
+		OUTER_SET gsia_skip = gsia_skip + 1
+	END
+	END
+	// qin06mc：未安装或 q6mc_d 缺失时整条跳过
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6mc_d.cre~ BEGIN
+
+	// ---- 324/339 加尔贡｜火神宫·首领｜1 变体 ----
+	OUTER_SPRINT gsia_best ~q6mc_d~
+	OUTER_SET gsia_best_xp = 0
+	OUTER_SET gsia_best_found = 0
+	ACTION_FOR_EACH gsia_v IN ~q6mc_d~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%gsia_v%.cre~ BEGIN
+			COPY_EXISTING ~%gsia_v%.cre~ ~override~ READ_LONG 0x14 gsia_vxp BUT_ONLY
+			// 第一个存在的变体先收下，之后只替换 XP 更大的（不用负数字面量，WeiDU 不认裸 -1）
+			ACTION_IF (gsia_best_found = 1) BEGIN
+				ACTION_IF (gsia_vxp > gsia_best_xp) BEGIN
+					OUTER_SPRINT gsia_best ~%gsia_v%~
+					OUTER_SET gsia_best_xp = gsia_vxp
+				END
+			END ELSE BEGIN
+				OUTER_SPRINT gsia_best ~%gsia_v%~
+				OUTER_SET gsia_best_xp = gsia_vxp
+				OUTER_SET gsia_best_found = 1
+			END
+		END
+	END
+	ACTION_IF (gsia_best_found = 1) BEGIN
+		COPY_EXISTING ~%gsia_best%.cre~ ~override~
+			READ_ASCII  0x04 gsia_ver (4)
+			READ_LONG   0x08 gsia_nameref
+			READ_STRREF 0x08 gsia_nametxt
+			READ_SHORT  0x26 gsia_hp
+			READ_SSHORT 0x48 gsia_ac
+			READ_SBYTE  0x52 gsia_thc
+			READ_BYTE   0x53 gsia_apr
+			READ_BYTE   0x234 gsia_lvl
+			READ_BYTE   0x238 gsia_str
+			READ_BYTE   0x23a gsia_int
+			READ_BYTE   0x23b gsia_wis
+			READ_BYTE   0x23c gsia_dex
+			READ_BYTE   0x23d gsia_con
+			READ_BYTE   0x23e gsia_cha
+			READ_BYTE   0x54 gsia_sdea
+			READ_BYTE   0x55 gsia_swan
+			READ_BYTE   0x56 gsia_spol
+			READ_BYTE   0x57 gsia_sbre
+			READ_BYTE   0x58 gsia_sspe
+			READ_SBYTE  0x59 gsia_fir
+			READ_SBYTE  0x5a gsia_col
+			READ_SBYTE  0x5b gsia_ele
+			READ_SBYTE  0x5c gsia_aci
+			READ_SBYTE  0x5d gsia_mag
+			READ_SBYTE  0x5e gsia_mfi
+			READ_SBYTE  0x5f gsia_mco
+			READ_SBYTE  0x60 gsia_sla
+			READ_SBYTE  0x61 gsia_cru
+			READ_SBYTE  0x62 gsia_pie
+			READ_SBYTE  0x63 gsia_mis
+			// 阵营字节的偏移随 CRE 版本变（V9 = 0x2e3，V1.x = 0x27b）；认不出版本就按 0x27b 读，
+			// 映射表落不到就退回绝对中立 1106
+			SET gsia_alg = 1106
+			PATCH_IF ("%gsia_ver%" STRING_EQUAL_CASE "V9.0") BEGIN
+				READ_BYTE 0x2e3 gsia_alg
+			END ELSE BEGIN
+				READ_BYTE 0x27b gsia_alg
+			END
+			PATCH_IF (gsia_alg = 17) BEGIN SET gsia_alg = 1102 END
+			PATCH_IF (gsia_alg = 18) BEGIN SET gsia_alg = 1104 END
+			PATCH_IF (gsia_alg = 19) BEGIN SET gsia_alg = 1103 END
+			PATCH_IF (gsia_alg = 33) BEGIN SET gsia_alg = 1105 END
+			PATCH_IF (gsia_alg = 34) BEGIN SET gsia_alg = 1106 END
+			PATCH_IF (gsia_alg = 35) BEGIN SET gsia_alg = 1107 END
+			PATCH_IF (gsia_alg = 49) BEGIN SET gsia_alg = 1108 END
+			PATCH_IF (gsia_alg = 50) BEGIN SET gsia_alg = 1109 END
+			PATCH_IF (gsia_alg = 51) BEGIN SET gsia_alg = 1110 END
+		BUT_ONLY
+		ACTION_IF (gsia_nameref < 1) BEGIN
+			PRINT ~[gsConfigIA] 图鉴：跳过 加尔贡（代表 CRE q6mc_d 没有名字 strref）~
+			OUTER_SET gsia_skip = gsia_skip + 1
+		END ELSE BEGIN
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='Q6MC_D',desc='%gsia_t25110088%',grp='%gsia_t25110083%',pic=56,img='RGDBST2'})--加尔贡 [qin06mc]~
+			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
+			OUTER_SET gsia_total = gsia_total + 1
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 图鉴：跳过 加尔贡（变体一个都不在游戏里）~
+		OUTER_SET gsia_skip = gsia_skip + 1
+	END
+	END
+	// qin06mc：未安装或 q6mc_e 缺失时整条跳过
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6mc_e.cre~ BEGIN
+
+	// ---- 325/339 伊格顿｜火神宫·首领｜1 变体 ----
+	OUTER_SPRINT gsia_best ~q6mc_e~
+	OUTER_SET gsia_best_xp = 0
+	OUTER_SET gsia_best_found = 0
+	ACTION_FOR_EACH gsia_v IN ~q6mc_e~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%gsia_v%.cre~ BEGIN
+			COPY_EXISTING ~%gsia_v%.cre~ ~override~ READ_LONG 0x14 gsia_vxp BUT_ONLY
+			// 第一个存在的变体先收下，之后只替换 XP 更大的（不用负数字面量，WeiDU 不认裸 -1）
+			ACTION_IF (gsia_best_found = 1) BEGIN
+				ACTION_IF (gsia_vxp > gsia_best_xp) BEGIN
+					OUTER_SPRINT gsia_best ~%gsia_v%~
+					OUTER_SET gsia_best_xp = gsia_vxp
+				END
+			END ELSE BEGIN
+				OUTER_SPRINT gsia_best ~%gsia_v%~
+				OUTER_SET gsia_best_xp = gsia_vxp
+				OUTER_SET gsia_best_found = 1
+			END
+		END
+	END
+	ACTION_IF (gsia_best_found = 1) BEGIN
+		COPY_EXISTING ~%gsia_best%.cre~ ~override~
+			READ_ASCII  0x04 gsia_ver (4)
+			READ_LONG   0x08 gsia_nameref
+			READ_STRREF 0x08 gsia_nametxt
+			READ_SHORT  0x26 gsia_hp
+			READ_SSHORT 0x48 gsia_ac
+			READ_SBYTE  0x52 gsia_thc
+			READ_BYTE   0x53 gsia_apr
+			READ_BYTE   0x234 gsia_lvl
+			READ_BYTE   0x238 gsia_str
+			READ_BYTE   0x23a gsia_int
+			READ_BYTE   0x23b gsia_wis
+			READ_BYTE   0x23c gsia_dex
+			READ_BYTE   0x23d gsia_con
+			READ_BYTE   0x23e gsia_cha
+			READ_BYTE   0x54 gsia_sdea
+			READ_BYTE   0x55 gsia_swan
+			READ_BYTE   0x56 gsia_spol
+			READ_BYTE   0x57 gsia_sbre
+			READ_BYTE   0x58 gsia_sspe
+			READ_SBYTE  0x59 gsia_fir
+			READ_SBYTE  0x5a gsia_col
+			READ_SBYTE  0x5b gsia_ele
+			READ_SBYTE  0x5c gsia_aci
+			READ_SBYTE  0x5d gsia_mag
+			READ_SBYTE  0x5e gsia_mfi
+			READ_SBYTE  0x5f gsia_mco
+			READ_SBYTE  0x60 gsia_sla
+			READ_SBYTE  0x61 gsia_cru
+			READ_SBYTE  0x62 gsia_pie
+			READ_SBYTE  0x63 gsia_mis
+			// 阵营字节的偏移随 CRE 版本变（V9 = 0x2e3，V1.x = 0x27b）；认不出版本就按 0x27b 读，
+			// 映射表落不到就退回绝对中立 1106
+			SET gsia_alg = 1106
+			PATCH_IF ("%gsia_ver%" STRING_EQUAL_CASE "V9.0") BEGIN
+				READ_BYTE 0x2e3 gsia_alg
+			END ELSE BEGIN
+				READ_BYTE 0x27b gsia_alg
+			END
+			PATCH_IF (gsia_alg = 17) BEGIN SET gsia_alg = 1102 END
+			PATCH_IF (gsia_alg = 18) BEGIN SET gsia_alg = 1104 END
+			PATCH_IF (gsia_alg = 19) BEGIN SET gsia_alg = 1103 END
+			PATCH_IF (gsia_alg = 33) BEGIN SET gsia_alg = 1105 END
+			PATCH_IF (gsia_alg = 34) BEGIN SET gsia_alg = 1106 END
+			PATCH_IF (gsia_alg = 35) BEGIN SET gsia_alg = 1107 END
+			PATCH_IF (gsia_alg = 49) BEGIN SET gsia_alg = 1108 END
+			PATCH_IF (gsia_alg = 50) BEGIN SET gsia_alg = 1109 END
+			PATCH_IF (gsia_alg = 51) BEGIN SET gsia_alg = 1110 END
+		BUT_ONLY
+		ACTION_IF (gsia_nameref < 1) BEGIN
+			PRINT ~[gsConfigIA] 图鉴：跳过 伊格顿（代表 CRE q6mc_e 没有名字 strref）~
+			OUTER_SET gsia_skip = gsia_skip + 1
+		END ELSE BEGIN
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='Q6MC_E',desc='%gsia_t25110089%',grp='%gsia_t25110083%',pic=79,img='RGDBST2'})--伊格顿 [qin06mc]~
+			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
+			OUTER_SET gsia_total = gsia_total + 1
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 图鉴：跳过 伊格顿（变体一个都不在游戏里）~
+		OUTER_SET gsia_skip = gsia_skip + 1
+	END
+	END
+	// qin06mc：未安装或 q6mc_f 缺失时整条跳过
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6mc_f.cre~ BEGIN
+
+	// ---- 326/339 莎丝艾尔｜火神宫·首领｜1 变体 ----
+	OUTER_SPRINT gsia_best ~q6mc_f~
+	OUTER_SET gsia_best_xp = 0
+	OUTER_SET gsia_best_found = 0
+	ACTION_FOR_EACH gsia_v IN ~q6mc_f~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%gsia_v%.cre~ BEGIN
+			COPY_EXISTING ~%gsia_v%.cre~ ~override~ READ_LONG 0x14 gsia_vxp BUT_ONLY
+			// 第一个存在的变体先收下，之后只替换 XP 更大的（不用负数字面量，WeiDU 不认裸 -1）
+			ACTION_IF (gsia_best_found = 1) BEGIN
+				ACTION_IF (gsia_vxp > gsia_best_xp) BEGIN
+					OUTER_SPRINT gsia_best ~%gsia_v%~
+					OUTER_SET gsia_best_xp = gsia_vxp
+				END
+			END ELSE BEGIN
+				OUTER_SPRINT gsia_best ~%gsia_v%~
+				OUTER_SET gsia_best_xp = gsia_vxp
+				OUTER_SET gsia_best_found = 1
+			END
+		END
+	END
+	ACTION_IF (gsia_best_found = 1) BEGIN
+		COPY_EXISTING ~%gsia_best%.cre~ ~override~
+			READ_ASCII  0x04 gsia_ver (4)
+			READ_LONG   0x08 gsia_nameref
+			READ_STRREF 0x08 gsia_nametxt
+			READ_SHORT  0x26 gsia_hp
+			READ_SSHORT 0x48 gsia_ac
+			READ_SBYTE  0x52 gsia_thc
+			READ_BYTE   0x53 gsia_apr
+			READ_BYTE   0x234 gsia_lvl
+			READ_BYTE   0x238 gsia_str
+			READ_BYTE   0x23a gsia_int
+			READ_BYTE   0x23b gsia_wis
+			READ_BYTE   0x23c gsia_dex
+			READ_BYTE   0x23d gsia_con
+			READ_BYTE   0x23e gsia_cha
+			READ_BYTE   0x54 gsia_sdea
+			READ_BYTE   0x55 gsia_swan
+			READ_BYTE   0x56 gsia_spol
+			READ_BYTE   0x57 gsia_sbre
+			READ_BYTE   0x58 gsia_sspe
+			READ_SBYTE  0x59 gsia_fir
+			READ_SBYTE  0x5a gsia_col
+			READ_SBYTE  0x5b gsia_ele
+			READ_SBYTE  0x5c gsia_aci
+			READ_SBYTE  0x5d gsia_mag
+			READ_SBYTE  0x5e gsia_mfi
+			READ_SBYTE  0x5f gsia_mco
+			READ_SBYTE  0x60 gsia_sla
+			READ_SBYTE  0x61 gsia_cru
+			READ_SBYTE  0x62 gsia_pie
+			READ_SBYTE  0x63 gsia_mis
+			// 阵营字节的偏移随 CRE 版本变（V9 = 0x2e3，V1.x = 0x27b）；认不出版本就按 0x27b 读，
+			// 映射表落不到就退回绝对中立 1106
+			SET gsia_alg = 1106
+			PATCH_IF ("%gsia_ver%" STRING_EQUAL_CASE "V9.0") BEGIN
+				READ_BYTE 0x2e3 gsia_alg
+			END ELSE BEGIN
+				READ_BYTE 0x27b gsia_alg
+			END
+			PATCH_IF (gsia_alg = 17) BEGIN SET gsia_alg = 1102 END
+			PATCH_IF (gsia_alg = 18) BEGIN SET gsia_alg = 1104 END
+			PATCH_IF (gsia_alg = 19) BEGIN SET gsia_alg = 1103 END
+			PATCH_IF (gsia_alg = 33) BEGIN SET gsia_alg = 1105 END
+			PATCH_IF (gsia_alg = 34) BEGIN SET gsia_alg = 1106 END
+			PATCH_IF (gsia_alg = 35) BEGIN SET gsia_alg = 1107 END
+			PATCH_IF (gsia_alg = 49) BEGIN SET gsia_alg = 1108 END
+			PATCH_IF (gsia_alg = 50) BEGIN SET gsia_alg = 1109 END
+			PATCH_IF (gsia_alg = 51) BEGIN SET gsia_alg = 1110 END
+		BUT_ONLY
+		ACTION_IF (gsia_nameref < 1) BEGIN
+			PRINT ~[gsConfigIA] 图鉴：跳过 莎丝艾尔（代表 CRE q6mc_f 没有名字 strref）~
+			OUTER_SET gsia_skip = gsia_skip + 1
+		END ELSE BEGIN
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='Q6MC_F',desc='%gsia_t25110090%',grp='%gsia_t25110083%',pic=178,img='RGDBST2'})--莎丝艾尔 [qin06mc]~
+			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
+			OUTER_SET gsia_total = gsia_total + 1
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 图鉴：跳过 莎丝艾尔（变体一个都不在游戏里）~
+		OUTER_SET gsia_skip = gsia_skip + 1
+	END
+	END
+	// qin06mc：未安装或 q6mc_g 缺失时整条跳过
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6mc_g.cre~ BEGIN
+
+	// ---- 327/339 泽隆｜火神宫·首领｜1 变体 ----
+	OUTER_SPRINT gsia_best ~q6mc_g~
+	OUTER_SET gsia_best_xp = 0
+	OUTER_SET gsia_best_found = 0
+	ACTION_FOR_EACH gsia_v IN ~q6mc_g~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%gsia_v%.cre~ BEGIN
+			COPY_EXISTING ~%gsia_v%.cre~ ~override~ READ_LONG 0x14 gsia_vxp BUT_ONLY
+			// 第一个存在的变体先收下，之后只替换 XP 更大的（不用负数字面量，WeiDU 不认裸 -1）
+			ACTION_IF (gsia_best_found = 1) BEGIN
+				ACTION_IF (gsia_vxp > gsia_best_xp) BEGIN
+					OUTER_SPRINT gsia_best ~%gsia_v%~
+					OUTER_SET gsia_best_xp = gsia_vxp
+				END
+			END ELSE BEGIN
+				OUTER_SPRINT gsia_best ~%gsia_v%~
+				OUTER_SET gsia_best_xp = gsia_vxp
+				OUTER_SET gsia_best_found = 1
+			END
+		END
+	END
+	ACTION_IF (gsia_best_found = 1) BEGIN
+		COPY_EXISTING ~%gsia_best%.cre~ ~override~
+			READ_ASCII  0x04 gsia_ver (4)
+			READ_LONG   0x08 gsia_nameref
+			READ_STRREF 0x08 gsia_nametxt
+			READ_SHORT  0x26 gsia_hp
+			READ_SSHORT 0x48 gsia_ac
+			READ_SBYTE  0x52 gsia_thc
+			READ_BYTE   0x53 gsia_apr
+			READ_BYTE   0x234 gsia_lvl
+			READ_BYTE   0x238 gsia_str
+			READ_BYTE   0x23a gsia_int
+			READ_BYTE   0x23b gsia_wis
+			READ_BYTE   0x23c gsia_dex
+			READ_BYTE   0x23d gsia_con
+			READ_BYTE   0x23e gsia_cha
+			READ_BYTE   0x54 gsia_sdea
+			READ_BYTE   0x55 gsia_swan
+			READ_BYTE   0x56 gsia_spol
+			READ_BYTE   0x57 gsia_sbre
+			READ_BYTE   0x58 gsia_sspe
+			READ_SBYTE  0x59 gsia_fir
+			READ_SBYTE  0x5a gsia_col
+			READ_SBYTE  0x5b gsia_ele
+			READ_SBYTE  0x5c gsia_aci
+			READ_SBYTE  0x5d gsia_mag
+			READ_SBYTE  0x5e gsia_mfi
+			READ_SBYTE  0x5f gsia_mco
+			READ_SBYTE  0x60 gsia_sla
+			READ_SBYTE  0x61 gsia_cru
+			READ_SBYTE  0x62 gsia_pie
+			READ_SBYTE  0x63 gsia_mis
+			// 阵营字节的偏移随 CRE 版本变（V9 = 0x2e3，V1.x = 0x27b）；认不出版本就按 0x27b 读，
+			// 映射表落不到就退回绝对中立 1106
+			SET gsia_alg = 1106
+			PATCH_IF ("%gsia_ver%" STRING_EQUAL_CASE "V9.0") BEGIN
+				READ_BYTE 0x2e3 gsia_alg
+			END ELSE BEGIN
+				READ_BYTE 0x27b gsia_alg
+			END
+			PATCH_IF (gsia_alg = 17) BEGIN SET gsia_alg = 1102 END
+			PATCH_IF (gsia_alg = 18) BEGIN SET gsia_alg = 1104 END
+			PATCH_IF (gsia_alg = 19) BEGIN SET gsia_alg = 1103 END
+			PATCH_IF (gsia_alg = 33) BEGIN SET gsia_alg = 1105 END
+			PATCH_IF (gsia_alg = 34) BEGIN SET gsia_alg = 1106 END
+			PATCH_IF (gsia_alg = 35) BEGIN SET gsia_alg = 1107 END
+			PATCH_IF (gsia_alg = 49) BEGIN SET gsia_alg = 1108 END
+			PATCH_IF (gsia_alg = 50) BEGIN SET gsia_alg = 1109 END
+			PATCH_IF (gsia_alg = 51) BEGIN SET gsia_alg = 1110 END
+		BUT_ONLY
+		ACTION_IF (gsia_nameref < 1) BEGIN
+			PRINT ~[gsConfigIA] 图鉴：跳过 泽隆（代表 CRE q6mc_g 没有名字 strref）~
+			OUTER_SET gsia_skip = gsia_skip + 1
+		END ELSE BEGIN
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='Q6MC_G',desc='%gsia_t25110091%',grp='%gsia_t25110083%',pic=219,img='RGDBST2'})--泽隆 [qin06mc]~
+			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
+			OUTER_SET gsia_total = gsia_total + 1
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 图鉴：跳过 泽隆（变体一个都不在游戏里）~
+		OUTER_SET gsia_skip = gsia_skip + 1
+	END
+	END
+	// qin06mc：未安装或 q6mc_h 缺失时整条跳过
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6mc_h.cre~ BEGIN
+
+	// ---- 328/339 索林｜火神宫·首领｜1 变体 ----
+	OUTER_SPRINT gsia_best ~q6mc_h~
+	OUTER_SET gsia_best_xp = 0
+	OUTER_SET gsia_best_found = 0
+	ACTION_FOR_EACH gsia_v IN ~q6mc_h~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%gsia_v%.cre~ BEGIN
+			COPY_EXISTING ~%gsia_v%.cre~ ~override~ READ_LONG 0x14 gsia_vxp BUT_ONLY
+			// 第一个存在的变体先收下，之后只替换 XP 更大的（不用负数字面量，WeiDU 不认裸 -1）
+			ACTION_IF (gsia_best_found = 1) BEGIN
+				ACTION_IF (gsia_vxp > gsia_best_xp) BEGIN
+					OUTER_SPRINT gsia_best ~%gsia_v%~
+					OUTER_SET gsia_best_xp = gsia_vxp
+				END
+			END ELSE BEGIN
+				OUTER_SPRINT gsia_best ~%gsia_v%~
+				OUTER_SET gsia_best_xp = gsia_vxp
+				OUTER_SET gsia_best_found = 1
+			END
+		END
+	END
+	ACTION_IF (gsia_best_found = 1) BEGIN
+		COPY_EXISTING ~%gsia_best%.cre~ ~override~
+			READ_ASCII  0x04 gsia_ver (4)
+			READ_LONG   0x08 gsia_nameref
+			READ_STRREF 0x08 gsia_nametxt
+			READ_SHORT  0x26 gsia_hp
+			READ_SSHORT 0x48 gsia_ac
+			READ_SBYTE  0x52 gsia_thc
+			READ_BYTE   0x53 gsia_apr
+			READ_BYTE   0x234 gsia_lvl
+			READ_BYTE   0x238 gsia_str
+			READ_BYTE   0x23a gsia_int
+			READ_BYTE   0x23b gsia_wis
+			READ_BYTE   0x23c gsia_dex
+			READ_BYTE   0x23d gsia_con
+			READ_BYTE   0x23e gsia_cha
+			READ_BYTE   0x54 gsia_sdea
+			READ_BYTE   0x55 gsia_swan
+			READ_BYTE   0x56 gsia_spol
+			READ_BYTE   0x57 gsia_sbre
+			READ_BYTE   0x58 gsia_sspe
+			READ_SBYTE  0x59 gsia_fir
+			READ_SBYTE  0x5a gsia_col
+			READ_SBYTE  0x5b gsia_ele
+			READ_SBYTE  0x5c gsia_aci
+			READ_SBYTE  0x5d gsia_mag
+			READ_SBYTE  0x5e gsia_mfi
+			READ_SBYTE  0x5f gsia_mco
+			READ_SBYTE  0x60 gsia_sla
+			READ_SBYTE  0x61 gsia_cru
+			READ_SBYTE  0x62 gsia_pie
+			READ_SBYTE  0x63 gsia_mis
+			// 阵营字节的偏移随 CRE 版本变（V9 = 0x2e3，V1.x = 0x27b）；认不出版本就按 0x27b 读，
+			// 映射表落不到就退回绝对中立 1106
+			SET gsia_alg = 1106
+			PATCH_IF ("%gsia_ver%" STRING_EQUAL_CASE "V9.0") BEGIN
+				READ_BYTE 0x2e3 gsia_alg
+			END ELSE BEGIN
+				READ_BYTE 0x27b gsia_alg
+			END
+			PATCH_IF (gsia_alg = 17) BEGIN SET gsia_alg = 1102 END
+			PATCH_IF (gsia_alg = 18) BEGIN SET gsia_alg = 1104 END
+			PATCH_IF (gsia_alg = 19) BEGIN SET gsia_alg = 1103 END
+			PATCH_IF (gsia_alg = 33) BEGIN SET gsia_alg = 1105 END
+			PATCH_IF (gsia_alg = 34) BEGIN SET gsia_alg = 1106 END
+			PATCH_IF (gsia_alg = 35) BEGIN SET gsia_alg = 1107 END
+			PATCH_IF (gsia_alg = 49) BEGIN SET gsia_alg = 1108 END
+			PATCH_IF (gsia_alg = 50) BEGIN SET gsia_alg = 1109 END
+			PATCH_IF (gsia_alg = 51) BEGIN SET gsia_alg = 1110 END
+		BUT_ONLY
+		ACTION_IF (gsia_nameref < 1) BEGIN
+			PRINT ~[gsConfigIA] 图鉴：跳过 索林（代表 CRE q6mc_h 没有名字 strref）~
+			OUTER_SET gsia_skip = gsia_skip + 1
+		END ELSE BEGIN
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='Q6MC_H',desc='%gsia_t25110092%',grp='%gsia_t25110083%',pic=54,img='RGDBST2'})--索林 [qin06mc]~
+			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
+			OUTER_SET gsia_total = gsia_total + 1
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 图鉴：跳过 索林（变体一个都不在游戏里）~
+		OUTER_SET gsia_skip = gsia_skip + 1
+	END
+	END
+	// qin06mc：未安装或 q6mc_j 缺失时整条跳过
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6mc_j.cre~ BEGIN
+
+	// ---- 329/339 埃克瑟科｜火神宫·首领｜1 变体 ----
+	OUTER_SPRINT gsia_best ~q6mc_j~
+	OUTER_SET gsia_best_xp = 0
+	OUTER_SET gsia_best_found = 0
+	ACTION_FOR_EACH gsia_v IN ~q6mc_j~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%gsia_v%.cre~ BEGIN
+			COPY_EXISTING ~%gsia_v%.cre~ ~override~ READ_LONG 0x14 gsia_vxp BUT_ONLY
+			// 第一个存在的变体先收下，之后只替换 XP 更大的（不用负数字面量，WeiDU 不认裸 -1）
+			ACTION_IF (gsia_best_found = 1) BEGIN
+				ACTION_IF (gsia_vxp > gsia_best_xp) BEGIN
+					OUTER_SPRINT gsia_best ~%gsia_v%~
+					OUTER_SET gsia_best_xp = gsia_vxp
+				END
+			END ELSE BEGIN
+				OUTER_SPRINT gsia_best ~%gsia_v%~
+				OUTER_SET gsia_best_xp = gsia_vxp
+				OUTER_SET gsia_best_found = 1
+			END
+		END
+	END
+	ACTION_IF (gsia_best_found = 1) BEGIN
+		COPY_EXISTING ~%gsia_best%.cre~ ~override~
+			READ_ASCII  0x04 gsia_ver (4)
+			READ_LONG   0x08 gsia_nameref
+			READ_STRREF 0x08 gsia_nametxt
+			READ_SHORT  0x26 gsia_hp
+			READ_SSHORT 0x48 gsia_ac
+			READ_SBYTE  0x52 gsia_thc
+			READ_BYTE   0x53 gsia_apr
+			READ_BYTE   0x234 gsia_lvl
+			READ_BYTE   0x238 gsia_str
+			READ_BYTE   0x23a gsia_int
+			READ_BYTE   0x23b gsia_wis
+			READ_BYTE   0x23c gsia_dex
+			READ_BYTE   0x23d gsia_con
+			READ_BYTE   0x23e gsia_cha
+			READ_BYTE   0x54 gsia_sdea
+			READ_BYTE   0x55 gsia_swan
+			READ_BYTE   0x56 gsia_spol
+			READ_BYTE   0x57 gsia_sbre
+			READ_BYTE   0x58 gsia_sspe
+			READ_SBYTE  0x59 gsia_fir
+			READ_SBYTE  0x5a gsia_col
+			READ_SBYTE  0x5b gsia_ele
+			READ_SBYTE  0x5c gsia_aci
+			READ_SBYTE  0x5d gsia_mag
+			READ_SBYTE  0x5e gsia_mfi
+			READ_SBYTE  0x5f gsia_mco
+			READ_SBYTE  0x60 gsia_sla
+			READ_SBYTE  0x61 gsia_cru
+			READ_SBYTE  0x62 gsia_pie
+			READ_SBYTE  0x63 gsia_mis
+			// 阵营字节的偏移随 CRE 版本变（V9 = 0x2e3，V1.x = 0x27b）；认不出版本就按 0x27b 读，
+			// 映射表落不到就退回绝对中立 1106
+			SET gsia_alg = 1106
+			PATCH_IF ("%gsia_ver%" STRING_EQUAL_CASE "V9.0") BEGIN
+				READ_BYTE 0x2e3 gsia_alg
+			END ELSE BEGIN
+				READ_BYTE 0x27b gsia_alg
+			END
+			PATCH_IF (gsia_alg = 17) BEGIN SET gsia_alg = 1102 END
+			PATCH_IF (gsia_alg = 18) BEGIN SET gsia_alg = 1104 END
+			PATCH_IF (gsia_alg = 19) BEGIN SET gsia_alg = 1103 END
+			PATCH_IF (gsia_alg = 33) BEGIN SET gsia_alg = 1105 END
+			PATCH_IF (gsia_alg = 34) BEGIN SET gsia_alg = 1106 END
+			PATCH_IF (gsia_alg = 35) BEGIN SET gsia_alg = 1107 END
+			PATCH_IF (gsia_alg = 49) BEGIN SET gsia_alg = 1108 END
+			PATCH_IF (gsia_alg = 50) BEGIN SET gsia_alg = 1109 END
+			PATCH_IF (gsia_alg = 51) BEGIN SET gsia_alg = 1110 END
+		BUT_ONLY
+		ACTION_IF (gsia_nameref < 1) BEGIN
+			PRINT ~[gsConfigIA] 图鉴：跳过 埃克瑟科（代表 CRE q6mc_j 没有名字 strref）~
+			OUTER_SET gsia_skip = gsia_skip + 1
+		END ELSE BEGIN
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='Q6MC_J',desc='%gsia_t25110093%',grp='%gsia_t25110083%',pic=221,img='RGDBST2'})--埃克瑟科 [qin06mc]~
+			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
+			OUTER_SET gsia_total = gsia_total + 1
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 图鉴：跳过 埃克瑟科（变体一个都不在游戏里）~
+		OUTER_SET gsia_skip = gsia_skip + 1
+	END
+	END
+	// qin06mc：未安装或 q6mc_k 缺失时整条跳过
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6mc_k.cre~ BEGIN
+
+	// ---- 330/339 拉达洛斯｜火神宫·首领｜1 变体 ----
+	OUTER_SPRINT gsia_best ~q6mc_k~
+	OUTER_SET gsia_best_xp = 0
+	OUTER_SET gsia_best_found = 0
+	ACTION_FOR_EACH gsia_v IN ~q6mc_k~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%gsia_v%.cre~ BEGIN
+			COPY_EXISTING ~%gsia_v%.cre~ ~override~ READ_LONG 0x14 gsia_vxp BUT_ONLY
+			// 第一个存在的变体先收下，之后只替换 XP 更大的（不用负数字面量，WeiDU 不认裸 -1）
+			ACTION_IF (gsia_best_found = 1) BEGIN
+				ACTION_IF (gsia_vxp > gsia_best_xp) BEGIN
+					OUTER_SPRINT gsia_best ~%gsia_v%~
+					OUTER_SET gsia_best_xp = gsia_vxp
+				END
+			END ELSE BEGIN
+				OUTER_SPRINT gsia_best ~%gsia_v%~
+				OUTER_SET gsia_best_xp = gsia_vxp
+				OUTER_SET gsia_best_found = 1
+			END
+		END
+	END
+	ACTION_IF (gsia_best_found = 1) BEGIN
+		COPY_EXISTING ~%gsia_best%.cre~ ~override~
+			READ_ASCII  0x04 gsia_ver (4)
+			READ_LONG   0x08 gsia_nameref
+			READ_STRREF 0x08 gsia_nametxt
+			READ_SHORT  0x26 gsia_hp
+			READ_SSHORT 0x48 gsia_ac
+			READ_SBYTE  0x52 gsia_thc
+			READ_BYTE   0x53 gsia_apr
+			READ_BYTE   0x234 gsia_lvl
+			READ_BYTE   0x238 gsia_str
+			READ_BYTE   0x23a gsia_int
+			READ_BYTE   0x23b gsia_wis
+			READ_BYTE   0x23c gsia_dex
+			READ_BYTE   0x23d gsia_con
+			READ_BYTE   0x23e gsia_cha
+			READ_BYTE   0x54 gsia_sdea
+			READ_BYTE   0x55 gsia_swan
+			READ_BYTE   0x56 gsia_spol
+			READ_BYTE   0x57 gsia_sbre
+			READ_BYTE   0x58 gsia_sspe
+			READ_SBYTE  0x59 gsia_fir
+			READ_SBYTE  0x5a gsia_col
+			READ_SBYTE  0x5b gsia_ele
+			READ_SBYTE  0x5c gsia_aci
+			READ_SBYTE  0x5d gsia_mag
+			READ_SBYTE  0x5e gsia_mfi
+			READ_SBYTE  0x5f gsia_mco
+			READ_SBYTE  0x60 gsia_sla
+			READ_SBYTE  0x61 gsia_cru
+			READ_SBYTE  0x62 gsia_pie
+			READ_SBYTE  0x63 gsia_mis
+			// 阵营字节的偏移随 CRE 版本变（V9 = 0x2e3，V1.x = 0x27b）；认不出版本就按 0x27b 读，
+			// 映射表落不到就退回绝对中立 1106
+			SET gsia_alg = 1106
+			PATCH_IF ("%gsia_ver%" STRING_EQUAL_CASE "V9.0") BEGIN
+				READ_BYTE 0x2e3 gsia_alg
+			END ELSE BEGIN
+				READ_BYTE 0x27b gsia_alg
+			END
+			PATCH_IF (gsia_alg = 17) BEGIN SET gsia_alg = 1102 END
+			PATCH_IF (gsia_alg = 18) BEGIN SET gsia_alg = 1104 END
+			PATCH_IF (gsia_alg = 19) BEGIN SET gsia_alg = 1103 END
+			PATCH_IF (gsia_alg = 33) BEGIN SET gsia_alg = 1105 END
+			PATCH_IF (gsia_alg = 34) BEGIN SET gsia_alg = 1106 END
+			PATCH_IF (gsia_alg = 35) BEGIN SET gsia_alg = 1107 END
+			PATCH_IF (gsia_alg = 49) BEGIN SET gsia_alg = 1108 END
+			PATCH_IF (gsia_alg = 50) BEGIN SET gsia_alg = 1109 END
+			PATCH_IF (gsia_alg = 51) BEGIN SET gsia_alg = 1110 END
+		BUT_ONLY
+		ACTION_IF (gsia_nameref < 1) BEGIN
+			PRINT ~[gsConfigIA] 图鉴：跳过 拉达洛斯（代表 CRE q6mc_k 没有名字 strref）~
+			OUTER_SET gsia_skip = gsia_skip + 1
+		END ELSE BEGIN
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='Q6MC_K',desc='%gsia_t25110094%',grp='%gsia_t25110083%',pic=57,img='RGDBST2'})--拉达洛斯 [qin06mc]~
+			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
+			OUTER_SET gsia_total = gsia_total + 1
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 图鉴：跳过 拉达洛斯（变体一个都不在游戏里）~
+		OUTER_SET gsia_skip = gsia_skip + 1
+	END
+	END
+	// qin06mc：未安装或 q6mc_la 缺失时整条跳过
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6mc_la.cre~ BEGIN
+
+	// ---- 331/339 桑德文｜火神宫·首领｜11 变体 ----
+	OUTER_SPRINT gsia_best ~q6mc_la~
+	OUTER_SET gsia_best_xp = 0
+	OUTER_SET gsia_best_found = 0
+	ACTION_FOR_EACH gsia_v IN ~q6mc_la~ ~q6mc_l~ ~q6mc_l1~ ~q6mc_l2~ ~q6mc_l3~ ~q6mc_l4~ ~q6mc_l5~ ~q6mc_l6~ ~q6mc_l7~ ~q6mc_l8~ ~q6mc_l9~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%gsia_v%.cre~ BEGIN
+			COPY_EXISTING ~%gsia_v%.cre~ ~override~ READ_LONG 0x14 gsia_vxp BUT_ONLY
+			// 第一个存在的变体先收下，之后只替换 XP 更大的（不用负数字面量，WeiDU 不认裸 -1）
+			ACTION_IF (gsia_best_found = 1) BEGIN
+				ACTION_IF (gsia_vxp > gsia_best_xp) BEGIN
+					OUTER_SPRINT gsia_best ~%gsia_v%~
+					OUTER_SET gsia_best_xp = gsia_vxp
+				END
+			END ELSE BEGIN
+				OUTER_SPRINT gsia_best ~%gsia_v%~
+				OUTER_SET gsia_best_xp = gsia_vxp
+				OUTER_SET gsia_best_found = 1
+			END
+		END
+	END
+	ACTION_IF (gsia_best_found = 1) BEGIN
+		COPY_EXISTING ~%gsia_best%.cre~ ~override~
+			READ_ASCII  0x04 gsia_ver (4)
+			READ_LONG   0x08 gsia_nameref
+			READ_STRREF 0x08 gsia_nametxt
+			READ_SHORT  0x26 gsia_hp
+			READ_SSHORT 0x48 gsia_ac
+			READ_SBYTE  0x52 gsia_thc
+			READ_BYTE   0x53 gsia_apr
+			READ_BYTE   0x234 gsia_lvl
+			READ_BYTE   0x238 gsia_str
+			READ_BYTE   0x23a gsia_int
+			READ_BYTE   0x23b gsia_wis
+			READ_BYTE   0x23c gsia_dex
+			READ_BYTE   0x23d gsia_con
+			READ_BYTE   0x23e gsia_cha
+			READ_BYTE   0x54 gsia_sdea
+			READ_BYTE   0x55 gsia_swan
+			READ_BYTE   0x56 gsia_spol
+			READ_BYTE   0x57 gsia_sbre
+			READ_BYTE   0x58 gsia_sspe
+			READ_SBYTE  0x59 gsia_fir
+			READ_SBYTE  0x5a gsia_col
+			READ_SBYTE  0x5b gsia_ele
+			READ_SBYTE  0x5c gsia_aci
+			READ_SBYTE  0x5d gsia_mag
+			READ_SBYTE  0x5e gsia_mfi
+			READ_SBYTE  0x5f gsia_mco
+			READ_SBYTE  0x60 gsia_sla
+			READ_SBYTE  0x61 gsia_cru
+			READ_SBYTE  0x62 gsia_pie
+			READ_SBYTE  0x63 gsia_mis
+			// 阵营字节的偏移随 CRE 版本变（V9 = 0x2e3，V1.x = 0x27b）；认不出版本就按 0x27b 读，
+			// 映射表落不到就退回绝对中立 1106
+			SET gsia_alg = 1106
+			PATCH_IF ("%gsia_ver%" STRING_EQUAL_CASE "V9.0") BEGIN
+				READ_BYTE 0x2e3 gsia_alg
+			END ELSE BEGIN
+				READ_BYTE 0x27b gsia_alg
+			END
+			PATCH_IF (gsia_alg = 17) BEGIN SET gsia_alg = 1102 END
+			PATCH_IF (gsia_alg = 18) BEGIN SET gsia_alg = 1104 END
+			PATCH_IF (gsia_alg = 19) BEGIN SET gsia_alg = 1103 END
+			PATCH_IF (gsia_alg = 33) BEGIN SET gsia_alg = 1105 END
+			PATCH_IF (gsia_alg = 34) BEGIN SET gsia_alg = 1106 END
+			PATCH_IF (gsia_alg = 35) BEGIN SET gsia_alg = 1107 END
+			PATCH_IF (gsia_alg = 49) BEGIN SET gsia_alg = 1108 END
+			PATCH_IF (gsia_alg = 50) BEGIN SET gsia_alg = 1109 END
+			PATCH_IF (gsia_alg = 51) BEGIN SET gsia_alg = 1110 END
+		BUT_ONLY
+		ACTION_IF (gsia_nameref < 1) BEGIN
+			PRINT ~[gsConfigIA] 图鉴：跳过 桑德文（代表 CRE q6mc_la 没有名字 strref）~
+			OUTER_SET gsia_skip = gsia_skip + 1
+		END ELSE BEGIN
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='Q6MC_LA',desc='%gsia_t25110095%',grp='%gsia_t25110083%',pic=55,img='RGDBST2'})--桑德文 [qin06mc]~
+			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
+			OUTER_SET gsia_total = gsia_total + 1
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 图鉴：跳过 桑德文（变体一个都不在游戏里）~
+		OUTER_SET gsia_skip = gsia_skip + 1
+	END
+	END
+	// qin06mc：未安装或 q6mc_da 缺失时整条跳过
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6mc_da.cre~ BEGIN
+
+	// ---- 332/339 岩誓者｜火神宫·仆从｜1 变体 ----
+	OUTER_SPRINT gsia_best ~q6mc_da~
+	OUTER_SET gsia_best_xp = 0
+	OUTER_SET gsia_best_found = 0
+	ACTION_FOR_EACH gsia_v IN ~q6mc_da~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%gsia_v%.cre~ BEGIN
+			COPY_EXISTING ~%gsia_v%.cre~ ~override~ READ_LONG 0x14 gsia_vxp BUT_ONLY
+			// 第一个存在的变体先收下，之后只替换 XP 更大的（不用负数字面量，WeiDU 不认裸 -1）
+			ACTION_IF (gsia_best_found = 1) BEGIN
+				ACTION_IF (gsia_vxp > gsia_best_xp) BEGIN
+					OUTER_SPRINT gsia_best ~%gsia_v%~
+					OUTER_SET gsia_best_xp = gsia_vxp
+				END
+			END ELSE BEGIN
+				OUTER_SPRINT gsia_best ~%gsia_v%~
+				OUTER_SET gsia_best_xp = gsia_vxp
+				OUTER_SET gsia_best_found = 1
+			END
+		END
+	END
+	ACTION_IF (gsia_best_found = 1) BEGIN
+		COPY_EXISTING ~%gsia_best%.cre~ ~override~
+			READ_ASCII  0x04 gsia_ver (4)
+			READ_LONG   0x08 gsia_nameref
+			READ_STRREF 0x08 gsia_nametxt
+			READ_SHORT  0x26 gsia_hp
+			READ_SSHORT 0x48 gsia_ac
+			READ_SBYTE  0x52 gsia_thc
+			READ_BYTE   0x53 gsia_apr
+			READ_BYTE   0x234 gsia_lvl
+			READ_BYTE   0x238 gsia_str
+			READ_BYTE   0x23a gsia_int
+			READ_BYTE   0x23b gsia_wis
+			READ_BYTE   0x23c gsia_dex
+			READ_BYTE   0x23d gsia_con
+			READ_BYTE   0x23e gsia_cha
+			READ_BYTE   0x54 gsia_sdea
+			READ_BYTE   0x55 gsia_swan
+			READ_BYTE   0x56 gsia_spol
+			READ_BYTE   0x57 gsia_sbre
+			READ_BYTE   0x58 gsia_sspe
+			READ_SBYTE  0x59 gsia_fir
+			READ_SBYTE  0x5a gsia_col
+			READ_SBYTE  0x5b gsia_ele
+			READ_SBYTE  0x5c gsia_aci
+			READ_SBYTE  0x5d gsia_mag
+			READ_SBYTE  0x5e gsia_mfi
+			READ_SBYTE  0x5f gsia_mco
+			READ_SBYTE  0x60 gsia_sla
+			READ_SBYTE  0x61 gsia_cru
+			READ_SBYTE  0x62 gsia_pie
+			READ_SBYTE  0x63 gsia_mis
+			// 阵营字节的偏移随 CRE 版本变（V9 = 0x2e3，V1.x = 0x27b）；认不出版本就按 0x27b 读，
+			// 映射表落不到就退回绝对中立 1106
+			SET gsia_alg = 1106
+			PATCH_IF ("%gsia_ver%" STRING_EQUAL_CASE "V9.0") BEGIN
+				READ_BYTE 0x2e3 gsia_alg
+			END ELSE BEGIN
+				READ_BYTE 0x27b gsia_alg
+			END
+			PATCH_IF (gsia_alg = 17) BEGIN SET gsia_alg = 1102 END
+			PATCH_IF (gsia_alg = 18) BEGIN SET gsia_alg = 1104 END
+			PATCH_IF (gsia_alg = 19) BEGIN SET gsia_alg = 1103 END
+			PATCH_IF (gsia_alg = 33) BEGIN SET gsia_alg = 1105 END
+			PATCH_IF (gsia_alg = 34) BEGIN SET gsia_alg = 1106 END
+			PATCH_IF (gsia_alg = 35) BEGIN SET gsia_alg = 1107 END
+			PATCH_IF (gsia_alg = 49) BEGIN SET gsia_alg = 1108 END
+			PATCH_IF (gsia_alg = 50) BEGIN SET gsia_alg = 1109 END
+			PATCH_IF (gsia_alg = 51) BEGIN SET gsia_alg = 1110 END
+		BUT_ONLY
+		ACTION_IF (gsia_nameref < 1) BEGIN
+			PRINT ~[gsConfigIA] 图鉴：跳过 岩誓者（代表 CRE q6mc_da 没有名字 strref）~
+			OUTER_SET gsia_skip = gsia_skip + 1
+		END ELSE BEGIN
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='Q6MC_DA',desc='%gsia_t25110096%',grp='%gsia_t25110084%',pic=56,img='RGDBST2'})--岩誓者 [qin06mc]~
+			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
+			OUTER_SET gsia_total = gsia_total + 1
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 图鉴：跳过 岩誓者（变体一个都不在游戏里）~
+		OUTER_SET gsia_skip = gsia_skip + 1
+	END
+	END
+	// qin06mc：未安装或 q6mc_ga 缺失时整条跳过
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6mc_ga.cre~ BEGIN
+
+	// ---- 333/339 信徒｜火神宫·仆从｜1 变体 ----
+	OUTER_SPRINT gsia_best ~q6mc_ga~
+	OUTER_SET gsia_best_xp = 0
+	OUTER_SET gsia_best_found = 0
+	ACTION_FOR_EACH gsia_v IN ~q6mc_ga~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%gsia_v%.cre~ BEGIN
+			COPY_EXISTING ~%gsia_v%.cre~ ~override~ READ_LONG 0x14 gsia_vxp BUT_ONLY
+			// 第一个存在的变体先收下，之后只替换 XP 更大的（不用负数字面量，WeiDU 不认裸 -1）
+			ACTION_IF (gsia_best_found = 1) BEGIN
+				ACTION_IF (gsia_vxp > gsia_best_xp) BEGIN
+					OUTER_SPRINT gsia_best ~%gsia_v%~
+					OUTER_SET gsia_best_xp = gsia_vxp
+				END
+			END ELSE BEGIN
+				OUTER_SPRINT gsia_best ~%gsia_v%~
+				OUTER_SET gsia_best_xp = gsia_vxp
+				OUTER_SET gsia_best_found = 1
+			END
+		END
+	END
+	ACTION_IF (gsia_best_found = 1) BEGIN
+		COPY_EXISTING ~%gsia_best%.cre~ ~override~
+			READ_ASCII  0x04 gsia_ver (4)
+			READ_LONG   0x08 gsia_nameref
+			READ_STRREF 0x08 gsia_nametxt
+			READ_SHORT  0x26 gsia_hp
+			READ_SSHORT 0x48 gsia_ac
+			READ_SBYTE  0x52 gsia_thc
+			READ_BYTE   0x53 gsia_apr
+			READ_BYTE   0x234 gsia_lvl
+			READ_BYTE   0x238 gsia_str
+			READ_BYTE   0x23a gsia_int
+			READ_BYTE   0x23b gsia_wis
+			READ_BYTE   0x23c gsia_dex
+			READ_BYTE   0x23d gsia_con
+			READ_BYTE   0x23e gsia_cha
+			READ_BYTE   0x54 gsia_sdea
+			READ_BYTE   0x55 gsia_swan
+			READ_BYTE   0x56 gsia_spol
+			READ_BYTE   0x57 gsia_sbre
+			READ_BYTE   0x58 gsia_sspe
+			READ_SBYTE  0x59 gsia_fir
+			READ_SBYTE  0x5a gsia_col
+			READ_SBYTE  0x5b gsia_ele
+			READ_SBYTE  0x5c gsia_aci
+			READ_SBYTE  0x5d gsia_mag
+			READ_SBYTE  0x5e gsia_mfi
+			READ_SBYTE  0x5f gsia_mco
+			READ_SBYTE  0x60 gsia_sla
+			READ_SBYTE  0x61 gsia_cru
+			READ_SBYTE  0x62 gsia_pie
+			READ_SBYTE  0x63 gsia_mis
+			// 阵营字节的偏移随 CRE 版本变（V9 = 0x2e3，V1.x = 0x27b）；认不出版本就按 0x27b 读，
+			// 映射表落不到就退回绝对中立 1106
+			SET gsia_alg = 1106
+			PATCH_IF ("%gsia_ver%" STRING_EQUAL_CASE "V9.0") BEGIN
+				READ_BYTE 0x2e3 gsia_alg
+			END ELSE BEGIN
+				READ_BYTE 0x27b gsia_alg
+			END
+			PATCH_IF (gsia_alg = 17) BEGIN SET gsia_alg = 1102 END
+			PATCH_IF (gsia_alg = 18) BEGIN SET gsia_alg = 1104 END
+			PATCH_IF (gsia_alg = 19) BEGIN SET gsia_alg = 1103 END
+			PATCH_IF (gsia_alg = 33) BEGIN SET gsia_alg = 1105 END
+			PATCH_IF (gsia_alg = 34) BEGIN SET gsia_alg = 1106 END
+			PATCH_IF (gsia_alg = 35) BEGIN SET gsia_alg = 1107 END
+			PATCH_IF (gsia_alg = 49) BEGIN SET gsia_alg = 1108 END
+			PATCH_IF (gsia_alg = 50) BEGIN SET gsia_alg = 1109 END
+			PATCH_IF (gsia_alg = 51) BEGIN SET gsia_alg = 1110 END
+		BUT_ONLY
+		ACTION_IF (gsia_nameref < 1) BEGIN
+			PRINT ~[gsConfigIA] 图鉴：跳过 信徒（代表 CRE q6mc_ga 没有名字 strref）~
+			OUTER_SET gsia_skip = gsia_skip + 1
+		END ELSE BEGIN
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='Q6MC_GA',desc='%gsia_t25110097%',grp='%gsia_t25110084%',pic=112,img='RGDBST2'})--信徒 [qin06mc]~
+			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
+			OUTER_SET gsia_total = gsia_total + 1
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 图鉴：跳过 信徒（变体一个都不在游戏里）~
+		OUTER_SET gsia_skip = gsia_skip + 1
+	END
+	END
+	// qin06mc：未安装或 q6mc_gb 缺失时整条跳过
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6mc_gb.cre~ BEGIN
+
+	// ---- 334/339 献祭者｜火神宫·仆从｜2 变体 ----
+	OUTER_SPRINT gsia_best ~q6mc_gb~
+	OUTER_SET gsia_best_xp = 0
+	OUTER_SET gsia_best_found = 0
+	ACTION_FOR_EACH gsia_v IN ~q6mc_gb~ ~q6mc_jc~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%gsia_v%.cre~ BEGIN
+			COPY_EXISTING ~%gsia_v%.cre~ ~override~ READ_LONG 0x14 gsia_vxp BUT_ONLY
+			// 第一个存在的变体先收下，之后只替换 XP 更大的（不用负数字面量，WeiDU 不认裸 -1）
+			ACTION_IF (gsia_best_found = 1) BEGIN
+				ACTION_IF (gsia_vxp > gsia_best_xp) BEGIN
+					OUTER_SPRINT gsia_best ~%gsia_v%~
+					OUTER_SET gsia_best_xp = gsia_vxp
+				END
+			END ELSE BEGIN
+				OUTER_SPRINT gsia_best ~%gsia_v%~
+				OUTER_SET gsia_best_xp = gsia_vxp
+				OUTER_SET gsia_best_found = 1
+			END
+		END
+	END
+	ACTION_IF (gsia_best_found = 1) BEGIN
+		COPY_EXISTING ~%gsia_best%.cre~ ~override~
+			READ_ASCII  0x04 gsia_ver (4)
+			READ_LONG   0x08 gsia_nameref
+			READ_STRREF 0x08 gsia_nametxt
+			READ_SHORT  0x26 gsia_hp
+			READ_SSHORT 0x48 gsia_ac
+			READ_SBYTE  0x52 gsia_thc
+			READ_BYTE   0x53 gsia_apr
+			READ_BYTE   0x234 gsia_lvl
+			READ_BYTE   0x238 gsia_str
+			READ_BYTE   0x23a gsia_int
+			READ_BYTE   0x23b gsia_wis
+			READ_BYTE   0x23c gsia_dex
+			READ_BYTE   0x23d gsia_con
+			READ_BYTE   0x23e gsia_cha
+			READ_BYTE   0x54 gsia_sdea
+			READ_BYTE   0x55 gsia_swan
+			READ_BYTE   0x56 gsia_spol
+			READ_BYTE   0x57 gsia_sbre
+			READ_BYTE   0x58 gsia_sspe
+			READ_SBYTE  0x59 gsia_fir
+			READ_SBYTE  0x5a gsia_col
+			READ_SBYTE  0x5b gsia_ele
+			READ_SBYTE  0x5c gsia_aci
+			READ_SBYTE  0x5d gsia_mag
+			READ_SBYTE  0x5e gsia_mfi
+			READ_SBYTE  0x5f gsia_mco
+			READ_SBYTE  0x60 gsia_sla
+			READ_SBYTE  0x61 gsia_cru
+			READ_SBYTE  0x62 gsia_pie
+			READ_SBYTE  0x63 gsia_mis
+			// 阵营字节的偏移随 CRE 版本变（V9 = 0x2e3，V1.x = 0x27b）；认不出版本就按 0x27b 读，
+			// 映射表落不到就退回绝对中立 1106
+			SET gsia_alg = 1106
+			PATCH_IF ("%gsia_ver%" STRING_EQUAL_CASE "V9.0") BEGIN
+				READ_BYTE 0x2e3 gsia_alg
+			END ELSE BEGIN
+				READ_BYTE 0x27b gsia_alg
+			END
+			PATCH_IF (gsia_alg = 17) BEGIN SET gsia_alg = 1102 END
+			PATCH_IF (gsia_alg = 18) BEGIN SET gsia_alg = 1104 END
+			PATCH_IF (gsia_alg = 19) BEGIN SET gsia_alg = 1103 END
+			PATCH_IF (gsia_alg = 33) BEGIN SET gsia_alg = 1105 END
+			PATCH_IF (gsia_alg = 34) BEGIN SET gsia_alg = 1106 END
+			PATCH_IF (gsia_alg = 35) BEGIN SET gsia_alg = 1107 END
+			PATCH_IF (gsia_alg = 49) BEGIN SET gsia_alg = 1108 END
+			PATCH_IF (gsia_alg = 50) BEGIN SET gsia_alg = 1109 END
+			PATCH_IF (gsia_alg = 51) BEGIN SET gsia_alg = 1110 END
+		BUT_ONLY
+		ACTION_IF (gsia_nameref < 1) BEGIN
+			PRINT ~[gsConfigIA] 图鉴：跳过 献祭者（代表 CRE q6mc_gb 没有名字 strref）~
+			OUTER_SET gsia_skip = gsia_skip + 1
+		END ELSE BEGIN
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='Q6MC_GB',desc='%gsia_t25110098%',grp='%gsia_t25110084%',pic=197,img='RGDBST2'})--献祭者 [qin06mc]~
+			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
+			OUTER_SET gsia_total = gsia_total + 1
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 图鉴：跳过 献祭者（变体一个都不在游戏里）~
+		OUTER_SET gsia_skip = gsia_skip + 1
+	END
+	END
+	// qin06mc：未安装或 q6mc_ja 缺失时整条跳过
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6mc_ja.cre~ BEGIN
+
+	// ---- 335/339 蛇人护卫｜火神宫·仆从｜1 变体 ----
+	OUTER_SPRINT gsia_best ~q6mc_ja~
+	OUTER_SET gsia_best_xp = 0
+	OUTER_SET gsia_best_found = 0
+	ACTION_FOR_EACH gsia_v IN ~q6mc_ja~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%gsia_v%.cre~ BEGIN
+			COPY_EXISTING ~%gsia_v%.cre~ ~override~ READ_LONG 0x14 gsia_vxp BUT_ONLY
+			// 第一个存在的变体先收下，之后只替换 XP 更大的（不用负数字面量，WeiDU 不认裸 -1）
+			ACTION_IF (gsia_best_found = 1) BEGIN
+				ACTION_IF (gsia_vxp > gsia_best_xp) BEGIN
+					OUTER_SPRINT gsia_best ~%gsia_v%~
+					OUTER_SET gsia_best_xp = gsia_vxp
+				END
+			END ELSE BEGIN
+				OUTER_SPRINT gsia_best ~%gsia_v%~
+				OUTER_SET gsia_best_xp = gsia_vxp
+				OUTER_SET gsia_best_found = 1
+			END
+		END
+	END
+	ACTION_IF (gsia_best_found = 1) BEGIN
+		COPY_EXISTING ~%gsia_best%.cre~ ~override~
+			READ_ASCII  0x04 gsia_ver (4)
+			READ_LONG   0x08 gsia_nameref
+			READ_STRREF 0x08 gsia_nametxt
+			READ_SHORT  0x26 gsia_hp
+			READ_SSHORT 0x48 gsia_ac
+			READ_SBYTE  0x52 gsia_thc
+			READ_BYTE   0x53 gsia_apr
+			READ_BYTE   0x234 gsia_lvl
+			READ_BYTE   0x238 gsia_str
+			READ_BYTE   0x23a gsia_int
+			READ_BYTE   0x23b gsia_wis
+			READ_BYTE   0x23c gsia_dex
+			READ_BYTE   0x23d gsia_con
+			READ_BYTE   0x23e gsia_cha
+			READ_BYTE   0x54 gsia_sdea
+			READ_BYTE   0x55 gsia_swan
+			READ_BYTE   0x56 gsia_spol
+			READ_BYTE   0x57 gsia_sbre
+			READ_BYTE   0x58 gsia_sspe
+			READ_SBYTE  0x59 gsia_fir
+			READ_SBYTE  0x5a gsia_col
+			READ_SBYTE  0x5b gsia_ele
+			READ_SBYTE  0x5c gsia_aci
+			READ_SBYTE  0x5d gsia_mag
+			READ_SBYTE  0x5e gsia_mfi
+			READ_SBYTE  0x5f gsia_mco
+			READ_SBYTE  0x60 gsia_sla
+			READ_SBYTE  0x61 gsia_cru
+			READ_SBYTE  0x62 gsia_pie
+			READ_SBYTE  0x63 gsia_mis
+			// 阵营字节的偏移随 CRE 版本变（V9 = 0x2e3，V1.x = 0x27b）；认不出版本就按 0x27b 读，
+			// 映射表落不到就退回绝对中立 1106
+			SET gsia_alg = 1106
+			PATCH_IF ("%gsia_ver%" STRING_EQUAL_CASE "V9.0") BEGIN
+				READ_BYTE 0x2e3 gsia_alg
+			END ELSE BEGIN
+				READ_BYTE 0x27b gsia_alg
+			END
+			PATCH_IF (gsia_alg = 17) BEGIN SET gsia_alg = 1102 END
+			PATCH_IF (gsia_alg = 18) BEGIN SET gsia_alg = 1104 END
+			PATCH_IF (gsia_alg = 19) BEGIN SET gsia_alg = 1103 END
+			PATCH_IF (gsia_alg = 33) BEGIN SET gsia_alg = 1105 END
+			PATCH_IF (gsia_alg = 34) BEGIN SET gsia_alg = 1106 END
+			PATCH_IF (gsia_alg = 35) BEGIN SET gsia_alg = 1107 END
+			PATCH_IF (gsia_alg = 49) BEGIN SET gsia_alg = 1108 END
+			PATCH_IF (gsia_alg = 50) BEGIN SET gsia_alg = 1109 END
+			PATCH_IF (gsia_alg = 51) BEGIN SET gsia_alg = 1110 END
+		BUT_ONLY
+		ACTION_IF (gsia_nameref < 1) BEGIN
+			PRINT ~[gsConfigIA] 图鉴：跳过 蛇人护卫（代表 CRE q6mc_ja 没有名字 strref）~
+			OUTER_SET gsia_skip = gsia_skip + 1
+		END ELSE BEGIN
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='Q6MC_JA',desc='%gsia_t25110099%',grp='%gsia_t25110084%',pic=222,img='RGDBST2'})--蛇人护卫 [qin06mc]~
+			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
+			OUTER_SET gsia_total = gsia_total + 1
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 图鉴：跳过 蛇人护卫（变体一个都不在游戏里）~
+		OUTER_SET gsia_skip = gsia_skip + 1
+	END
+	END
+	// qin06mc：未安装或 q6mc_jb 缺失时整条跳过
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6mc_jb.cre~ BEGIN
+
+	// ---- 336/339 蛇人医师｜火神宫·仆从｜1 变体 ----
+	OUTER_SPRINT gsia_best ~q6mc_jb~
+	OUTER_SET gsia_best_xp = 0
+	OUTER_SET gsia_best_found = 0
+	ACTION_FOR_EACH gsia_v IN ~q6mc_jb~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%gsia_v%.cre~ BEGIN
+			COPY_EXISTING ~%gsia_v%.cre~ ~override~ READ_LONG 0x14 gsia_vxp BUT_ONLY
+			// 第一个存在的变体先收下，之后只替换 XP 更大的（不用负数字面量，WeiDU 不认裸 -1）
+			ACTION_IF (gsia_best_found = 1) BEGIN
+				ACTION_IF (gsia_vxp > gsia_best_xp) BEGIN
+					OUTER_SPRINT gsia_best ~%gsia_v%~
+					OUTER_SET gsia_best_xp = gsia_vxp
+				END
+			END ELSE BEGIN
+				OUTER_SPRINT gsia_best ~%gsia_v%~
+				OUTER_SET gsia_best_xp = gsia_vxp
+				OUTER_SET gsia_best_found = 1
+			END
+		END
+	END
+	ACTION_IF (gsia_best_found = 1) BEGIN
+		COPY_EXISTING ~%gsia_best%.cre~ ~override~
+			READ_ASCII  0x04 gsia_ver (4)
+			READ_LONG   0x08 gsia_nameref
+			READ_STRREF 0x08 gsia_nametxt
+			READ_SHORT  0x26 gsia_hp
+			READ_SSHORT 0x48 gsia_ac
+			READ_SBYTE  0x52 gsia_thc
+			READ_BYTE   0x53 gsia_apr
+			READ_BYTE   0x234 gsia_lvl
+			READ_BYTE   0x238 gsia_str
+			READ_BYTE   0x23a gsia_int
+			READ_BYTE   0x23b gsia_wis
+			READ_BYTE   0x23c gsia_dex
+			READ_BYTE   0x23d gsia_con
+			READ_BYTE   0x23e gsia_cha
+			READ_BYTE   0x54 gsia_sdea
+			READ_BYTE   0x55 gsia_swan
+			READ_BYTE   0x56 gsia_spol
+			READ_BYTE   0x57 gsia_sbre
+			READ_BYTE   0x58 gsia_sspe
+			READ_SBYTE  0x59 gsia_fir
+			READ_SBYTE  0x5a gsia_col
+			READ_SBYTE  0x5b gsia_ele
+			READ_SBYTE  0x5c gsia_aci
+			READ_SBYTE  0x5d gsia_mag
+			READ_SBYTE  0x5e gsia_mfi
+			READ_SBYTE  0x5f gsia_mco
+			READ_SBYTE  0x60 gsia_sla
+			READ_SBYTE  0x61 gsia_cru
+			READ_SBYTE  0x62 gsia_pie
+			READ_SBYTE  0x63 gsia_mis
+			// 阵营字节的偏移随 CRE 版本变（V9 = 0x2e3，V1.x = 0x27b）；认不出版本就按 0x27b 读，
+			// 映射表落不到就退回绝对中立 1106
+			SET gsia_alg = 1106
+			PATCH_IF ("%gsia_ver%" STRING_EQUAL_CASE "V9.0") BEGIN
+				READ_BYTE 0x2e3 gsia_alg
+			END ELSE BEGIN
+				READ_BYTE 0x27b gsia_alg
+			END
+			PATCH_IF (gsia_alg = 17) BEGIN SET gsia_alg = 1102 END
+			PATCH_IF (gsia_alg = 18) BEGIN SET gsia_alg = 1104 END
+			PATCH_IF (gsia_alg = 19) BEGIN SET gsia_alg = 1103 END
+			PATCH_IF (gsia_alg = 33) BEGIN SET gsia_alg = 1105 END
+			PATCH_IF (gsia_alg = 34) BEGIN SET gsia_alg = 1106 END
+			PATCH_IF (gsia_alg = 35) BEGIN SET gsia_alg = 1107 END
+			PATCH_IF (gsia_alg = 49) BEGIN SET gsia_alg = 1108 END
+			PATCH_IF (gsia_alg = 50) BEGIN SET gsia_alg = 1109 END
+			PATCH_IF (gsia_alg = 51) BEGIN SET gsia_alg = 1110 END
+		BUT_ONLY
+		ACTION_IF (gsia_nameref < 1) BEGIN
+			PRINT ~[gsConfigIA] 图鉴：跳过 蛇人医师（代表 CRE q6mc_jb 没有名字 strref）~
+			OUTER_SET gsia_skip = gsia_skip + 1
+		END ELSE BEGIN
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='Q6MC_JB',desc='%gsia_t25110100%',grp='%gsia_t25110084%',pic=221,img='RGDBST2'})--蛇人医师 [qin06mc]~
+			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
+			OUTER_SET gsia_total = gsia_total + 1
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 图鉴：跳过 蛇人医师（变体一个都不在游戏里）~
+		OUTER_SET gsia_skip = gsia_skip + 1
+	END
+	END
+	// qin06mc：未安装或 q6mc_ka 缺失时整条跳过
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6mc_ka.cre~ BEGIN
+
+	// ---- 337/339 烈焰之子｜火神宫·仆从｜1 变体 ----
+	OUTER_SPRINT gsia_best ~q6mc_ka~
+	OUTER_SET gsia_best_xp = 0
+	OUTER_SET gsia_best_found = 0
+	ACTION_FOR_EACH gsia_v IN ~q6mc_ka~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%gsia_v%.cre~ BEGIN
+			COPY_EXISTING ~%gsia_v%.cre~ ~override~ READ_LONG 0x14 gsia_vxp BUT_ONLY
+			// 第一个存在的变体先收下，之后只替换 XP 更大的（不用负数字面量，WeiDU 不认裸 -1）
+			ACTION_IF (gsia_best_found = 1) BEGIN
+				ACTION_IF (gsia_vxp > gsia_best_xp) BEGIN
+					OUTER_SPRINT gsia_best ~%gsia_v%~
+					OUTER_SET gsia_best_xp = gsia_vxp
+				END
+			END ELSE BEGIN
+				OUTER_SPRINT gsia_best ~%gsia_v%~
+				OUTER_SET gsia_best_xp = gsia_vxp
+				OUTER_SET gsia_best_found = 1
+			END
+		END
+	END
+	ACTION_IF (gsia_best_found = 1) BEGIN
+		COPY_EXISTING ~%gsia_best%.cre~ ~override~
+			READ_ASCII  0x04 gsia_ver (4)
+			READ_LONG   0x08 gsia_nameref
+			READ_STRREF 0x08 gsia_nametxt
+			READ_SHORT  0x26 gsia_hp
+			READ_SSHORT 0x48 gsia_ac
+			READ_SBYTE  0x52 gsia_thc
+			READ_BYTE   0x53 gsia_apr
+			READ_BYTE   0x234 gsia_lvl
+			READ_BYTE   0x238 gsia_str
+			READ_BYTE   0x23a gsia_int
+			READ_BYTE   0x23b gsia_wis
+			READ_BYTE   0x23c gsia_dex
+			READ_BYTE   0x23d gsia_con
+			READ_BYTE   0x23e gsia_cha
+			READ_BYTE   0x54 gsia_sdea
+			READ_BYTE   0x55 gsia_swan
+			READ_BYTE   0x56 gsia_spol
+			READ_BYTE   0x57 gsia_sbre
+			READ_BYTE   0x58 gsia_sspe
+			READ_SBYTE  0x59 gsia_fir
+			READ_SBYTE  0x5a gsia_col
+			READ_SBYTE  0x5b gsia_ele
+			READ_SBYTE  0x5c gsia_aci
+			READ_SBYTE  0x5d gsia_mag
+			READ_SBYTE  0x5e gsia_mfi
+			READ_SBYTE  0x5f gsia_mco
+			READ_SBYTE  0x60 gsia_sla
+			READ_SBYTE  0x61 gsia_cru
+			READ_SBYTE  0x62 gsia_pie
+			READ_SBYTE  0x63 gsia_mis
+			// 阵营字节的偏移随 CRE 版本变（V9 = 0x2e3，V1.x = 0x27b）；认不出版本就按 0x27b 读，
+			// 映射表落不到就退回绝对中立 1106
+			SET gsia_alg = 1106
+			PATCH_IF ("%gsia_ver%" STRING_EQUAL_CASE "V9.0") BEGIN
+				READ_BYTE 0x2e3 gsia_alg
+			END ELSE BEGIN
+				READ_BYTE 0x27b gsia_alg
+			END
+			PATCH_IF (gsia_alg = 17) BEGIN SET gsia_alg = 1102 END
+			PATCH_IF (gsia_alg = 18) BEGIN SET gsia_alg = 1104 END
+			PATCH_IF (gsia_alg = 19) BEGIN SET gsia_alg = 1103 END
+			PATCH_IF (gsia_alg = 33) BEGIN SET gsia_alg = 1105 END
+			PATCH_IF (gsia_alg = 34) BEGIN SET gsia_alg = 1106 END
+			PATCH_IF (gsia_alg = 35) BEGIN SET gsia_alg = 1107 END
+			PATCH_IF (gsia_alg = 49) BEGIN SET gsia_alg = 1108 END
+			PATCH_IF (gsia_alg = 50) BEGIN SET gsia_alg = 1109 END
+			PATCH_IF (gsia_alg = 51) BEGIN SET gsia_alg = 1110 END
+		BUT_ONLY
+		ACTION_IF (gsia_nameref < 1) BEGIN
+			PRINT ~[gsConfigIA] 图鉴：跳过 烈焰之子（代表 CRE q6mc_ka 没有名字 strref）~
+			OUTER_SET gsia_skip = gsia_skip + 1
+		END ELSE BEGIN
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='Q6MC_KA',desc='%gsia_t25110101%',grp='%gsia_t25110084%',pic=57,img='RGDBST2'})--烈焰之子 [qin06mc]~
+			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
+			OUTER_SET gsia_total = gsia_total + 1
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 图鉴：跳过 烈焰之子（变体一个都不在游戏里）~
+		OUTER_SET gsia_skip = gsia_skip + 1
+	END
+	END
+	// qin06mc：未安装或 q6mc_kb 缺失时整条跳过
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6mc_kb.cre~ BEGIN
+
+	// ---- 338/339 逐风者的禁锢之颅｜火神宫·仆从｜1 变体 ----
+	OUTER_SPRINT gsia_best ~q6mc_kb~
+	OUTER_SET gsia_best_xp = 0
+	OUTER_SET gsia_best_found = 0
+	ACTION_FOR_EACH gsia_v IN ~q6mc_kb~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%gsia_v%.cre~ BEGIN
+			COPY_EXISTING ~%gsia_v%.cre~ ~override~ READ_LONG 0x14 gsia_vxp BUT_ONLY
+			// 第一个存在的变体先收下，之后只替换 XP 更大的（不用负数字面量，WeiDU 不认裸 -1）
+			ACTION_IF (gsia_best_found = 1) BEGIN
+				ACTION_IF (gsia_vxp > gsia_best_xp) BEGIN
+					OUTER_SPRINT gsia_best ~%gsia_v%~
+					OUTER_SET gsia_best_xp = gsia_vxp
+				END
+			END ELSE BEGIN
+				OUTER_SPRINT gsia_best ~%gsia_v%~
+				OUTER_SET gsia_best_xp = gsia_vxp
+				OUTER_SET gsia_best_found = 1
+			END
+		END
+	END
+	ACTION_IF (gsia_best_found = 1) BEGIN
+		COPY_EXISTING ~%gsia_best%.cre~ ~override~
+			READ_ASCII  0x04 gsia_ver (4)
+			READ_LONG   0x08 gsia_nameref
+			READ_STRREF 0x08 gsia_nametxt
+			READ_SHORT  0x26 gsia_hp
+			READ_SSHORT 0x48 gsia_ac
+			READ_SBYTE  0x52 gsia_thc
+			READ_BYTE   0x53 gsia_apr
+			READ_BYTE   0x234 gsia_lvl
+			READ_BYTE   0x238 gsia_str
+			READ_BYTE   0x23a gsia_int
+			READ_BYTE   0x23b gsia_wis
+			READ_BYTE   0x23c gsia_dex
+			READ_BYTE   0x23d gsia_con
+			READ_BYTE   0x23e gsia_cha
+			READ_BYTE   0x54 gsia_sdea
+			READ_BYTE   0x55 gsia_swan
+			READ_BYTE   0x56 gsia_spol
+			READ_BYTE   0x57 gsia_sbre
+			READ_BYTE   0x58 gsia_sspe
+			READ_SBYTE  0x59 gsia_fir
+			READ_SBYTE  0x5a gsia_col
+			READ_SBYTE  0x5b gsia_ele
+			READ_SBYTE  0x5c gsia_aci
+			READ_SBYTE  0x5d gsia_mag
+			READ_SBYTE  0x5e gsia_mfi
+			READ_SBYTE  0x5f gsia_mco
+			READ_SBYTE  0x60 gsia_sla
+			READ_SBYTE  0x61 gsia_cru
+			READ_SBYTE  0x62 gsia_pie
+			READ_SBYTE  0x63 gsia_mis
+			// 阵营字节的偏移随 CRE 版本变（V9 = 0x2e3，V1.x = 0x27b）；认不出版本就按 0x27b 读，
+			// 映射表落不到就退回绝对中立 1106
+			SET gsia_alg = 1106
+			PATCH_IF ("%gsia_ver%" STRING_EQUAL_CASE "V9.0") BEGIN
+				READ_BYTE 0x2e3 gsia_alg
+			END ELSE BEGIN
+				READ_BYTE 0x27b gsia_alg
+			END
+			PATCH_IF (gsia_alg = 17) BEGIN SET gsia_alg = 1102 END
+			PATCH_IF (gsia_alg = 18) BEGIN SET gsia_alg = 1104 END
+			PATCH_IF (gsia_alg = 19) BEGIN SET gsia_alg = 1103 END
+			PATCH_IF (gsia_alg = 33) BEGIN SET gsia_alg = 1105 END
+			PATCH_IF (gsia_alg = 34) BEGIN SET gsia_alg = 1106 END
+			PATCH_IF (gsia_alg = 35) BEGIN SET gsia_alg = 1107 END
+			PATCH_IF (gsia_alg = 49) BEGIN SET gsia_alg = 1108 END
+			PATCH_IF (gsia_alg = 50) BEGIN SET gsia_alg = 1109 END
+			PATCH_IF (gsia_alg = 51) BEGIN SET gsia_alg = 1110 END
+		BUT_ONLY
+		ACTION_IF (gsia_nameref < 1) BEGIN
+			PRINT ~[gsConfigIA] 图鉴：跳过 逐风者的禁锢之颅（代表 CRE q6mc_kb 没有名字 strref）~
+			OUTER_SET gsia_skip = gsia_skip + 1
+		END ELSE BEGIN
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='Q6MC_KB',desc='%gsia_t25110102%',grp='%gsia_t25110084%',pic=172,img='RGDBST2'})--逐风者的禁锢之颅 [qin06mc]~
+			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
+			OUTER_SET gsia_total = gsia_total + 1
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 图鉴：跳过 逐风者的禁锢之颅（变体一个都不在游戏里）~
+		OUTER_SET gsia_skip = gsia_skip + 1
+	END
+	END
+	// qin06mc：未安装或 q6mc_l1a 缺失时整条跳过
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6mc_l1a.cre~ BEGIN
+
+	// ---- 339/339 贵族风巨灵｜火神宫·仆从｜1 变体 ----
+	OUTER_SPRINT gsia_best ~q6mc_l1a~
+	OUTER_SET gsia_best_xp = 0
+	OUTER_SET gsia_best_found = 0
+	ACTION_FOR_EACH gsia_v IN ~q6mc_l1a~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%gsia_v%.cre~ BEGIN
+			COPY_EXISTING ~%gsia_v%.cre~ ~override~ READ_LONG 0x14 gsia_vxp BUT_ONLY
+			// 第一个存在的变体先收下，之后只替换 XP 更大的（不用负数字面量，WeiDU 不认裸 -1）
+			ACTION_IF (gsia_best_found = 1) BEGIN
+				ACTION_IF (gsia_vxp > gsia_best_xp) BEGIN
+					OUTER_SPRINT gsia_best ~%gsia_v%~
+					OUTER_SET gsia_best_xp = gsia_vxp
+				END
+			END ELSE BEGIN
+				OUTER_SPRINT gsia_best ~%gsia_v%~
+				OUTER_SET gsia_best_xp = gsia_vxp
+				OUTER_SET gsia_best_found = 1
+			END
+		END
+	END
+	ACTION_IF (gsia_best_found = 1) BEGIN
+		COPY_EXISTING ~%gsia_best%.cre~ ~override~
+			READ_ASCII  0x04 gsia_ver (4)
+			READ_LONG   0x08 gsia_nameref
+			READ_STRREF 0x08 gsia_nametxt
+			READ_SHORT  0x26 gsia_hp
+			READ_SSHORT 0x48 gsia_ac
+			READ_SBYTE  0x52 gsia_thc
+			READ_BYTE   0x53 gsia_apr
+			READ_BYTE   0x234 gsia_lvl
+			READ_BYTE   0x238 gsia_str
+			READ_BYTE   0x23a gsia_int
+			READ_BYTE   0x23b gsia_wis
+			READ_BYTE   0x23c gsia_dex
+			READ_BYTE   0x23d gsia_con
+			READ_BYTE   0x23e gsia_cha
+			READ_BYTE   0x54 gsia_sdea
+			READ_BYTE   0x55 gsia_swan
+			READ_BYTE   0x56 gsia_spol
+			READ_BYTE   0x57 gsia_sbre
+			READ_BYTE   0x58 gsia_sspe
+			READ_SBYTE  0x59 gsia_fir
+			READ_SBYTE  0x5a gsia_col
+			READ_SBYTE  0x5b gsia_ele
+			READ_SBYTE  0x5c gsia_aci
+			READ_SBYTE  0x5d gsia_mag
+			READ_SBYTE  0x5e gsia_mfi
+			READ_SBYTE  0x5f gsia_mco
+			READ_SBYTE  0x60 gsia_sla
+			READ_SBYTE  0x61 gsia_cru
+			READ_SBYTE  0x62 gsia_pie
+			READ_SBYTE  0x63 gsia_mis
+			// 阵营字节的偏移随 CRE 版本变（V9 = 0x2e3，V1.x = 0x27b）；认不出版本就按 0x27b 读，
+			// 映射表落不到就退回绝对中立 1106
+			SET gsia_alg = 1106
+			PATCH_IF ("%gsia_ver%" STRING_EQUAL_CASE "V9.0") BEGIN
+				READ_BYTE 0x2e3 gsia_alg
+			END ELSE BEGIN
+				READ_BYTE 0x27b gsia_alg
+			END
+			PATCH_IF (gsia_alg = 17) BEGIN SET gsia_alg = 1102 END
+			PATCH_IF (gsia_alg = 18) BEGIN SET gsia_alg = 1104 END
+			PATCH_IF (gsia_alg = 19) BEGIN SET gsia_alg = 1103 END
+			PATCH_IF (gsia_alg = 33) BEGIN SET gsia_alg = 1105 END
+			PATCH_IF (gsia_alg = 34) BEGIN SET gsia_alg = 1106 END
+			PATCH_IF (gsia_alg = 35) BEGIN SET gsia_alg = 1107 END
+			PATCH_IF (gsia_alg = 49) BEGIN SET gsia_alg = 1108 END
+			PATCH_IF (gsia_alg = 50) BEGIN SET gsia_alg = 1109 END
+			PATCH_IF (gsia_alg = 51) BEGIN SET gsia_alg = 1110 END
+		BUT_ONLY
+		ACTION_IF (gsia_nameref < 1) BEGIN
+			PRINT ~[gsConfigIA] 图鉴：跳过 贵族风巨灵（代表 CRE q6mc_l1a 没有名字 strref）~
+			OUTER_SET gsia_skip = gsia_skip + 1
+		END ELSE BEGIN
+			OUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%},res={fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%},sav={dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%},cre='Q6MC_L1A',desc='%gsia_t25110103%',grp='%gsia_t25110084%',pic=41,img='RGDBST2'})--贵族风巨灵 [qin06mc]~
+			APPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
+			OUTER_SET gsia_total = gsia_total + 1
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 图鉴：跳过 贵族风巨灵（变体一个都不在游戏里）~
+		OUTER_SET gsia_skip = gsia_skip + 1
+	END
 	END
 
 	PRINT ~[gsConfigIA] IA 图鉴：写入 %gsia_total% 条，跳过 %gsia_skip% 条~
