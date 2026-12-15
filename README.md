@@ -30,6 +30,11 @@ WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
   改内容只改 CSV 再跑 `scripts/gen_ia_bestiary_tph.py`。
 - **增量升级**（组件 2）：目前只有占位单元 `u001_placeholder`。
 
+**计划中的 b 关卡**：把 IA Rebalance（IATweaks）里「任务线对任意主角开放」的那部分重做进 b，
+分两层——b1 拆职业类门槛（吉普赛 / 利马克 / 微光 / 善恶丑，含修掉「放行任务但没收奖励」的遗留），
+b2 开 kit 专属大线（死灵法的 The Old Ones、浪人的 The Ancient Secret）。范围、门槛清单与实施纪律见
+[docs/iatweaks-port.md](docs/iatweaks-port.md)。
+
 图鉴的描述策略（哪些沿用原版、哪些自写、弱点怎么核）与物品削弱的实现细节见
 [docs/architecture.md](docs/architecture.md) 的对应小节。
 

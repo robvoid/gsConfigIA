@@ -24,7 +24,8 @@
 ├── LICENSE
 ├── .gitattributes /.gitignore
 ├── docs/
-│   └── architecture.md
+│   ├── architecture.md
+│   └── iatweaks-port.md       # b 关卡（任务线解禁）的移植方案，见文末
 └── gsConfigIA/             # ← mod 本体，整个目录拷进游戏目录
     ├── gsConfigIA.tp2      # 入口：两个组件 + 前置条件
     ├── lib/
@@ -294,6 +295,22 @@ SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓�
 
 只有在还没发布、标记尚未产生时才改 `components/base/*.tpa`。基础部分一旦发布就视为冻结；
 后续所有演化都走升级单元。
+
+## 计划：b 关卡（IATweaks 任务线解禁）
+
+`components/base/b_areas.tpa` 的设计稿写在 [iatweaks-port.md](iatweaks-port.md)：把 IA Rebalance
+里「任务线对任意主角开放」的部分重做进 b，并补上游没做到的。分两层，可分别上线：
+
+- **b1 职业泛化**：拆掉吉普赛 / 利马克 / 微光 / 善恶丑的职业类门槛，并补上上游没做的
+  奖励侧缺口（`BALDUR`/`BALDUR25` 里非游侠收走任务物品那几段）。上游的 302/303 已经分别
+  处理了掉落与部分锻造，方案里核对过分工。
+- **b2 kit 专属大线**：《The Old Ones》（死灵法）与《The Ancient Secret of Suldanesselar》
+  （浪人）——上游明确没做，需要 BCS + DLG + 物品三处一起改。
+- **据点单元（待定，见方案 1.5）**：IA 的「扩展法师据点」只看职业、不看据点归属；上游 303
+  对球体熔炉的替换只生效了 2 块（另 9 块模式写错没匹配），非法师至今无法启动学徒/熔炉链。
+
+b1 直接写进 `b_areas.tpa`；若 b1 先发布（`base.mrk` 已产生），b2 与据点单元必须改为
+`components/upgrade/uNNN_*.tpa`。
 
 ## 已知边界
 
