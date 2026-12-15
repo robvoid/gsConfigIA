@@ -131,7 +131,7 @@ BODY_TMPL = u"""
 \t\t\tPRINT ~[gsConfigIA] 图鉴：跳过 {name}（代表 CRE {resref} 没有名字 strref）~
 \t\t\tOUTER_SET gsia_skip = gsia_skip + 1
 \t\tEND ELSE BEGIN
-\t\t\tOUTER_TEXT_SPRINT gsia_line ~table.insert(rgBeasts2,{{name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={{str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%}},res={{fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%}},sav={{dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%}},cre='{resref_u}',desc='{desc}',grp='{grp}',pic={pic},img='RGDBST2'}})--{name}~
+\t\t\tOUTER_TEXT_SPRINT gsia_line ~{insert_line}~
 \t\t\tAPPEND ~M_RGBST1.lua~ ~%gsia_line%~ KEEP_CRLF
 \t\t\tOUTER_SET gsia_total = gsia_total + 1
 \t\tEND
@@ -140,6 +140,13 @@ BODY_TMPL = u"""
 \t\tOUTER_SET gsia_skip = gsia_skip + 1
 \tEND
 """
+
+# table.insert 行模板：{stats_fields} 是数值部分，{extra_fields} 是 desc/grp/pic 部分
+STATS_FIELDS = u"name=%gsia_nameref%,xp=%gsia_best_xp%,lvl=%gsia_lvl%,hp=%gsia_hp%,ac=%gsia_ac%,thc=%gsia_thc%,apr=%gsia_apr%,alg=%gsia_alg%,abi={{str=%gsia_str%,dex=%gsia_dex%,con=%gsia_con%,int=%gsia_int%,wis=%gsia_wis%,cha=%gsia_cha%}},res={{fir=%gsia_fir%,col=%gsia_col%,ele=%gsia_ele%,aci=%gsia_aci%,mag=%gsia_mag%,mfi=%gsia_mfi%,mco=%gsia_mco%,mis=%gsia_mis%,sla=%gsia_sla%,pie=%gsia_pie%,cru=%gsia_cru%}},sav={{dea=%gsia_sdea%,bre=%gsia_sbre%,wan=%gsia_swan%,spe=%gsia_sspe%,pol=%gsia_spol%}},cre='{resref_u}'"
+# ia_new：带 desc/grp/pic
+INSERT_NEW = u"table.insert(rgBeasts2,{{" + STATS_FIELDS + u",desc='{desc}',grp='{grp}',pic={pic},img='RGDBST2'}})--{name}"
+# ia_override：不带 desc/grp/pic（保留 InfinityUI 原版字符串键）
+INSERT_OVERRIDE = u"table.insert(rgBeasts2,{{" + STATS_FIELDS + u",img='RGDBST2'}})--{name} [ia_override]"
 
 
 def read_rows():
@@ -167,6 +174,9 @@ def main():
     # ---- 1) 收集需要 SAY 的 @tra 引用（按首次出现顺序，输出稳定）----
     tra_refs = []
     for r in rows:
+        # ia_override 行 grp_ref/desc_ref 为空，跳过
+        if r.get("source", "ia_new").strip() == "ia_override":
+            continue
         for col in ("grp_ref", "desc_ref"):
             v = r[col].strip()
             if v.startswith("@") and v not in tra_refs:
@@ -184,20 +194,39 @@ def main():
             variants = [r["rep_resref"]]
         if r["rep_resref"].upper() not in [v.upper() for v in variants]:
             variants.insert(0, r["rep_resref"])
+        source = r.get("source", "ia_new").strip()
+        is_override = (source == "ia_override")
+        # 选 insert 行模板：ia_override 不写 desc/grp/pic
+        insert_line = INSERT_OVERRIDE if is_override else INSERT_NEW
+        # ia_new 需要解析 grp/desc 引用；ia_override 留空
+        if is_override:
+            desc_val = ""
+            grp_val = ""
+            pic_val = ""
+            grp_label = "[override]"
+        else:
+            desc_val = ref_bare(r["desc_ref"])
+            grp_val = ref_bare(r["grp_ref"])
+            pic_val = r["pic"]
+            grp_label = r["grp"]
         # 变体太多时 WEIDU 的 ACTION_FOR_EACH 列表会很长，但仍在一行内
         out.append(BODY_TMPL.format(
             idx=i,
             total=len(rows),
             name=r["name"],
-            grp_label=r["grp"],
+            grp_label=grp_label,
             nv=len(variants),
             first=variants[0],
             vars=u" ".join(u"~%s~" % v for v in variants),
             resref=r["rep_resref"],
             resref_u=r["rep_resref"].upper(),
-            desc=ref_bare(r["desc_ref"]),
-            grp=ref_bare(r["grp_ref"]),
-            pic=r["pic"],
+            insert_line=insert_line.format(
+                resref_u=r["rep_resref"].upper(),
+                desc=desc_val,
+                grp=grp_val,
+                pic=pic_val,
+                name=r["name"],
+            ),
         ))
 
     out.append(TAIL)

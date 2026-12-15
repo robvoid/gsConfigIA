@@ -1,157 +1,321 @@
-name,rep_resref,grp_ref,grp,desc_ref,pic,variants,note
-骷髅王,S!skelg5,RGG_UNDS,RGG_UNDS,15999,75,S!skelg1 S!skelg2 S!skelg3 S!skelg4 S!skelg5 S!skelg6 S!skelgr S!skelo1 S!skelo2 S!skelo3 S!skelo4 S!skelo5 S!skelo6 S!skelo7 S!skelo8 S!skelre S!sskelg S!sskelm,变体 18
-琥珀魔像,S!amber,@25110001,魔像·琥珀,@25110064,80,S!amber S!amber2 S!amber3 S!amber4 S!amberd S!ambere S!amberg S!amberl S!ambers S!samb01 S!samb02 S!samb03 S!samb08 S!samb09 S!samb10 S!samb11 S!samber,变体 17
-元素魔像,S!elego1,@25110002,魔像·元素,@25110040,57,S!elego1 S!elego2 S!elego3 S!elego4 S!elego5 S!elego6 S!elego7 S!elegob S!elegoe S!elegog S!elegoh S!elegol S!elegow S!elegra S!elegwi S!elernd,变体 16
-宝石魔像,S!gem,@25110003,魔像·宝石,@25110065,80,S!gem S!gem2 S!gem3 S!gemc S!gemg S!gemgy S!gemhel S!geml S!gemran S!gemrnd S!gems S!gemt S!gemw S!gemwi S!ggem S!roegol,变体 16
-钱币魔像,S!coin,@25110004,魔像·钱币,@25110070,80,S!coin S!coin2 S!coin3 S!coinb S!coinc S!coinco S!coing S!coingy S!coinhe S!coinra S!coins S!coinw S!coinwi S!coirnd S!gcoin,变体 15
-骷髅领主,S!skel,RGG_UNDS,RGG_UNDS,15999,75,S!skel S!skel2 S!skel3 S!skeld S!skell1 S!skell2 S!skell3 S!skell4 S!skell5 S!skelpp S!skelr2 S!skels S!skelsu,变体 13
-九命妖猫,S!cat1,RGG_ANIM,RGG_ANIM,RGB_CATS,20,S!cat1 S!cat2 S!cat3 S!cat4 S!cat5 S!cat6 S!cat7 S!cat8 S!cat9,变体 9
-痛苦的巫妖,S!glchra,@25110005,不死生物 高等·巫妖,RGB_LICH,258,S!glchra S!grlch1 S!grlch2 S!grlch3 S!grlch4 S!grlch5 S!grlch6 S!grlch7 S!grlch8,变体 9
-高等琥珀魔像,S!sgamb,@25110006,魔像·高等琥珀,@25110064,80,S!sgamb S!sgamb2 S!sgamb3 S!sgamb4 S!sgamb5 S!sgamb6 S!sgamb7 S!sgamb8 S!sgamb9,变体 9
-低声耳语的蜘蛛,S!spidwf,@25110007,蜘蛛,16000,156,S!spidpp S!spidwd S!spidwf S!spidwh S!spidwr S!spiwd2 S!spiwd3,变体 7
-鬼灵蜘蛛,S!senspi,@25110007,蜘蛛,16000,156,S!senspi S!spidbo S!spided S!spideg S!spideh S!spidet S!spidgr,变体 7
-吸血鬼长老,S!orvam,@25110008,不死生物 高等·吸血鬼,RGB_VAMP,177,S!masvam S!orvam S!srvam1 S!srvam2 S!srvam3 S!srvam4,变体 6
-纠缠符记魔像,S!twist1,@25110009,魔像·符记,@25110040,80,S!twist1 S!twist2 S!twist3 S!twist4 S!twist5 S!twist6,变体 6
-六臂蛇魔贵族,S!lady2,RGG_DEMO,RGG_DEMO,RGB_MARI,33,S!lady2 S!ladyde S!ladygy S!ladyhe S!ladyud,变体 5
-卢普·加鲁,S!loup01,RGG_LYCA,RGG_LYCA,RGB_WEWO,206,S!loup01 S!loup02 S!loup03 S!loup04 S!loup05,变体 5
-杀手首领,S!sqass2,@25110010,人类,@25110043,89,S!sqass2 S!sqass3 S!sqass4 S!sqass5 S!sqassa,变体 5
-硬木魔像,S!woogo1,@25110011,魔像·硬木,@25110066,80,S!woogo1 S!woogo2 S!woogo3 S!woogo4 S!woogol,变体 5
-超级魔像,S!ultgg1,@25110012,魔像·超级,@25110040,78,S!ultgg1 S!ultgg2 S!ultgoa S!ultgod S!ultgol,变体 5
-反-审判者,S!inqui1,@25110013,吉斯洋基,RGB_GITH,70,S!inqui1 S!inqui2 S!inqui3 S!inqui4,变体 4
-大型元素魔像,S!elegoa,@25110014,魔像·大型元素,@25110040,57,S!elegoa S!elegos S!gelego S!gelegs,变体 4
-暴虐的罗煞妖,S!rak2,@25110015,邪兽鬼,RGB_RAKS,133,S!rak2 S!rak2g S!rak2r S!rakgy2,变体 4
-杀手蜘蛛,S!spgrov,@25110007,蜘蛛,16000,156,S!spgrov S!spider S!spidr1 S!spidrh,变体 4
-深渊护卫,S!lady3,RGG_DEMO,RGG_DEMO,RGB_TANA,33,S!hlady3 S!lady3 S!lady4 S!lady5,变体 4
-火蜥蜴王子,S!salam,@25110016,火蜥蜴,RGB_SALA,140,S!salam S!salam2 S!salam3 S!salam4,变体 4
-罗煞妖贵族,S!nrak,@25110015,邪兽鬼,RGB_RAKS,133,S!nrak S!rak1 S!rak1s S!rakgyp,变体 4
-大型骨骸魔像,S!bongof,@25110017,魔像·骨骸,RGB_GOLB,189,S!bongof S!bongol S!bonrnd,变体 3
-巨魔贵族,S!ntrol2,@25110018,巨魔,RGB_TROL,164,S!ntrol2 S!ntroll S!ntrolr,变体 3
-异次元猎犬,S!phound,RGG_DEMO,RGG_DEMO,RGB_DOGG,42,S!phoun3 S!phound S!phounr,变体 3
-新腐粪怪,S!otyug2,@25110019,食腐怪,RGB_OTYU,132,S!otyug2 S!otyugd S!otyugh,变体 3
-费罗·甘,S!ferr01,@25110020,元素,RGB_ELEF,87,S!ferele S!ferr01 S!ferr02,变体 3
-阴影巫妖,S!sshad1,@25110005,不死生物 高等·巫妖,RGB_LICH,258,S!sshad1 S!sshad2 S!sshad3,变体 3
-骷髅督军,S!skelfi,RGG_UNDS,RGG_UNDS,15999,75,S!skelfi S!skelw2 S!skelwl,变体 3
-刺客协调员,S!rune3,@25110010,人类,@25110046,91,S!rune3 S!runef3,变体 2
-剑齿虎,S!smilsu,RGG_ANIM,RGG_ANIM,RGB_CATS,20,S!smilsu S!ssmil,变体 2
-吸血鬼宠姬,S!nevm1,@25110008,不死生物 高等·吸血鬼,RGB_VAMP,177,S!nevm1 S!vamwis,变体 2
-吸血鬼领主,S!mfvamp,@25110008,不死生物 高等·吸血鬼,RGB_VAMP,177,S!mfvamp S!vlord,变体 2
-土巨怪长老,S!umbhu2,@25110021,土巨怪,RGB_UMBE,167,S!umbhu2 S!umbhul,变体 2
-奴隶幽灵,S!slasp1,RGG_UNDP,RGG_UNDP,RGB_SHAW,171,S!slasp1 S!slasp2,变体 2
-寇涛鱼人公爵,S!kuodu2,@25110022,寇涛鱼人,RGB_KUOT,109,S!kuodu2 S!kuoduk,变体 2
-幼年狼人,S!lwer01,RGG_LYCA,RGG_LYCA,RGB_WEWO,206,S!lwer01 S!lwer02,变体 2
-幽灵蜘蛛,S!spid2h,@25110007,蜘蛛,16000,156,S!spid2h S!spide2,变体 2
-暗影,S!shado2,RGG_UNDP,RGG_UNDP,RGB_SHAW,145,S!shado2 S!shadow,变体 2
-次阶原力,S!force1,@25110010,人类,RGB_SOLD,258,S!force1 S!force2,变体 2
-死亡领主,S!minhel,RGG_DEMO,RGG_DEMO,RGB_DKNI,30,S!minhel S!minion,变体 2
-火巨灵贵族,S!efreet,@25110023,巨灵,RGB_EFRE,40,S!efree2 S!efreet,变体 2
-狂热者幽灵,S!belgua,RGG_UNDP,RGG_UNDP,RGB_SHAW,171,S!belgua S!cangua,变体 2
-王座守卫,S!smtg1,RGG_UNDS,RGG_UNDS,15999,190,S!smtg1 S!smtg2,变体 2
-王牌刺客,S!rune2,@25110010,人类,@25110045,61,S!rune2 S!runef2,变体 2
-精华魔像,S!smgol1,@25110024,魔像·精华,@25110040,80,S!smgol1 S!smgol2,变体 2
-蛛网魔像,S!sencoi,@25110025,魔像·蛛网,@25110068,80,S!sencoi S!sengem,变体 2
-送葬者,S!sund01,RGG_UNDP,RGG_UNDP,RGB_SHAW,171,S!sund01 S!sund02,变体 2
-镜-影魔,S!shadm1,RGG_UNDP,RGG_UNDP,RGB_SHAW,145,S!shadm1 S!shadmi,变体 2
-镜-毒蛇,S!vipmi1,@25110026,蛇,RGB_SNAK,150,S!vipmi1 S!vipmir,变体 2
-镜子大师,S!mom,@25110010,人类,@25110054,236,S!mom S!momd,变体 2
-高等吸血鬼,S!vamemr,@25110008,不死生物 高等·吸血鬼,RGB_VAMP,177,S!vamemi S!vamemr,变体 2
-仙黛的宠物,S!senpet,@25110027,动物,RGB_CATS,20,S!senpet,变体 1
-伊尔可汗的祖先,S!ancest,@25110010,人类,@25110061,89,S!ancest,变体 1
-克里斯托弗·安伯维尔,S!schri,RGG_UNDG,RGG_UNDG,RGB_LICH,258,S!schri,变体 1
-刺客,S!slassa,@25110010,人类,@25110044,97,S!slassa,变体 1
-反-游侠,S!mircha,@25110010,人类,@25110058,89,S!mircha,变体 1
-变种眼镜蛇,S!vipe2,@25110026,蛇,RGB_SNAK,150,S!vipe2,变体 1
-叛军,S!vilmag,@25110028,沙华鱼人,RGB_SAHU,136,S!vilmag,变体 1
-图书馆管理员,s!libmag,@25110010,人类,@25110053,61,s!libmag,变体 1
-圣者,S!avatar,@25110010,人类,@25110055,89,S!avatar,变体 1
-地穴女王,S!crypt,RGG_UNDG,RGG_UNDG,RGB_VAMP,177,S!crypt,变体 1
-城堡毒蛇,S!kpvipe,@25110026,蛇,RGB_SNAK,150,S!kpvipe,变体 1
-墨尔本·安伯维尔,S!smelb,RGG_UNDG,RGG_UNDG,RGB_LICH,258,S!smelb,变体 1
-大主教卡祖尔,S!kazuul,RGG_BOSS,RGG_BOSS,RGB_BOSS,130,S!kazuul,变体 1
-大祭司怒龙迦,S!nulong,@25110010,人类,@25110056,258,S!nulong,变体 1
-大蛇人,S!yuansu,@25110042,蛇人,RGB_YUAN,219,S!yuansu,变体 1
-奴隶魔像,S!slave,@25110029,魔像·奴隶,@25110071,80,S!slave,变体 1
-姆拉,S!mlar,@25110013,吉斯洋基,RGB_GITH,70,S!mlar,变体 1
-守护者鬼魂,S!gghost,RGG_UNDP,RGG_UNDP,RGB_SHAW,171,S!gghost,变体 1
-安德里亚斯·安伯维尔,S!sandri,RGG_UNDG,RGG_UNDG,RGB_LICH,258,S!sandri,变体 1
-对阴影痴迷的人,S!shados,@25110010,人类,@25110062,145,S!shados,变体 1
-小型血妖,S!lvarg,RGG_DEMO,RGG_DEMO,RGB_TANA,188,S!lvarg,变体 1
-工会会长,S!rune1,@25110010,人类,@25110047,89,S!rune1,变体 1
-巨型眼镜蛇,S!vipe3,@25110026,蛇,RGB_SNAK,150,S!vipe3,变体 1
-巨魔之王,S!trollk,@25110018,巨魔,RGB_TROL,164,S!trollk,变体 1
-巨魔王后,S!trollq,@25110018,巨魔,RGB_TROL,164,S!trollq,变体 1
-幻影吸血鬼,S!illvam,@25110008,不死生物 高等·吸血鬼,RGB_VAMP,177,S!illvam,变体 1
-幻影魔像,S!illgol,@25110030,魔像·幻影,@25110040,80,S!illgol,变体 1
-幻术师,S!illusi,@25110010,人类,@25110050,91,S!illusi,变体 1
-弗朗西斯·安伯维尔,S!sfran,RGG_UNDG,RGG_UNDG,RGB_LICH,258,S!sfran,变体 1
-弱等琥珀魔像,S!slamb1,@25110031,魔像·弱等琥珀,@25110064,80,S!slamb1,变体 1
-恶臭的老鼠,S!rat1,RGG_ANIM,RGG_ANIM,RGB_RATS,134,S!rat1,变体 1
-恶魔轰爆,S!dembom,RGG_DEMO,RGG_DEMO,RGB_TANA,29,S!dembom,变体 1
-有毒的老鼠,S!rat2,RGG_ANIM,RGG_ANIM,RGB_RATS,134,S!rat2,变体 1
-森蚺,S!anacsu,@25110026,蛇,RGB_SNAK,150,S!anacsu,变体 1
-次阶幽灵蜘蛛,S!spide3,RGG_UNDP,RGG_UNDP,RGB_SHAW,155,S!spide3,变体 1
-毒蛇女王,S!vipe1,@25110026,蛇,RGB_SNAK,150,S!vipe1,变体 1
-法师,S!samb04,@25110010,人类,@25110049,91,S!samb04,变体 1
-海蛇,S!sahvip,@25110026,蛇,RGB_SNAK,150,S!sahvip,变体 1
-混体雾魔,S!gormis,RGG_MIST,RGG_MIST,RGB_MIST,118,S!gormis,变体 1
-溺死的灵魂,S!drsoul,RGG_UNDP,RGG_UNDP,RGB_SHAW,171,S!drsoul,变体 1
-狂战士,S!samb05,@25110010,人类,@25110060,89,S!samb05,变体 1
-琥珀池,S!spool1,RGG_SLIM,RGG_SLIM,RGB_SLIM,149,S!spool1,变体 1
-白色狼人恶魔,S!dabwhi,RGG_DEMO,RGG_DEMO,RGB_TANA,23,S!dabwhi,变体 1
-神圣之卡苟斯,S!kargot,RGG_UNDG,RGG_UNDG,RGB_LICH,30,S!kargot,变体 1
-禁魔监狱的探子,S!gempp,@25110032,魔像·黏土,@25110069,80,S!gempp,变体 1
-福特斯库·安伯维尔,S!sfort,RGG_UNDG,RGG_UNDG,RGB_LICH,258,S!sfort,变体 1
-秘银魔像,S!mitgol,@25110033,魔像·秘银,@25110067,80,S!mitgol,变体 1
-突变毒鼠,S!srat1,RGG_ANIM,RGG_ANIM,RGB_RATS,134,S!srat1,变体 1
-精灵,S!samb06,@25110010,人类,RGB_ELVE,61,S!samb06,变体 1
-精英变形怪,S!dopple,@25110034,变形怪,RGB_DOPP,45,S!dopple,变体 1
-精英巨魔,S!trolsu,@25110018,巨魔,RGB_TROL,164,S!trolsu,变体 1
-精英异次元猎犬,S!phoun2,RGG_DEMO,RGG_DEMO,RGB_DOGG,20,S!phoun2,变体 1
-精英霓吸雾,S!nishru,RGG_MIST,RGG_MIST,RGB_MIST,118,S!nishru,变体 1
-纠缠符记精英刺客,S!tanthf,@25110010,人类,@25110048,97,S!tanthf,变体 1
-红色狼人恶魔,S!dabred,RGG_DEMO,RGG_DEMO,RGB_TANA,23,S!dabred,变体 1
-终结者,S!demarc,RGG_BOSS,RGG_BOSS,RGB_BOSS,89,S!demarc,变体 1
-绿色巨龙,S!draggr,@25110035,龙,RGB_DRAG,214,S!draggr,变体 1
-绿色狼人恶魔,S!dabgre,RGG_DEMO,RGG_DEMO,RGB_TANA,23,S!dabgre,变体 1
-罗斯梵克,S!rozvan,RGG_UNDG,RGG_UNDG,RGB_LICH,181,S!rozvan,变体 1
-胡拉克尼尔,S!hrack,@25110013,吉斯洋基,RGB_GITH,70,S!hrack,变体 1
-莱斯利·安伯维尔,S!slesl,RGG_UNDG,RGG_UNDG,RGB_LICH,258,S!slesl,变体 1
-蒸气元素王子,S!elemmu,@25110020,元素,RGB_ELEA,55,S!elemmu,变体 1
-蓝色狼人恶魔,S!dabblu,RGG_DEMO,RGG_DEMO,RGB_TANA,23,S!dabblu,变体 1
-被控制的圣武士,S!dompal,@25110010,人类,@25110057,89,S!dompal,变体 1
-被控制的游侠,S!domran,@25110010,人类,@25110057,89,S!domran,变体 1
-贝尔查瑞斯克,S!belch,RGG_DEMO,RGG_DEMO,@25110073,25,S!belch,变体 1
-贾格杜,S!jagdu,@25110036,地精,RGB_GOBL,73,S!jagdu,变体 1
-远古巫妖,S!mflich,@25110005,不死生物 高等·巫妖,RGB_LICH,258,S!mflich,变体 1
-远古法师,S!weagua,@25110010,人类,@25110052,61,S!weagua,变体 1
-远古祭司,S!roec01,RGG_UNDS,RGG_UNDS,15999,190,S!roec01,变体 1
-远古魔像,S!crogua,@25110037,魔像·远古,@25110040,57,S!crogua,变体 1
-镜-勇士,S!mirrng,@25110010,人类,@25110059,89,S!mirrng,变体 1
-镜-幽灵蜘蛛,S!spidmi,RGG_UNDP,RGG_UNDP,RGB_SHAW,156,S!spidmi,变体 1
-镜-微语蜘蛛,S!spidwm,@25110007,蜘蛛,16000,156,S!spidwm,变体 1
-镜-风元素大师,S!windmi,@25110020,元素,RGB_ELEA,55,S!windmi,变体 1
-镜-骷髅王,S!skelmi,RGG_UNDS,RGG_UNDS,15999,190,S!skelmi,变体 1
-镜-魔像,S!gelem1,@25110038,魔像·镜,@25110040,57,S!gelem1,变体 1
-附魔师,S!enchan,@25110010,人类,@25110051,91,S!enchan,变体 1
-风元素大师,S!windm1,@25110020,元素,RGB_ELEA,55,S!windm1,变体 1
-飞头蛮,S!varg,RGG_DEMO,RGG_DEMO,RGB_TANA,188,S!varg,变体 1
-高等纠缠符记魔像,S!gtwist,@25110009,魔像·符记,@25110040,80,S!gtwist,变体 1
-高等龙巫妖,S!slawr2,@25110039,不死生物 高等·龙巫妖,@25110041,47,S!slawr2,变体 1
-魅影杀手,S!killer,@25110010,人类,@25110063,118,S!killer,变体 1
-魔符刺客,S!samb07,@25110010,人类,@25110048,97,S!samb07,变体 1
-黑色狼人恶魔,S!dabbla,RGG_DEMO,RGG_DEMO,RGB_TANA,23,S!dabbla,变体 1
-龙巫妖,S!dracol,@25110039,不死生物 高等·龙巫妖,@25110041,239,S!dracol,变体 1
-奥库斯,S!orcus,RGG_BOSS,RGG_BOSS,@25110072,25,S!orcus,变体 1
-恶魔亲王,S!demgod,RGG_BOSS,RGG_BOSS,@25110075,25,S!demgod,变体 1
-奇才利麦克,S!limak,RGG_BOSS,RGG_BOSS,@25110076,61,S!limak,变体 1
-蜘蛛女王,S!spideq,RGG_BOSS,RGG_BOSS,@25110077,156,S!spideq,变体 1
-德拉古·费若斯,S!dracof,RGG_BOSS,RGG_BOSS,@25110078,214,S!dracof,变体 1
-恶魔领主,S!dlord,RGG_BOSS,RGG_BOSS,@25110079,25,S!dlord,变体 1
-纠缠符记刺客会老爹,S!runef,RGG_BOSS,RGG_BOSS,@25110080,89,S!runef,变体 1
-图书管理员,S!bolich,RGG_BOSS,RGG_BOSS,@25110081,258,S!bolich,变体 1
-皮革魔像,S!sleat1,@25110074,魔像·皮革,@25110082,80,S!sleat1 S!sleat2 S!sleat3 S!sleat4 S!sleat5,变体 5
-罗煞妖王子,S!rakp,@25110015,邪兽鬼,RGB_RAKS,133,S!rakp,变体 1
-劳伦斯·安伯维尔,S!slawr1,RGG_UNDG,RGG_UNDG,RGB_LICH,258,S!slawr1,变体 1
-剑齿虎首领,S!smiede,RGG_ANIM,RGG_ANIM,RGB_CATS,20,S!smiede,变体 1
-高等巨灵,S!swish1,@25110023,巨灵,RGB_DJIN,41,S!swish1,变体 1
-奇怪的生物,S!tanncr,@25110034,变形怪,RGB_DOPP,44,S!tanncr,变体 1
-蜘蛛贵族,S!spidsu,@25110007,蜘蛛,16000,156,S!spidsu,变体 1
+name,rep_resref,grp_ref,grp,desc_ref,pic,variants,note,source
+骷髅王,S!skelg5,RGG_UNDS,RGG_UNDS,15999,75,S!skelg1 S!skelg2 S!skelg3 S!skelg4 S!skelg5 S!skelg6 S!skelgr S!skelo1 S!skelo2 S!skelo3 S!skelo4 S!skelo5 S!skelo6 S!skelo7 S!skelo8 S!skelre S!sskelg S!sskelm,变体 18,ia_new
+琥珀魔像,S!amber,@25110001,魔像·琥珀,@25110064,80,S!amber S!amber2 S!amber3 S!amber4 S!amberd S!ambere S!amberg S!amberl S!ambers S!samb01 S!samb02 S!samb03 S!samb08 S!samb09 S!samb10 S!samb11 S!samber,变体 17,ia_new
+元素魔像,S!elego1,@25110002,魔像·元素,@25110040,57,S!elego1 S!elego2 S!elego3 S!elego4 S!elego5 S!elego6 S!elego7 S!elegob S!elegoe S!elegog S!elegoh S!elegol S!elegow S!elegra S!elegwi S!elernd,变体 16,ia_new
+宝石魔像,S!gem,@25110003,魔像·宝石,@25110065,80,S!gem S!gem2 S!gem3 S!gemc S!gemg S!gemgy S!gemhel S!geml S!gemran S!gemrnd S!gems S!gemt S!gemw S!gemwi S!ggem S!roegol,变体 16,ia_new
+钱币魔像,S!coin,@25110004,魔像·钱币,@25110070,80,S!coin S!coin2 S!coin3 S!coinb S!coinc S!coinco S!coing S!coingy S!coinhe S!coinra S!coins S!coinw S!coinwi S!coirnd S!gcoin,变体 15,ia_new
+骷髅领主,S!skel,RGG_UNDS,RGG_UNDS,15999,75,S!skel S!skel2 S!skel3 S!skeld S!skell1 S!skell2 S!skell3 S!skell4 S!skell5 S!skelpp S!skelr2 S!skels S!skelsu,变体 13,ia_new
+九命妖猫,S!cat1,RGG_ANIM,RGG_ANIM,RGB_CATS,20,S!cat1 S!cat2 S!cat3 S!cat4 S!cat5 S!cat6 S!cat7 S!cat8 S!cat9,变体 9,ia_new
+痛苦的巫妖,S!glchra,@25110005,不死生物 高等·巫妖,RGB_LICH,258,S!glchra S!grlch1 S!grlch2 S!grlch3 S!grlch4 S!grlch5 S!grlch6 S!grlch7 S!grlch8,变体 9,ia_new
+高等琥珀魔像,S!sgamb,@25110006,魔像·高等琥珀,@25110064,80,S!sgamb S!sgamb2 S!sgamb3 S!sgamb4 S!sgamb5 S!sgamb6 S!sgamb7 S!sgamb8 S!sgamb9,变体 9,ia_new
+低声耳语的蜘蛛,S!spidwf,@25110007,蜘蛛,16000,156,S!spidpp S!spidwd S!spidwf S!spidwh S!spidwr S!spiwd2 S!spiwd3,变体 7,ia_new
+鬼灵蜘蛛,S!senspi,@25110007,蜘蛛,16000,156,S!senspi S!spidbo S!spided S!spideg S!spideh S!spidet S!spidgr,变体 7,ia_new
+吸血鬼长老,S!orvam,@25110008,不死生物 高等·吸血鬼,RGB_VAMP,177,S!masvam S!orvam S!srvam1 S!srvam2 S!srvam3 S!srvam4,变体 6,ia_new
+纠缠符记魔像,S!twist1,@25110009,魔像·符记,@25110040,80,S!twist1 S!twist2 S!twist3 S!twist4 S!twist5 S!twist6,变体 6,ia_new
+六臂蛇魔贵族,S!lady2,RGG_DEMO,RGG_DEMO,RGB_MARI,33,S!lady2 S!ladyde S!ladygy S!ladyhe S!ladyud,变体 5,ia_new
+卢普·加鲁,S!loup01,RGG_LYCA,RGG_LYCA,RGB_WEWO,206,S!loup01 S!loup02 S!loup03 S!loup04 S!loup05,变体 5,ia_new
+杀手首领,S!sqass2,@25110010,人类,@25110043,89,S!sqass2 S!sqass3 S!sqass4 S!sqass5 S!sqassa,变体 5,ia_new
+硬木魔像,S!woogo1,@25110011,魔像·硬木,@25110066,80,S!woogo1 S!woogo2 S!woogo3 S!woogo4 S!woogol,变体 5,ia_new
+超级魔像,S!ultgg1,@25110012,魔像·超级,@25110040,78,S!ultgg1 S!ultgg2 S!ultgoa S!ultgod S!ultgol,变体 5,ia_new
+反-审判者,S!inqui1,@25110013,吉斯洋基,RGB_GITH,70,S!inqui1 S!inqui2 S!inqui3 S!inqui4,变体 4,ia_new
+大型元素魔像,S!elegoa,@25110014,魔像·大型元素,@25110040,57,S!elegoa S!elegos S!gelego S!gelegs,变体 4,ia_new
+暴虐的罗煞妖,S!rak2,@25110015,邪兽鬼,RGB_RAKS,133,S!rak2 S!rak2g S!rak2r S!rakgy2,变体 4,ia_new
+杀手蜘蛛,S!spgrov,@25110007,蜘蛛,16000,156,S!spgrov S!spider S!spidr1 S!spidrh,变体 4,ia_new
+深渊护卫,S!lady3,RGG_DEMO,RGG_DEMO,RGB_TANA,33,S!hlady3 S!lady3 S!lady4 S!lady5,变体 4,ia_new
+火蜥蜴王子,S!salam,@25110016,火蜥蜴,RGB_SALA,140,S!salam S!salam2 S!salam3 S!salam4,变体 4,ia_new
+罗煞妖贵族,S!nrak,@25110015,邪兽鬼,RGB_RAKS,133,S!nrak S!rak1 S!rak1s S!rakgyp,变体 4,ia_new
+大型骨骸魔像,S!bongof,@25110017,魔像·骨骸,RGB_GOLB,189,S!bongof S!bongol S!bonrnd,变体 3,ia_new
+巨魔贵族,S!ntrol2,@25110018,巨魔,RGB_TROL,164,S!ntrol2 S!ntroll S!ntrolr,变体 3,ia_new
+异次元猎犬,S!phound,RGG_DEMO,RGG_DEMO,RGB_DOGG,42,S!phoun3 S!phound S!phounr,变体 3,ia_new
+新腐粪怪,S!otyug2,@25110019,食腐怪,RGB_OTYU,132,S!otyug2 S!otyugd S!otyugh,变体 3,ia_new
+费罗·甘,S!ferr01,@25110020,元素,RGB_ELEF,87,S!ferele S!ferr01 S!ferr02,变体 3,ia_new
+阴影巫妖,S!sshad1,@25110005,不死生物 高等·巫妖,RGB_LICH,258,S!sshad1 S!sshad2 S!sshad3,变体 3,ia_new
+骷髅督军,S!skelfi,RGG_UNDS,RGG_UNDS,15999,75,S!skelfi S!skelw2 S!skelwl,变体 3,ia_new
+刺客协调员,S!rune3,@25110010,人类,@25110046,91,S!rune3 S!runef3,变体 2,ia_new
+剑齿虎,S!smilsu,RGG_ANIM,RGG_ANIM,RGB_CATS,20,S!smilsu S!ssmil,变体 2,ia_new
+吸血鬼宠姬,S!nevm1,@25110008,不死生物 高等·吸血鬼,RGB_VAMP,177,S!nevm1 S!vamwis,变体 2,ia_new
+吸血鬼领主,S!mfvamp,@25110008,不死生物 高等·吸血鬼,RGB_VAMP,177,S!mfvamp S!vlord,变体 2,ia_new
+土巨怪长老,S!umbhu2,@25110021,土巨怪,RGB_UMBE,167,S!umbhu2 S!umbhul,变体 2,ia_new
+奴隶幽灵,S!slasp1,RGG_UNDP,RGG_UNDP,RGB_SHAW,171,S!slasp1 S!slasp2,变体 2,ia_new
+寇涛鱼人公爵,S!kuodu2,@25110022,寇涛鱼人,RGB_KUOT,109,S!kuodu2 S!kuoduk,变体 2,ia_new
+幼年狼人,S!lwer01,RGG_LYCA,RGG_LYCA,RGB_WEWO,206,S!lwer01 S!lwer02,变体 2,ia_new
+幽灵蜘蛛,S!spid2h,@25110007,蜘蛛,16000,156,S!spid2h S!spide2,变体 2,ia_new
+暗影,S!shado2,RGG_UNDP,RGG_UNDP,RGB_SHAW,145,S!shado2 S!shadow,变体 2,ia_new
+次阶原力,S!force1,@25110010,人类,RGB_SOLD,258,S!force1 S!force2,变体 2,ia_new
+死亡领主,S!minhel,RGG_DEMO,RGG_DEMO,RGB_DKNI,30,S!minhel S!minion,变体 2,ia_new
+火巨灵贵族,S!efreet,@25110023,巨灵,RGB_EFRE,40,S!efree2 S!efreet,变体 2,ia_new
+狂热者幽灵,S!belgua,RGG_UNDP,RGG_UNDP,RGB_SHAW,171,S!belgua S!cangua,变体 2,ia_new
+王座守卫,S!smtg1,RGG_UNDS,RGG_UNDS,15999,190,S!smtg1 S!smtg2,变体 2,ia_new
+王牌刺客,S!rune2,@25110010,人类,@25110045,61,S!rune2 S!runef2,变体 2,ia_new
+精华魔像,S!smgol1,@25110024,魔像·精华,@25110040,80,S!smgol1 S!smgol2,变体 2,ia_new
+蛛网魔像,S!sencoi,@25110025,魔像·蛛网,@25110068,80,S!sencoi S!sengem,变体 2,ia_new
+送葬者,S!sund01,RGG_UNDP,RGG_UNDP,RGB_SHAW,171,S!sund01 S!sund02,变体 2,ia_new
+镜-影魔,S!shadm1,RGG_UNDP,RGG_UNDP,RGB_SHAW,145,S!shadm1 S!shadmi,变体 2,ia_new
+镜-毒蛇,S!vipmi1,@25110026,蛇,RGB_SNAK,150,S!vipmi1 S!vipmir,变体 2,ia_new
+镜子大师,S!mom,@25110010,人类,@25110054,236,S!mom S!momd,变体 2,ia_new
+高等吸血鬼,S!vamemr,@25110008,不死生物 高等·吸血鬼,RGB_VAMP,177,S!vamemi S!vamemr,变体 2,ia_new
+仙黛的宠物,S!senpet,@25110027,动物,RGB_CATS,20,S!senpet,变体 1,ia_new
+伊尔可汗的祖先,S!ancest,@25110010,人类,@25110061,89,S!ancest,变体 1,ia_new
+克里斯托弗·安伯维尔,S!schri,RGG_UNDG,RGG_UNDG,RGB_LICH,258,S!schri,变体 1,ia_new
+刺客,S!slassa,@25110010,人类,@25110044,97,S!slassa,变体 1,ia_new
+反-游侠,S!mircha,@25110010,人类,@25110058,89,S!mircha,变体 1,ia_new
+变种眼镜蛇,S!vipe2,@25110026,蛇,RGB_SNAK,150,S!vipe2,变体 1,ia_new
+叛军,S!vilmag,@25110028,沙华鱼人,RGB_SAHU,136,S!vilmag,变体 1,ia_new
+图书馆管理员,s!libmag,@25110010,人类,@25110053,61,s!libmag,变体 1,ia_new
+圣者,S!avatar,@25110010,人类,@25110055,89,S!avatar,变体 1,ia_new
+地穴女王,S!crypt,RGG_UNDG,RGG_UNDG,RGB_VAMP,177,S!crypt,变体 1,ia_new
+城堡毒蛇,S!kpvipe,@25110026,蛇,RGB_SNAK,150,S!kpvipe,变体 1,ia_new
+墨尔本·安伯维尔,S!smelb,RGG_UNDG,RGG_UNDG,RGB_LICH,258,S!smelb,变体 1,ia_new
+大主教卡祖尔,S!kazuul,RGG_BOSS,RGG_BOSS,RGB_BOSS,130,S!kazuul,变体 1,ia_new
+大祭司怒龙迦,S!nulong,@25110010,人类,@25110056,258,S!nulong,变体 1,ia_new
+大蛇人,S!yuansu,@25110042,蛇人,RGB_YUAN,219,S!yuansu,变体 1,ia_new
+奴隶魔像,S!slave,@25110029,魔像·奴隶,@25110071,80,S!slave,变体 1,ia_new
+姆拉,S!mlar,@25110013,吉斯洋基,RGB_GITH,70,S!mlar,变体 1,ia_new
+守护者鬼魂,S!gghost,RGG_UNDP,RGG_UNDP,RGB_SHAW,171,S!gghost,变体 1,ia_new
+安德里亚斯·安伯维尔,S!sandri,RGG_UNDG,RGG_UNDG,RGB_LICH,258,S!sandri,变体 1,ia_new
+对阴影痴迷的人,S!shados,@25110010,人类,@25110062,145,S!shados,变体 1,ia_new
+小型血妖,S!lvarg,RGG_DEMO,RGG_DEMO,RGB_TANA,188,S!lvarg,变体 1,ia_new
+工会会长,S!rune1,@25110010,人类,@25110047,89,S!rune1,变体 1,ia_new
+巨型眼镜蛇,S!vipe3,@25110026,蛇,RGB_SNAK,150,S!vipe3,变体 1,ia_new
+巨魔之王,S!trollk,@25110018,巨魔,RGB_TROL,164,S!trollk,变体 1,ia_new
+巨魔王后,S!trollq,@25110018,巨魔,RGB_TROL,164,S!trollq,变体 1,ia_new
+幻影吸血鬼,S!illvam,@25110008,不死生物 高等·吸血鬼,RGB_VAMP,177,S!illvam,变体 1,ia_new
+幻影魔像,S!illgol,@25110030,魔像·幻影,@25110040,80,S!illgol,变体 1,ia_new
+幻术师,S!illusi,@25110010,人类,@25110050,91,S!illusi,变体 1,ia_new
+弗朗西斯·安伯维尔,S!sfran,RGG_UNDG,RGG_UNDG,RGB_LICH,258,S!sfran,变体 1,ia_new
+弱等琥珀魔像,S!slamb1,@25110031,魔像·弱等琥珀,@25110064,80,S!slamb1,变体 1,ia_new
+恶臭的老鼠,S!rat1,RGG_ANIM,RGG_ANIM,RGB_RATS,134,S!rat1,变体 1,ia_new
+恶魔轰爆,S!dembom,RGG_DEMO,RGG_DEMO,RGB_TANA,29,S!dembom,变体 1,ia_new
+有毒的老鼠,S!rat2,RGG_ANIM,RGG_ANIM,RGB_RATS,134,S!rat2,变体 1,ia_new
+森蚺,S!anacsu,@25110026,蛇,RGB_SNAK,150,S!anacsu,变体 1,ia_new
+次阶幽灵蜘蛛,S!spide3,RGG_UNDP,RGG_UNDP,RGB_SHAW,155,S!spide3,变体 1,ia_new
+毒蛇女王,S!vipe1,@25110026,蛇,RGB_SNAK,150,S!vipe1,变体 1,ia_new
+法师,S!samb04,@25110010,人类,@25110049,91,S!samb04,变体 1,ia_new
+海蛇,S!sahvip,@25110026,蛇,RGB_SNAK,150,S!sahvip,变体 1,ia_new
+混体雾魔,S!gormis,RGG_MIST,RGG_MIST,RGB_MIST,118,S!gormis,变体 1,ia_new
+溺死的灵魂,S!drsoul,RGG_UNDP,RGG_UNDP,RGB_SHAW,171,S!drsoul,变体 1,ia_new
+狂战士,S!samb05,@25110010,人类,@25110060,89,S!samb05,变体 1,ia_new
+琥珀池,S!spool1,RGG_SLIM,RGG_SLIM,RGB_SLIM,149,S!spool1,变体 1,ia_new
+白色狼人恶魔,S!dabwhi,RGG_DEMO,RGG_DEMO,RGB_TANA,23,S!dabwhi,变体 1,ia_new
+神圣之卡苟斯,S!kargot,RGG_UNDG,RGG_UNDG,RGB_LICH,30,S!kargot,变体 1,ia_new
+禁魔监狱的探子,S!gempp,@25110032,魔像·黏土,@25110069,80,S!gempp,变体 1,ia_new
+福特斯库·安伯维尔,S!sfort,RGG_UNDG,RGG_UNDG,RGB_LICH,258,S!sfort,变体 1,ia_new
+秘银魔像,S!mitgol,@25110033,魔像·秘银,@25110067,80,S!mitgol,变体 1,ia_new
+突变毒鼠,S!srat1,RGG_ANIM,RGG_ANIM,RGB_RATS,134,S!srat1,变体 1,ia_new
+精灵,S!samb06,@25110010,人类,RGB_ELVE,61,S!samb06,变体 1,ia_new
+精英变形怪,S!dopple,@25110034,变形怪,RGB_DOPP,45,S!dopple,变体 1,ia_new
+精英巨魔,S!trolsu,@25110018,巨魔,RGB_TROL,164,S!trolsu,变体 1,ia_new
+精英异次元猎犬,S!phoun2,RGG_DEMO,RGG_DEMO,RGB_DOGG,20,S!phoun2,变体 1,ia_new
+精英霓吸雾,S!nishru,RGG_MIST,RGG_MIST,RGB_MIST,118,S!nishru,变体 1,ia_new
+纠缠符记精英刺客,S!tanthf,@25110010,人类,@25110048,97,S!tanthf,变体 1,ia_new
+红色狼人恶魔,S!dabred,RGG_DEMO,RGG_DEMO,RGB_TANA,23,S!dabred,变体 1,ia_new
+终结者,S!demarc,RGG_BOSS,RGG_BOSS,RGB_BOSS,89,S!demarc,变体 1,ia_new
+绿色巨龙,S!draggr,@25110035,龙,RGB_DRAG,214,S!draggr,变体 1,ia_new
+绿色狼人恶魔,S!dabgre,RGG_DEMO,RGG_DEMO,RGB_TANA,23,S!dabgre,变体 1,ia_new
+罗斯梵克,S!rozvan,RGG_UNDG,RGG_UNDG,RGB_LICH,181,S!rozvan,变体 1,ia_new
+胡拉克尼尔,S!hrack,@25110013,吉斯洋基,RGB_GITH,70,S!hrack,变体 1,ia_new
+莱斯利·安伯维尔,S!slesl,RGG_UNDG,RGG_UNDG,RGB_LICH,258,S!slesl,变体 1,ia_new
+蒸气元素王子,S!elemmu,@25110020,元素,RGB_ELEA,55,S!elemmu,变体 1,ia_new
+蓝色狼人恶魔,S!dabblu,RGG_DEMO,RGG_DEMO,RGB_TANA,23,S!dabblu,变体 1,ia_new
+被控制的圣武士,S!dompal,@25110010,人类,@25110057,89,S!dompal,变体 1,ia_new
+被控制的游侠,S!domran,@25110010,人类,@25110057,89,S!domran,变体 1,ia_new
+贝尔查瑞斯克,S!belch,RGG_DEMO,RGG_DEMO,@25110073,25,S!belch,变体 1,ia_new
+贾格杜,S!jagdu,@25110036,地精,RGB_GOBL,73,S!jagdu,变体 1,ia_new
+远古巫妖,S!mflich,@25110005,不死生物 高等·巫妖,RGB_LICH,258,S!mflich,变体 1,ia_new
+远古法师,S!weagua,@25110010,人类,@25110052,61,S!weagua,变体 1,ia_new
+远古祭司,S!roec01,RGG_UNDS,RGG_UNDS,15999,190,S!roec01,变体 1,ia_new
+远古魔像,S!crogua,@25110037,魔像·远古,@25110040,57,S!crogua,变体 1,ia_new
+镜-勇士,S!mirrng,@25110010,人类,@25110059,89,S!mirrng,变体 1,ia_new
+镜-幽灵蜘蛛,S!spidmi,RGG_UNDP,RGG_UNDP,RGB_SHAW,156,S!spidmi,变体 1,ia_new
+镜-微语蜘蛛,S!spidwm,@25110007,蜘蛛,16000,156,S!spidwm,变体 1,ia_new
+镜-风元素大师,S!windmi,@25110020,元素,RGB_ELEA,55,S!windmi,变体 1,ia_new
+镜-骷髅王,S!skelmi,RGG_UNDS,RGG_UNDS,15999,190,S!skelmi,变体 1,ia_new
+镜-魔像,S!gelem1,@25110038,魔像·镜,@25110040,57,S!gelem1,变体 1,ia_new
+附魔师,S!enchan,@25110010,人类,@25110051,91,S!enchan,变体 1,ia_new
+风元素大师,S!windm1,@25110020,元素,RGB_ELEA,55,S!windm1,变体 1,ia_new
+飞头蛮,S!varg,RGG_DEMO,RGG_DEMO,RGB_TANA,188,S!varg,变体 1,ia_new
+高等纠缠符记魔像,S!gtwist,@25110009,魔像·符记,@25110040,80,S!gtwist,变体 1,ia_new
+高等龙巫妖,S!slawr2,@25110039,不死生物 高等·龙巫妖,@25110041,47,S!slawr2,变体 1,ia_new
+魅影杀手,S!killer,@25110010,人类,@25110063,118,S!killer,变体 1,ia_new
+魔符刺客,S!samb07,@25110010,人类,@25110048,97,S!samb07,变体 1,ia_new
+黑色狼人恶魔,S!dabbla,RGG_DEMO,RGG_DEMO,RGB_TANA,23,S!dabbla,变体 1,ia_new
+龙巫妖,S!dracol,@25110039,不死生物 高等·龙巫妖,@25110041,239,S!dracol,变体 1,ia_new
+奥库斯,S!orcus,RGG_BOSS,RGG_BOSS,@25110072,25,S!orcus,变体 1,ia_new
+恶魔亲王,S!demgod,RGG_BOSS,RGG_BOSS,@25110075,25,S!demgod,变体 1,ia_new
+奇才利麦克,S!limak,RGG_BOSS,RGG_BOSS,@25110076,61,S!limak,变体 1,ia_new
+蜘蛛女王,S!spideq,RGG_BOSS,RGG_BOSS,@25110077,156,S!spideq,变体 1,ia_new
+德拉古·费若斯,S!dracof,RGG_BOSS,RGG_BOSS,@25110078,214,S!dracof,变体 1,ia_new
+恶魔领主,S!dlord,RGG_BOSS,RGG_BOSS,@25110079,25,S!dlord,变体 1,ia_new
+纠缠符记刺客会老爹,S!runef,RGG_BOSS,RGG_BOSS,@25110080,89,S!runef,变体 1,ia_new
+图书管理员,S!bolich,RGG_BOSS,RGG_BOSS,@25110081,258,S!bolich,变体 1,ia_new
+皮革魔像,S!sleat1,@25110074,魔像·皮革,@25110082,80,S!sleat1 S!sleat2 S!sleat3 S!sleat4 S!sleat5,变体 5,ia_new
+罗煞妖王子,S!rakp,@25110015,邪兽鬼,RGB_RAKS,133,S!rakp,变体 1,ia_new
+劳伦斯·安伯维尔,S!slawr1,RGG_UNDG,RGG_UNDG,RGB_LICH,258,S!slawr1,变体 1,ia_new
+剑齿虎首领,S!smiede,RGG_ANIM,RGG_ANIM,RGB_CATS,20,S!smiede,变体 1,ia_new
+高等巨灵,S!swish1,@25110023,巨灵,RGB_DJIN,41,S!swish1,变体 1,ia_new
+奇怪的生物,S!tanncr,@25110034,变形怪,RGB_DOPP,44,S!tanncr,变体 1,ia_new
+蜘蛛贵族,S!spidsu,@25110007,蜘蛛,16000,156,S!spidsu,变体 1,ia_new
+ABISRED1,ABISRED1,,,,,ABISRED1,ia_override,ia_override
+ALUFIE01,ALUFIE01,,,,,ALUFIE01,ia_override,ia_override
+ANKHEG01,ANKHEG01,,,,,ANKHEG01,ia_override,ia_override
+BAZDRA02,BAZDRA02,,,,,BAZDRA02,ia_override,ia_override
+BEARBL,BEARBL,,,,,BEARBL,ia_override,ia_override
+BEARBR,BEARBR,,,,,BEARBR,ia_override,ia_override
+BEARCA01,BEARCA01,,,,,BEARCA01,ia_override,ia_override
+BEARGR,BEARGR,,,,,BEARGR,ia_override,ia_override
+BEARPO01,BEARPO01,,,,,BEARPO01,ia_override,ia_override
+BEHELD01,BEHELD01,,,,,BEHELD01,ia_override,ia_override
+BEHOLD01,BEHOLD01,,,,,BEHOLD01,ia_override,ia_override
+BHEYE,BHEYE,,,,,BHEYE,ia_override,ia_override
+C6BODHI,C6BODHI,,,,,C6BODHI,ia_override,ia_override
+C6VAMP01,C6VAMP01,,,,,C6VAMP01,ia_override,ia_override
+CARRIO,CARRIO,,,,,CARRIO,ia_override,ia_override
+CATJAG01,CATJAG01,,,,,CATJAG01,ia_override,ia_override
+CATTIG01,CATTIG01,,,,,CATTIG01,ia_override,ia_override
+CEFGT02,CEFGT02,,,,,CEFGT02,ia_override,ia_override
+CESKEL01,CESKEL01,,,,,CESKEL01,ia_override,ia_override
+CLGOL01,CLGOL01,,,,,CLGOL01,ia_override,ia_override
+COW,COW,,,,,COW,ia_override,ia_override
+COWENF1,COWENF1,,,,,COWENF1,ia_override,ia_override
+DEADDEM1,DEADDEM1,,,,,DEADDEM1,ia_override,ia_override
+DEATHKNI,DEATHKNI,,,,,DEATHKNI,ia_override,ia_override
+DEMBAL01,DEMBAL01,,,,,DEMBAL01,ia_override,ia_override
+DEMGLA01,DEMGLA01,,,,,DEMGLA01,ia_override,ia_override
+DEMILICH,DEMILICH,,,,,DEMILICH,ia_override,ia_override
+DEMLORD,DEMLORD,,,,,DEMLORD,ia_override,ia_override
+DEMMAU01,DEMMAU01,,,,,DEMMAU01,ia_override,ia_override
+DEMNAB01,DEMNAB01,,,,,DEMNAB01,ia_override,ia_override
+DEMOGOR2,DEMOGOR2,,,,,DEMOGOR2,ia_override,ia_override
+DEMOSUM1,DEMOSUM1,,,,,DEMOSUM1,ia_override,ia_override
+DEMPIT,DEMPIT,,,,,DEMPIT,ia_override,ia_override
+DEMPIT01,DEMPIT01,,,,,DEMPIT01,ia_override,ia_override
+DEMSUC01,DEMSUC01,,,,,DEMSUC01,ia_override,ia_override
+DERINY01,DERINY01,,,,,DERINY01,ia_override,ia_override
+DOGWIL01,DOGWIL01,,,,,DOGWIL01,ia_override,ia_override
+DRAGBLAC,DRAGBLAC,,,,,DRAGBLAC,ia_override,ia_override
+DRAGBLUE,DRAGBLUE,,,,,DRAGBLUE,ia_override,ia_override
+DROW07,DROW07,,,,,DROW07,ia_override,ia_override
+DUEGAU01,DUEGAU01,,,,,DUEGAU01,ia_override,ia_override
+ELAIRL01,ELAIRL01,,,,,ELAIRL01,ia_override,ia_override
+ELEARG01,ELEARG01,,,,,ELEARG01,ia_override,ia_override
+ELEARL01,ELEARL01,,,,,ELEARL01,ia_override,ia_override
+ELEOTY01,ELEOTY01,,,,,ELEOTY01,ia_override,ia_override
+ELETRO02,ELETRO02,,,,,ELETRO02,ia_override,ia_override
+ETTER01,ETTER01,,,,,ETTER01,ia_override,ia_override
+FIRKRA02,FIRKRA02,,,,,FIRKRA02,ia_override,ia_override
+FIRRAK02,FIRRAK02,,,,,FIRRAK02,ia_override,ia_override
+GENEFR01,GENEFR01,,,,,GENEFR01,ia_override,ia_override
+GIBBER01,GIBBER01,,,,,GIBBER01,ia_override,ia_override
+GIBMUT01,GIBMUT01,,,,,GIBMUT01,ia_override,ia_override
+GOLADA01,GOLADA01,,,,,GOLADA01,ia_override,ia_override
+GOLBRA01,GOLBRA01,,,,,GOLBRA01,ia_override,ia_override
+GOLFLE01,GOLFLE01,,,,,GOLFLE01,ia_override,ia_override
+GOLICE01,GOLICE01,,,,,GOLICE01,ia_override,ia_override
+GOLIRO01,GOLIRO01,,,,,GOLIRO01,ia_override,ia_override
+GOLJUG01,GOLJUG01,,,,,GOLJUG01,ia_override,ia_override
+GOLMAG01,GOLMAG01,,,,,GOLMAG01,ia_override,ia_override
+GOLSAN01,GOLSAN01,,,,,GOLSAN01,ia_override,ia_override
+GOLSTO01,GOLSTO01,,,,,GOLSTO01,ia_override,ia_override
+GORCAMB6,GORCAMB6,,,,,GORCAMB6,ia_override,ia_override
+GORDEM2,GORDEM2,,,,,GORDEM2,ia_override,ia_override
+GORMIND,GORMIND,,,,,GORMIND,ia_override,ia_override
+GORSAL,GORSAL,,,,,GORSAL,ia_override,ia_override
+GRVLCH01,GRVLCH01,,,,,GRVLCH01,ia_override,ia_override
+HGMAG01,HGMAG01,,,,,HGMAG01,ia_override,ia_override
+HGTRL01,HGTRL01,,,,,HGTRL01,ia_override,ia_override
+HGWAR02,HGWAR02,,,,,HGWAR02,ia_override,ia_override
+HLDEMI,HLDEMI,,,,,HLDEMI,ia_override,ia_override
+HLLICH,HLLICH,,,,,HLLICH,ia_override,ia_override
+HLSHADE,HLSHADE,,,,,HLSHADE,ia_override,ia_override
+HOBARC01,HOBARC01,,,,,HOBARC01,ia_override,ia_override
+HOBWAR01,HOBWAR01,,,,,HOBWAR01,ia_override,ia_override
+ICBONE01,ICBONE01,,,,,ICBONE01,ia_override,ia_override
+ICFUNG02,ICFUNG02,,,,,ICFUNG02,ia_override,ia_override
+ICMIN01,ICMIN01,,,,,ICMIN01,ia_override,ia_override
+ICMYC01,ICMYC01,,,,,ICMYC01,ia_override,ia_override
+ICMYC02,ICMYC02,,,,,ICMYC02,ia_override,ia_override
+ICYUAN01,ICYUAN01,,,,,ICYUAN01,ia_override,ia_override
+ICYUAN03,ICYUAN03,,,,,ICYUAN03,ia_override,ia_override
+IGOLFLE1,IGOLFLE1,,,,,IGOLFLE1,ia_override,ia_override
+ILLASERA,ILLASERA,,,,,ILLASERA,ia_override,ia_override
+JELLMU,JELLMU,,,,,JELLMU,ia_override,ia_override
+KOBCAP01,KOBCAP01,,,,,KOBCAP01,ia_override,ia_override
+KOBSHA01,KOBSHA01,,,,,KOBSHA01,ia_override,ia_override
+KPTROL06,KPTROL06,,,,,KPTROL06,ia_override,ia_override
+KUOCAP01,KUOCAP01,,,,,KUOCAP01,ia_override,ia_override
+KUOLIE01,KUOLIE01,,,,,KUOLIE01,ia_override,ia_override
+KUOMAG01,KUOMAG01,,,,,KUOMAG01,ia_override,ia_override
+KUOMON01,KUOMON01,,,,,KUOMON01,ia_override,ia_override
+KUOPRI01,KUOPRI01,,,,,KUOPRI01,ia_override,ia_override
+KUOWAR01,KUOWAR01,,,,,KUOWAR01,ia_override,ia_override
+KUOWHI01,KUOWHI01,,,,,KUOWHI01,ia_override,ia_override
+LAVOK01,LAVOK01,,,,,LAVOK01,ia_override,ia_override
+MDRAK,MDRAK,,,,,MDRAK,ia_override,ia_override
+MEPAIR01,MEPAIR01,,,,,MEPAIR01,ia_override,ia_override
+MEPDUS01,MEPDUS01,,,,,MEPDUS01,ia_override,ia_override
+MEPFIR01,MEPFIR01,,,,,MEPFIR01,ia_override,ia_override
+MEPICE01,MEPICE01,,,,,MEPICE01,ia_override,ia_override
+MEPOOZ01,MEPOOZ01,,,,,MEPOOZ01,ia_override,ia_override
+MEPSMO01,MEPSMO01,,,,,MEPSMO01,ia_override,ia_override
+MINDVA01,MINDVA01,,,,,MINDVA01,ia_override,ia_override
+MISTCD01,MISTCD01,,,,,MISTCD01,ia_override,ia_override
+MISTHO01,MISTHO01,,,,,MISTHO01,ia_override,ia_override
+MISTPO01,MISTPO01,,,,,MISTPO01,ia_override,ia_override
+MISTVA01,MISTVA01,,,,,MISTVA01,ia_override,ia_override
+MUMGRE01,MUMGRE01,,,,,MUMGRE01,ia_override,ia_override
+OBSICE01,OBSICE01,,,,,OBSICE01,ia_override,ia_override
+OGREGRSU,OGREGRSU,,,,,OGREGRSU,ia_override,ia_override
+OGRILL01,OGRILL01,,,,,OGRILL01,ia_override,ia_override
+OHNREDW,OHNREDW,,,,,OHNREDW,ia_override,ia_override
+OHRSHDMK,OHRSHDMK,,,,,OHRSHDMK,ia_override,ia_override
+OHRSHMON,OHRSHMON,,,,,OHRSHMON,ia_override,ia_override
+ORC01,ORC01,,,,,ORC01,ia_override,ia_override
+ORC02,ORC02,,,,,ORC02,ia_override,ia_override
+OTYUGH,OTYUGH,,,,,OTYUGH,ia_override,ia_override
+RAKRAJ01,RAKRAJ01,,,,,RAKRAJ01,ia_override,ia_override
+RAKSHA01,RAKSHA01,,,,,RAKSHA01,ia_override,ia_override
+RAT,RAT,,,,,RAT,ia_override,ia_override
+REBAND05,REBAND05,,,,,REBAND05,ia_override,ia_override
+REFIGH01,REFIGH01,,,,,REFIGH01,ia_override,ia_override
+ROGTRO01,ROGTRO01,,,,,ROGTRO01,ia_override,ia_override
+SENDAI,SENDAI,,,,,SENDAI,ia_override,ia_override
+SHADEL,SHADEL,,,,,SHADEL,ia_override,ia_override
+SHADOW01,SHADOW01,,,,,SHADOW01,ia_override,ia_override
+SHADRA01,SHADRA01,,,,,SHADRA01,ia_override,ia_override
+SHAWOL01,SHAWOL01,,,,,SHAWOL01,ia_override,ia_override
+SHAWOL02,SHAWOL02,,,,,SHAWOL02,ia_override,ia_override
+SHWOLF,SHWOLF,,,,,SHWOLF,ia_override,ia_override
+SKELET01,SKELET01,,,,,SKELET01,ia_override,ia_override
+SKELWA,SKELWA,,,,,SKELWA,ia_override,ia_override
+SLARCH1,SLARCH1,,,,,SLARCH1,ia_override,ia_override
+SMSPID02,SMSPID02,,,,,SMSPID02,ia_override,ia_override
+SPIDGI01,SPIDGI01,,,,,SPIDGI01,ia_override,ia_override
+SPIDPH01,SPIDPH01,,,,,SPIDPH01,ia_override,ia_override
+SPIDSW01,SPIDSW01,,,,,SPIDSW01,ia_override,ia_override
+SPSPIDER,SPSPIDER,,,,,SPSPIDER,ia_override,ia_override
+SUMTAN01,SUMTAN01,,,,,SUMTAN01,ia_override,ia_override
+TELALU1,TELALU1,,,,,TELALU1,ia_override,ia_override
+TORGAL,TORGAL,,,,,TORGAL,ia_override,ia_override
+TROLDE01,TROLDE01,,,,,TROLDE01,ia_override,ia_override
+TROLFR01,TROLFR01,,,,,TROLFR01,ia_override,ia_override
+TROLGI01,TROLGI01,,,,,TROLGI01,ia_override,ia_override
+TROLIC03,TROLIC03,,,,,TROLIC03,ia_override,ia_override
+TROLL01,TROLL01,,,,,TROLL01,ia_override,ia_override
+TROLSI01,TROLSI01,,,,,TROLSI01,ia_override,ia_override
+TROLSP01,TROLSP01,,,,,TROLSP01,ia_override,ia_override
+UDPRINCE,UDPRINCE,,,,,UDPRINCE,ia_override,ia_override
+UDUMB02,UDUMB02,,,,,UDUMB02,ia_override,ia_override
+VAMFLM01,VAMFLM01,,,,,VAMFLM01,ia_override,ia_override
+VAMVER01,VAMVER01,,,,,VAMVER01,ia_override,ia_override
+WEREGR01,WEREGR01,,,,,WEREGR01,ia_override,ia_override
+WEREGRDR,WEREGRDR,,,,,WEREGRDR,ia_override,ia_override
+WEREWO01,WEREWO01,,,,,WEREWO01,ia_override,ia_override
+WOLFDI,WOLFDI,,,,,WOLFDI,ia_override,ia_override
+WOLFDR01,WOLFDR01,,,,,WOLFDR01,ia_override,ia_override
+WOLFVA01,WOLFVA01,,,,,WOLFVA01,ia_override,ia_override
+WOLFWE01,WOLFWE01,,,,,WOLFWE01,ia_override,ia_override
+WOLFWI01,WOLFWI01,,,,,WOLFWI01,ia_override,ia_override
+WORGSU,WORGSU,,,,,WORGSU,ia_override,ia_override
+WRAITH01,WRAITH01,,,,,WRAITH01,ia_override,ia_override
+YAGA01,YAGA01,,,,,YAGA01,ia_override,ia_override
+YSSOLD01,YSSOLD01,,,,,YSSOLD01,ia_override,ia_override

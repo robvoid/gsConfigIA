@@ -53,7 +53,7 @@ def load_tra():
 def load_csv():
     import csv
     rows = list(csv.DictReader(io.open(CSV_PATH, encoding="utf-8")))
-    cols = ["name", "rep_resref", "grp_ref", "grp", "desc_ref", "pic", "variants", "note"]
+    cols = ["name", "rep_resref", "grp_ref", "grp", "desc_ref", "pic", "variants", "note", "source"]
     if rows and list(rows[0].keys()) != cols:
         err("CSV 列不对：%r" % list(rows[0].keys()))
     return rows
@@ -64,6 +64,8 @@ def check_csv(rows, tra):
     for i, r in enumerate(rows, 1):
         n = r["name"].strip()
         rr = r["rep_resref"].strip()
+        source = r.get("source", "ia_new").strip()
+        is_override = (source == "ia_override")
         if not n or not rr:
             err("第 %d 行名字或 resref 为空" % i)
             continue
@@ -76,34 +78,39 @@ def check_csv(rows, tra):
         if n in DROP_NAMES:
             err("不该出现的名字（与原版表重名）：%s" % n)
 
-        pic = r["pic"].strip()
-        if not pic.isdigit() or not (0 <= int(pic) <= PIC_MAX):
-            err("%s 的 pic 非法：%r（要求 0..%d）" % (n, pic, PIC_MAX))
+        # ia_override 行：grp_ref/desc_ref/pic 留空（保留 InfinityUI 原版值），跳过校验
+        if is_override:
+            if r["grp_ref"].strip() or r["desc_ref"].strip() or r["pic"].strip():
+                warn("%s 是 ia_override 但 grp_ref/desc_ref/pic 非空（应留空）" % n)
+        else:
+            pic = r["pic"].strip()
+            if not pic.isdigit() or not (0 <= int(pic) <= PIC_MAX):
+                err("%s 的 pic 非法：%r（要求 0..%d）" % (n, pic, PIC_MAX))
 
-        for col in ("grp_ref", "desc_ref"):
-            v = r[col].strip()
-            if not v:
-                err("%s 的 %s 为空" % (n, col))
-            elif v.startswith("@"):
-                if not re.match(r"^@25\d{6}$", v):
-                    err("%s 的 %s 编号不在 25xxxxxx 段：%s" % (n, col, v))
-                elif int(v[1:]) not in tra:
-                    err("%s 的 %s 在 game.tra 里找不到：%s" % (n, col, v))
-            elif v.isdigit():
-                pass
-            elif v.startswith("RGB") or v.startswith("RGG"):
-                if not re.match(r"^RG[GB]_[A-Z0-9_]+$", v):
-                    err("%s 的 %s 形态可疑：%s" % (n, col, v))
-            else:
-                err("%s 的 %s 不是 key/@ref/数字：%s" % (n, col, v))
+            for col in ("grp_ref", "desc_ref"):
+                v = r[col].strip()
+                if not v:
+                    err("%s 的 %s 为空" % (n, col))
+                elif v.startswith("@"):
+                    if not re.match(r"^@25\d{6}$", v):
+                        err("%s 的 %s 编号不在 25xxxxxx 段：%s" % (n, col, v))
+                    elif int(v[1:]) not in tra:
+                        err("%s 的 %s 在 game.tra 里找不到：%s" % (n, col, v))
+                elif v.isdigit():
+                    pass
+                elif v.startswith("RGB") or v.startswith("RGG"):
+                    if not re.match(r"^RG[GB]_[A-Z0-9_]+$", v):
+                        err("%s 的 %s 形态可疑：%s" % (n, col, v))
+                else:
+                    err("%s 的 %s 不是 key/@ref/数字：%s" % (n, col, v))
 
-        # grp 列是文案，@ref 指的那条必须与它逐字相同（人读列不能漂）
-        if r["grp_ref"].strip().startswith("@"):
-            want = r["grp"].strip()
-            got = tra.get(int(r["grp_ref"].strip()[1:]))
-            if got is not None and got != want:
-                err("%s 的 grp 文案与 %s 不一致：%r != %r"
-                    % (n, r["grp_ref"], want, got))
+            # grp 列是文案，@ref 指的那条必须与它逐字相同（人读列不能漂）
+            if r["grp_ref"].strip().startswith("@"):
+                want = r["grp"].strip()
+                got = tra.get(int(r["grp_ref"].strip()[1:]))
+                if got is not None and got != want:
+                    err("%s 的 grp 文案与 %s 不一致：%r != %r"
+                        % (n, r["grp_ref"], want, got))
 
         if not r["variants"].strip():
             err("%s 没有 variants" % n)
