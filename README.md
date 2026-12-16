@@ -21,7 +21,7 @@ WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
 
 - **基础修改**（组件 1）：a 游戏系统 / c NPC 仍是占位；**b 关卡**已实装 b1「任务线解禁」
   （拆掉吉普赛 / 利马克 / 微光 / 善恶丑的职业门槛，含掉落与锻造，见下）；**d 法术物品职业**已实装
-  SibelNPC 超模物品削弱（15 件改数值 + 22 件剥手写可用性段，没装 SibelNPC 时整段跳过）；
+  六本属性书重量改 1 与 SibelNPC 超模物品削弱（15 件改数值 + 22 件剥手写可用性段，没装 SibelNPC 时整段跳过）；
   **e 是怪物图鉴数据**——按 `gsConfigIA/data/ia_bestiary.csv`（当前 **358 条**）在安装期读取
   游戏里实际生效的 CRE，往 InfinityUI 的 `override/M_RGBST1.lua` 追加 `rgBeasts2` 行。
   表里用 `source` 列分三类：`ia_new`（169 条，IA 自建怪，自带分类/描述/图帧）、
@@ -44,6 +44,23 @@ WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
 在保留 IA 原块的前提下，把 `AR0411` 学徒链的失败出口改成 1，并加 4 个无职业镜像块和 1 个旧档迁移块，
 任何主角都能拿 `clck29` 并置 `Iaclck29made=1`，从而锻造 `S!robe01`、触发利马克。球体据点本身的认领不在
 本文件内，需搭配「全职业据点」类 mod（改 `LAVOK.DLG` 那处职业门）。
+**图书馆管理员加书（2026-12-16，`b_areas.tpa` 的 `b_libmag_books` + `d_spells_items_kits.tpa` 的
+`d_tome_weight`）**：给 IA 的图书馆管理员 `s!libmag` 背包加 8 本属性书（BOOK03..BOOK07 各 1 本、
+BOOK08 3 本；只给 IDENTIFIED、可掉落，用 `INV` + `NOMOVE` 不覆盖原有装备），并把六本属性书
+重量 25 改成 1（描述里的重量同步改），避免它超重无法移动。
+**SoD 导入标记（2026-12-16，`b_areas.tpa` 的 `b_sod_import_flags` + `baf/b_sod_import.baf`）**：
+往初始地图 `AR0602.BCS` 开头挂独立块，在 `BD_HAVE_SOD=0`（非 SoD 导入的新档）时把
+`BD_HAVE_SOD` 与 `BD_SOD_IMPORT_01..11` 都置 1，相当于导入了全部 11 件 SoD 物品；
+后续各区域按标记把对应 SoD 版物品放进容器/商店或替换 NPC 装备。实际从 SoD 导入的档
+`BD_HAVE_SOD=1`，本块不触发，仍走原版 `BDSODIMP.bcs` 逐件检测。
+**黄金泡裤（2026-12-16，`b_areas.tpa` 的 `b_bg1_pantaloons`）**：把 `AR0602.BCS` 里
+`Global("BG1Pantaloons","GLOBAL",0)` + `PartyHasItem("MISC47")` 那段的物品判定换成 `True()`
+（保留 Global 0 守卫，仍每档只触发一次），任何新档都会在初始地图由 `Picture1` 取得
+`MISC47` 黄金泡裤。
+**博德安之盔（2026-12-16，`b_areas.tpa` 的 `b_baldur_helm` + `baf/b_baldur_helm.baf`）**：
+原版只在导入存档携带 `HELM07` 时由 `AR0602` 的 `TakeImportItems` 把它挪进图书馆书架 `Shelf1`；
+现在在 AR0602 开头挂独立判断块，无论怎么开局（新档或导入档），`Shelf1` 都保证恰有一顶博德安之盔，
+导入档自带时仍交给原块挪入、不重复生成。
 还没做的是 b2（死灵法的 The Old Ones、浪人的 The Ancient Secret）。
 范围、门槛清单与实施纪律见 [docs/iatweaks-port.md](docs/iatweaks-port.md)。
 

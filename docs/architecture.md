@@ -367,6 +367,26 @@ SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓�
   `Class(MAGE_ALL)` + `PlayerHasStronghold=0`）不在本函数内，交给「全职业据点」类 mod；
   死灵法《The Old Ones》入口仍要 b2 另处理（`HasItemEquiped("S!robe01",Player1)` 非法师穿不上）。
   细节见 [iatweaks-port.md](iatweaks-port.md) §1.5 的「2026-12-16 落地」。
+- **图书馆管理员加书（2026-12-16 已进 base，`b_areas.tpa` 的 `b_libmag_books` +
+  `d_spells_items_kits.tpa` 的 `d_tome_weight`）**：`S!LIBMAG.BCS` 没有任何加物品动作，所以直接往
+  `s!libmag.cre` 背包加 8 本属性书（BOOK03..BOOK07 各 1 本、BOOK08 3 本；`IDENTIFIED` 且不设
+  undroppable，`INV` + `NOMOVE` 只填空格、不覆盖原装备）；六本属性书重量 25 -> 1，描述里的
+  重量文本也同步替换。加书在 b、改重量在 d。
+- **SoD 导入标记（2026-12-16 已进 base，`b_areas.tpa` 的 `b_sod_import_flags` +
+  `baf/b_sod_import.baf`）**：`EXTEND_TOP` 往 `AR0602.BCS` 开头挂独立块，条件
+  `Global("BD_HAVE_SOD","GLOBAL",0)`，置 `BD_HAVE_SOD=1` 与 `BD_SOD_IMPORT_01..11=1`；
+  只对非 SoD 导入的新档生效（实际从 SoD 导入的档 `BD_HAVE_SOD=1`，块不触发，仍由
+  `BDSODIMP.bcs` 逐件检测），后续区域按标记在容器/商店/NPC 处出现对应 11 件 SoD 版物品。
+- **黄金泡裤（2026-12-16 已进 base，`b_areas.tpa` 的 `b_bg1_pantaloons`）**：`AR0602.BCS` 里
+  `Global("BG1Pantaloons","GLOBAL",0)` + `PartyHasItem("MISC47")` 的块把物品判定换成 `True()`
+  （保留 Global 0 守卫，每档只触发一次），任何新档都会由 `Picture1` 给出 `MISC47` 黄金泡裤。
+- **博德安之盔（2026-12-16 已进 base，`b_areas.tpa` 的 `b_baldur_helm` +
+  `baf/b_baldur_helm.baf`）**：原版 `AR0602` 的 `TakeImportItems` 块用
+  `ActionOverride("Shelf1",TakeItemListPartyNum("IMPORT03",1))` 把导入队伍携带的 `HELM07`
+  挪进图书馆书架 `Shelf1`（`IMPORT03.2DA` 第 1 项就是 `HELM07`），所以只在导入档且角色带着它时出现。
+  新块在 `TakeImportItems` 执行前判断一次（全局 `GS_BALDUR_HELM_SHELF` 守卫）：队伍没有 `HELM07`
+  就 `ActionOverride("Shelf1",CreateItem("HELM07",0,0,0))` 放一个；队伍有则不动，交给原块挪入，
+  保证任何开局 `Shelf1` 都恰有一顶且不重复。
 
 b1、b1.5 与据点法袍都在 base 里（`b_areas.tpa` 的 `b_iatweaks_quests`、`b_iatweaks_jd_druid`、
 `b_mage_stronghold`），重装「基础修改」即生效。当前还在本版本发布前：新内容都写进 base 的各子文件；

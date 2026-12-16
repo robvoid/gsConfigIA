@@ -1,0 +1,20 @@
+// b 关卡：初始地图 AR0602 —— 直接置 SoD 导入标记（相当于导入了全部 11 件 SoD 物品）
+// 只有 BD_HAVE_SOD=0（非 SoD 导入的新档）时触发；实际从 SoD 导入的档 BD_HAVE_SOD=1，本块跳过。
+// 后续各区域脚本会按 BD_SOD_IMPORT_xx=1 把对应 SoD 版物品放进容器/商店或替换 NPC 装备。
+IF
+  Global("BD_HAVE_SOD","GLOBAL",0)
+THEN
+  RESPONSE #100
+    SetGlobal("BD_HAVE_SOD","GLOBAL",1)
+    SetGlobal("BD_SOD_IMPORT_01","GLOBAL",1)
+    SetGlobal("BD_SOD_IMPORT_02","GLOBAL",1)
+    SetGlobal("BD_SOD_IMPORT_03","GLOBAL",1)
+    SetGlobal("BD_SOD_IMPORT_04","GLOBAL",1)
+    SetGlobal("BD_SOD_IMPORT_05","GLOBAL",1)
+    SetGlobal("BD_SOD_IMPORT_06","GLOBAL",1)
+    SetGlobal("BD_SOD_IMPORT_07","GLOBAL",1)
+    SetGlobal("BD_SOD_IMPORT_08","GLOBAL",1)
+    SetGlobal("BD_SOD_IMPORT_09","GLOBAL",1)
+    SetGlobal("BD_SOD_IMPORT_10","GLOBAL",1)
+    SetGlobal("BD_SOD_IMPORT_11","GLOBAL",1)
+END

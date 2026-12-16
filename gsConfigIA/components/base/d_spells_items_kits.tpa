@@ -3,7 +3,8 @@
 // ----------------------------------------------------------------------------
 // 内容：
 //   1) 法术数据调整 —— 连锁意外 8 小时；投愿 / RVE 的战前 buff 选项
-//   2) 物品数据调整 —— SibelNPC 超模物品削弱 + 手写「使用者」段剥离
+//   2) 物品数据调整 —— 六本属性书 (BOOK03..BOOK08) 重量 25 -> 1；
+//      SibelNPC 超模物品削弱 + 手写「使用者」段剥离
 //      （方案与逐件对照见仓库根 SibelNPC-物品削弱代码方案.md）
 //   3) 职业（kit）调整 —— 暂空
 //
@@ -76,6 +77,52 @@ DEFINE_PATCH_FUNCTION gs_sibel_saxe02_crush BEGIN
 		END
 	END
 	PATCH_PRINT ~[gsConfigIA] %SOURCE_FILE%：附加钝击伤害 +20 -> +10~
+END
+
+// 把六本属性书的描述文本末尾「重量：25」同步改成「重量：1」（0x50 通用描述、
+// 0x54 鉴定描述各一份）。没匹配到就不改，英文文本也兼容。
+DEFINE_PATCH_FUNCTION gs_tome_weight_desc BEGIN
+	READ_SLONG 0x50 gs_tw_ref
+	PATCH_IF (gs_tw_ref >= 0) BEGIN
+		GET_STRREF gs_tw_ref gs_tw_text
+		INNER_PATCH_SAVE gs_tw_text ~%gs_tw_text%~ BEGIN
+			REPLACE_TEXTUALLY ~重量：[ ]*25~ ~重量：1~
+			REPLACE_TEXTUALLY ~重量:[ ]*25~ ~重量：1~
+			REPLACE_TEXTUALLY ~Weight:[ ]*25~ ~Weight: 1~
+			REPLACE_TEXTUALLY ~weight:[ ]*25~ ~Weight: 1~
+		END
+		SAY_EVALUATED 0x50 ~%gs_tw_text%~
+	END
+	READ_SLONG 0x54 gs_tw_ref
+	PATCH_IF (gs_tw_ref >= 0) BEGIN
+		GET_STRREF gs_tw_ref gs_tw_text
+		INNER_PATCH_SAVE gs_tw_text ~%gs_tw_text%~ BEGIN
+			REPLACE_TEXTUALLY ~重量：[ ]*25~ ~重量：1~
+			REPLACE_TEXTUALLY ~重量:[ ]*25~ ~重量：1~
+			REPLACE_TEXTUALLY ~Weight:[ ]*25~ ~Weight: 1~
+			REPLACE_TEXTUALLY ~weight:[ ]*25~ ~Weight: 1~
+		END
+		SAY_EVALUATED 0x54 ~%gs_tw_text%~
+	END
+END
+
+// 六本属性书（BOOK03 体质 / BOOK04 力量 / BOOK05 敏捷 / BOOK06 智力 /
+// BOOK07 魅力 / BOOK08 智慧）重量 25 -> 1。
+// 图书馆管理员 s!libmag 的背包里会放 8 本（b_areas 的 b_libmag_books），
+// 25×8=200 会让它超重不能移动；ITM 的 Weight 是 0x4C 处 4 字节整数。
+DEFINE_ACTION_FUNCTION d_tome_weight BEGIN
+	PRINT ~[gsConfigIA] base/d：六本属性书重量 25 -> 1~
+	ACTION_FOR_EACH gs_tome IN ~BOOK03.itm~ ~BOOK04.itm~ ~BOOK05.itm~ ~BOOK06.itm~ ~BOOK07.itm~ ~BOOK08.itm~ BEGIN
+		ACTION_IF (FILE_EXISTS_IN_GAME ~%gs_tome%~) BEGIN
+			COPY_EXISTING ~%gs_tome%~ ~override~
+				READ_LONG 0x4c gs_tw_w
+				WRITE_LONG 0x4c 1
+				PATCH_PRINT ~[gsConfigIA] %SOURCE_FILE%：重量 %gs_tw_w% -> 1~
+				LPF gs_tome_weight_desc END
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] 找不到 %gs_tome%，跳过重量调整~
+		END
+	END
 END
 
 // ----------------------------------------------------------------------------
@@ -282,6 +329,9 @@ DEFINE_ACTION_FUNCTION d_spells_items_kits BEGIN
 	//连锁意外8小时
 	COPY_EXISTING spwi908.spl override
 		LPF ALTER_EFFECT INT_VAR match_duration=4700 duration=2350 END
+
+	//六本属性书重量 25 -> 1
+	LAF d_tome_weight END
 
 	//SibelNPC 超模物品削弱 + 手写可用性段剥离
 	LAF d_sibel_item_nerf END

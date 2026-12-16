@@ -1,0 +1,24 @@
+// b 关卡：初始地图 AR0602 —— 无论怎么开局都保证图书馆书架 Shelf1 里有博德安之盔（HELM07）
+// 原版 AR0602 的 TakeImportItems 块用 `ActionOverride("Shelf1", TakeItemListPartyNum("IMPORT03",1))`
+// 把队伍里的 HELM07（导入存档携带时）挪进 Shelf1；IMPORT03.2DA 第 1 项就是 HELM07。
+// 新开局或导入档里没有时，Shelf1 永远不会有。这里在 TakeImportItems 执行前判断一次：
+// 队伍没有 HELM07 就直接往 Shelf1 放一个；队伍有就不动，仍交给原块挪进 Shelf1，避免重复。
+// 用全局 GS_BALDUR_HELM_SHELF 保证只判断一次。
+IF
+  Global("TakeImportItems","AR0602",0)
+  Global("GS_BALDUR_HELM_SHELF","GLOBAL",0)
+  PartyHasItem("HELM07")
+THEN
+  RESPONSE #100
+    SetGlobal("GS_BALDUR_HELM_SHELF","GLOBAL",1)
+END
+
+IF
+  Global("TakeImportItems","AR0602",0)
+  Global("GS_BALDUR_HELM_SHELF","GLOBAL",0)
+  !PartyHasItem("HELM07")
+THEN
+  RESPONSE #100
+    SetGlobal("GS_BALDUR_HELM_SHELF","GLOBAL",1)
+    ActionOverride("Shelf1",CreateItem("HELM07",0,0,0))
+END
