@@ -41,8 +41,8 @@ WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
 观察者堡垒的恶魔领主遭遇、古龙/Torgal 的 JD 精元、两处 JD 锻造，以及大德鲁伊挑战的 XP 门槛、
 三张狼人笔记、狼人窝、德鲁伊林地与 EDE 圣林精魂。大德鲁伊头衔本身仍留给德鲁伊。
 **扩展法师据点 / 学徒法袍已进基础修改 b（2026-12-16，`b_areas.tpa` 的 `b_mage_stronghold` + `baf/b_mage_stronghold.baf`）**：
-在保留 IA 原块的前提下，把 `AR0411` 学徒链的失败出口改成 1，并加 4 个无职业镜像块，任何主角都
-能拿 `clck29` 并置 `Iaclck29made=1`，从而锻造 `S!robe01`、触发利马克。球体据点本身的认领不在
+在保留 IA 原块的前提下，把 `AR0411` 学徒链的失败出口改成 1，并加 4 个无职业镜像块和 1 个旧档迁移块，
+任何主角都能拿 `clck29` 并置 `Iaclck29made=1`，从而锻造 `S!robe01`、触发利马克。球体据点本身的认领不在
 本文件内，需搭配「全职业据点」类 mod（改 `LAVOK.DLG` 那处职业门）。
 还没做的是 b2（死灵法的 The Old Ones、浪人的 The Ancient Secret）。
 范围、门槛清单与实施纪律见 [docs/iatweaks-port.md](docs/iatweaks-port.md)。

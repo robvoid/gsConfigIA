@@ -167,21 +167,24 @@ IATweaks 没做到的部分。
   由 `b_areas` 末尾 `LAF` 调用（和 b1 / b1.5 一样属于基础修改）。
 - **出口改 1**：把 `AR0411` 学徒链兜底块里的 `SetGlobal("Iarotaforge","AR0411",2)` 改成 `1`。
   9 块职业/属性/随机网格与 4 块 `Iarotaforge=2` 失败路径块**原样保留**，但任何分支最终都落入
-  `Iarotaforge=1` 的成功分支（4 块失败路径块从此不再被触发）。
-- **无职业镜像块**：`EXTEND_TOP` 往 `AR0411.BCS` 开头挂 4 个块（条件 `!Class(Player1,MAGE_ALL)`），
-  逐字对应原 3 块 `Class(MAGE_ALL)` 的 Apprenti 成功路径块（`Apprenti` 13/15/16、
-  `DropRobeApprenti=1`）与 `Iaclck29made` 块；原 4 个带 `Class(MAGE_ALL)` 的块一行不动，
-  法师继续走原块。以后删掉本单元即可复原。
+  `Iarotaforge=1` 的成功分支（4 块失败路径块在新档不再被触发）。
+- **无职业镜像块 + 旧档迁移块**：`EXTEND_TOP` 往 `AR0411.BCS` 开头挂 5 个块（条件都含
+  `!Class(Player1,MAGE_ALL)`）：4 个镜像块逐字对应原 3 块 `Class(MAGE_ALL)` 的 Apprenti
+  成功路径块（`Apprenti` 13/15/16、`DropRobeApprenti=1`）与 `Iaclck29made` 块；另有 1 个
+  迁移块处理旧档——`Global("Iarotaforge","AR0411",2)` → 改回 1（原兜底块会把非法师旧档
+  永久写成 2，单靠出口改赋值为 1 不会回溯；改回后镜像块把 `Apprenti` 17–20 换算到成功路径）。
+  原 4 个带 `Class(MAGE_ALL)` 的块一行不动，法师继续走原块。以后删掉本单元即可复原。
 - 后续链路原样：`DropRobeApprenti=1` → 原版 `AR0411` 底部给 `mgappr02` `CreateItem("clck29")`；
   `MGAPPR02.DLG` 在 `Apprenti` 13–16 时 `GiveItem clck29`（该对话无职业门）；`b1` 已去掉
   `cespy/crom` 问学徒法袍的 `Class(MAGE_ALL)` 门与 `BALDUR`/`BALDUR25` 销毁 `S!robe01` 的块。
 - **不包含**：原版 `LAVOK.DLG` 的球体认领门（`Class(Player1,MAGE_ALL)` + `PlayerHasStronghold=0`），
   按约定交给成熟的「全职业据点」类 mod——没有那类 mod 时非法师仍拿不到球体，也就没有学徒链。
   死灵法《The Old Ones》入口的 `HasItemEquiped("S!robe01",Player1)` 与 4 块死灵法门也不在范围内（b2 另做）。
-- 沙箱验证（WeiDU 25100，用 IA v7.0 的 `AR0411.BCS` 副本装单元）：`Iarotaforge=2` 0 处、
-  `Iarotaforge=1` 10 处（原 9 格 + 兜底）、`!Class(Player1,MAGE_ALL)` 4 处、`Iaclck29made=1`
-  2 处（原块 + 镜像），安装期自检无警告。只对新进入判定/新档生效：旧档里 `Iarotaforge` 已经是 2
-  的不会回溯。
+- 沙箱验证（WeiDU 25100，用 IA v7.0 的 `AR0411.BCS` 副本装单元）：`SetGlobal(...,Iarotaforge,2)`
+  0 处、`SetGlobal(...,Iarotaforge,1)` 11 处（原 9 格 + 兜底 + 旧档迁移）、
+  `!Class(Player1,MAGE_ALL)` 5 处（4 镜像 + 1 迁移）、`Iaclck29made=1` 2 处（原块 + 镜像），
+  安装期自检无警告。非法师旧档里 `Iarotaforge=2` 会被迁移块带回成功路径；法师旧档若已是 2
+  保持原样（本函数只迁移非法师）。
 
 ### 1.6 利马克：拆了门 ≠ 解锁（2026-12-15 核对）
 
@@ -388,7 +391,7 @@ b1 把这些门整条删掉后不再有影响；要单独修 IA 浪人线，两�
   「扩展法师据点」单元，见 §1.6。
 - b2 的奖励策略：`S!robe01` 改为 `PartyHasItem`，还是干脆给非死灵法补一件可装备的等价物品。
 - **「扩展法师据点」学徒法袍已落地（2026-12-16）**：`components/base/b_areas.tpa` 的
-  `b_mage_stronghold` 按「出口改 1 + 4 个无职业镜像块」处理 `AR0411` 的学徒链（见 §1.5），
+  `b_mage_stronghold` 按「出口改 1 + 4 个无职业镜像块 + 1 个旧档迁移块」处理 `AR0411` 的学徒链（见 §1.5），
   原 IA 块保留；球体认领不在范围内，由「全职业据点」类 mod 负责。仍待定：`AR0410` 导航室卷轴
   继承 b1/302 现状（任何访客可领），要不要加归属检查；以及是否把这段做成可选（默认关）。
 - 「全部据点」类 mod 与 IA 球体剧情的兼容性：IA 删了原版 `MageStrongHoldDone`/`Graduation*`

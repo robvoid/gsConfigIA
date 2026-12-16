@@ -361,7 +361,8 @@ SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓�
   IA 的「扩展法师据点」学徒链只看职业；上游 303 对球体熔炉的替换只生效了 2 块，非法师至今无法
   启动学徒/熔炉链。`b_mage_stronghold` 保留 IA 原代码，只把 `AR0411` 的失败出口 `Iarotaforge=2`
   改成 1，并用 `EXTEND_TOP` 加 4 个无职业镜像块（3 个 Apprenti 成功路径 + 1 个 `Iaclck29made`，
-  条件 `!Class(Player1,MAGE_ALL)`），让任何主角都能拿 `clck29` 并置 `Iaclck29made=1`，从而在
+  条件 `!Class(Player1,MAGE_ALL)`）与 1 个旧档迁移块（把非法师旧档已是 `Iarotaforge=2` 的改回 1），
+  让任何主角都能拿 `clck29` 并置 `Iaclck29made=1`，从而在
   凯斯皮纳/克伦威尔处锻造 `S!robe01` 并触发利马克。球体认领（原版 `LAVOK.DLG` 的
   `Class(MAGE_ALL)` + `PlayerHasStronghold=0`）不在本函数内，交给「全职业据点」类 mod；
   死灵法《The Old Ones》入口仍要 b2 另处理（`HasItemEquiped("S!robe01",Player1)` 非法师穿不上）。

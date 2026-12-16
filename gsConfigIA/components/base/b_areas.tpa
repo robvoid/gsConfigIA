@@ -9,8 +9,8 @@
 //      - 补上游没做的一处：BALDUR/BALDUR25 里「非游侠就没收 S!axe02/03、S!leat05」
 //      - 方案与逐文件对照见 docs/iatweaks-port.md
 //   3) b1.5 长尾（306 审判日 / 307 德鲁伊《埋藏的野心》），见函数 b_iatweaks_jd_druid
-//   4) 扩展法师据点 / 学徒法袍（clck29）：AR0411 学徒链出口改 1 + 4 个无职业镜像块，
-//      见函数 b_mage_stronghold（球体认领交给「全职业据点」类 mod，不在本文件处理）
+//   4) 扩展法师据点 / 学徒法袍（clck29）：AR0411 学徒链出口改 1 + 4 个无职业镜像块
+//      + 1 个旧档迁移块，见函数 b_mage_stronghold（球体认领交给「全职业据点」类 mod，不在本文件处理）
 //   5) 自定义战斗修改 —— 暂空
 //      只改 IA 已有战斗的数值/行为时优先 COPY_EXISTING + 定点 patch，
 //      不要整文件替换（会让后续 mod 的兼容性变差）
@@ -36,9 +36,9 @@
 //    「没做完就没收」也失效）。改法是把那条判定换成 True()，语义等于「不再看职业」。
 // 4) 每个文件装完立刻用 COUNT_REGEXP_INSTANCES 数一遍剩余门槛，与预期不符就
 //    PATCH_WARN —— 把 IATweaks 那种「图案没匹配上、安装却显示成功」变成可见问题。
-// 5) 没做「扩展法师据点」（AR0411 的熔炉成功率网格 + 学徒进度）：上游那两块图案
-//    本身就是错的（用 LastSeenBy(Myself) 匹配、要求 Global 紧邻），要做得整段重排
-//    成功率，见 docs/iatweaks-port.md §1.5，留作独立单元。
+// 5) 扩展法师据点：b1 这里不拆熔炉/学徒链；由同文件的 b_mage_stronghold 处理
+//    （保留原 9 块网格与 IA 原块，用出口改 1 + 无职业镜像块 + 旧档迁移块，见
+//    docs/iatweaks-port.md §1.5）。
 DEFINE_ACTION_FUNCTION b_iatweaks_quests BEGIN
 	ACTION_IF (FILE_EXISTS_IN_GAME ~AR0411.bcs~) BEGIN
 		PRINT ~[gsConfigIA] base/b：IATweaks 任务线解禁（b1）~
@@ -544,18 +544,23 @@ END
 //   1) AR0411 学徒链的失败出口 SetGlobal("Iarotaforge","AR0411",2) 改成 1：
 //      9 块职业/属性/随机网格原样保留，但不论走哪个分支最终都落入成功分支
 //      （Iarotaforge=1）；原来 4 块 Iarotaforge=2 的失败路径块留在脚本里不动，
-//      从此不再被触发。
+//      新档从此不再被触发（旧档已是 2 的由下面第 3 条迁移）。
 //   2) 加 4 个「无职业镜像块」（baf/b_mage_stronghold.baf，EXTEND_TOP 到脚本开头）：
 //      IA 原 3 块 Apprenti 成功路径块 + 1 块 Iaclck29made 块的无职业版本
 //      （条件 !Class(Player1,MAGE_ALL)），让非法师落进与法师成功相同的出口值
 //      （Apprenti 13/15/16、DropRobeApprenti=1、Iaclck29made=1）。
 //      原 4 个带 Class(Player1,MAGE_ALL) 的块一行不动：法师继续走原块。
-//   3) 后续链路由原版脚本完成：AR0411 底部 DropRobeApprenti=1 → 给 mgappr02
+//   3) 旧档迁移块（同在 baf 开头，条件 !Class(Player1,MAGE_ALL) +
+//      Global("Iarotaforge","AR0411",2) → 改回 1）：原兜底块会把非法师旧档的
+//      Iarotaforge 永久写成 2，单靠第 1 条不会回溯；迁移后镜像块接着把 Apprenti
+//      17/18/19/20 映射回成功路径。
+//   4) 后续链路由原版脚本完成：AR0411 底部 DropRobeApprenti=1 → 给 mgappr02
 //      CreateItem("clck29")；MGAPPR02.DLG（无职业门）在 Apprenti 13–16 时
 //      GiveItem clck29；b1 已删掉 cespy/crom 里问学徒法袍那条 Class(MAGE_ALL) 门
 //      以及 BALDUR/BALDUR25 销毁 S!robe01 的块。
 //
-// 注意：只对新进入判定/新档生效；旧档里 Iarotaforge 已经是 2 的不会回溯。
+// 注意：旧档里非法师的 Iarotaforge=2 由 baf 开头的迁移块改回 1；法师旧档若已是 2 则
+// 保持原样（本函数只迁移非法师）。
 DEFINE_ACTION_FUNCTION b_mage_stronghold BEGIN
 	ACTION_IF (FILE_EXISTS_IN_GAME ~AR0411.bcs~) BEGIN
 		PRINT ~[gsConfigIA] base/b：学徒法袍全职业出口覆盖~
@@ -572,12 +577,12 @@ DEFINE_ACTION_FUNCTION b_mage_stronghold BEGIN
 					PATCH_WARN ~[gsConfigIA] AR0411：还剩 %gs_b_sh_left% 处 Iarotaforge=2（预期 0）~
 				END
 				COUNT_REGEXP_INSTANCES ~SetGlobal("Iarotaforge","AR0411",1)~ gs_b_sh_ones
-				PATCH_IF (gs_b_sh_ones != 10) BEGIN
-					PATCH_WARN ~[gsConfigIA] AR0411：Iarotaforge=1 出口 %gs_b_sh_ones% 处（预期 10 = 原网格 9 + 兜底 1）~
+				PATCH_IF (gs_b_sh_ones != 11) BEGIN
+					PATCH_WARN ~[gsConfigIA] AR0411：Iarotaforge=1 出口 %gs_b_sh_ones% 处（预期 11 = 原网格 9 + 兜底 1 + 旧档迁移 1）~
 				END
 				COUNT_REGEXP_INSTANCES ~!Class(Player1,MAGE_ALL)~ gs_b_sh_mirror
-				PATCH_IF (gs_b_sh_mirror != 4) BEGIN
-					PATCH_WARN ~[gsConfigIA] AR0411：无职业镜像块 %gs_b_sh_mirror% 处（预期 4）~
+				PATCH_IF (gs_b_sh_mirror != 5) BEGIN
+					PATCH_WARN ~[gsConfigIA] AR0411：无职业块（镜像 4 + 旧档迁移 1）%gs_b_sh_mirror% 处（预期 5）~
 				END
 			END
 
