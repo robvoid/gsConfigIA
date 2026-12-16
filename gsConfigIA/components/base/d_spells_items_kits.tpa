@@ -19,14 +19,16 @@
 // 只吃「标题行 + 紧跟的缩进行」，段后若还有别的行（S!srin02 的「需求: 智慧19」）
 // 保留不动。也有物品同时写了两个段（S!srin01 先「可使用者」再「不可使用者」），
 // 所以中文那条跑两遍。
+// 换行兼容三种（Windows CRLF / Linux LF / Mac CR）：EOL 用 [%WNL%%LNL%%MNL%]；
+// 行内容不能用 .*（Emacs 正则里 . 不把 CR 当换行，Mac 换行会一路吃到段后），改用 [^...]。
 DEFINE_PATCH_FUNCTION gs_sibel_strip_usable BEGIN
 	READ_SLONG 0x54 gs_sibel_ref
 	PATCH_IF (gs_sibel_ref >= 0) BEGIN
 		GET_STRREF gs_sibel_ref gs_sibel_desc
 		INNER_PATCH_SAVE gs_sibel_desc ~%gs_sibel_desc%~ BEGIN
-			REPLACE_TEXTUALLY ~%LNL%*\(不可使用者\|可使用者\)[：:]\(%LNL%[ ][ ]*.*\)*~ ~~
-			REPLACE_TEXTUALLY ~%LNL%*\(不可使用者\|可使用者\)[：:]\(%LNL%[ ][ ]*.*\)*~ ~~
-			REPLACE_TEXTUALLY ~%LNL%*[Uu]sable [Bb]y[：:]\(%LNL%[ ][ ]*.*\)*~ ~~
+			REPLACE_TEXTUALLY ~[%WNL%%LNL%%MNL%]*\(不可使用者\|可使用者\)[：:]\([%WNL%%LNL%%MNL%]+[ ][ ]*[^%WNL%%LNL%%MNL%]*\)*~ ~~
+			REPLACE_TEXTUALLY ~[%WNL%%LNL%%MNL%]*\(不可使用者\|可使用者\)[：:]\([%WNL%%LNL%%MNL%]+[ ][ ]*[^%WNL%%LNL%%MNL%]*\)*~ ~~
+			REPLACE_TEXTUALLY ~[%WNL%%LNL%%MNL%]*[Uu]sable [Bb]y[：:]\([%WNL%%LNL%%MNL%]+[ ][ ]*[^%WNL%%LNL%%MNL%]*\)*~ ~~
 		END
 		SAY_EVALUATED 0x54 ~%gs_sibel_desc%~
 		PATCH_PRINT ~[gsConfigIA] %SOURCE_FILE%：手写可用性段已处理（描述里没有该段时内容不变）~

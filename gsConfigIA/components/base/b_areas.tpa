@@ -9,7 +9,9 @@
 //      - 补上游没做的一处：BALDUR/BALDUR25 里「非游侠就没收 S!axe02/03、S!leat05」
 //      - 方案与逐文件对照见 docs/iatweaks-port.md
 //   3) b1.5 长尾（306 审判日 / 307 德鲁伊《埋藏的野心》），见函数 b_iatweaks_jd_druid
-//   4) 自定义战斗修改 —— 暂空
+//   4) 扩展法师据点 / 学徒法袍（clck29）：AR0411 学徒链出口改 1 + 4 个无职业镜像块，
+//      见函数 b_mage_stronghold（球体认领交给「全职业据点」类 mod，不在本文件处理）
+//   5) 自定义战斗修改 —— 暂空
 //      只改 IA 已有战斗的数值/行为时优先 COPY_EXISTING + 定点 patch，
 //      不要整文件替换（会让后续 mod 的兼容性变差）
 //
@@ -529,6 +531,62 @@ DEFINE_ACTION_FUNCTION b_iatweaks_jd_druid BEGIN
 	END
 END
 
+// 扩展法师据点 / 学徒法袍（clck29）全职业出口覆盖
+// ----------------------------------------------------------------------------
+// 目标：任何主角都能拿到 Robe of the Apprenti（clck29）并置 Iaclck29made=1，
+//       从而在凯斯皮纳 / 克伦威尔处锻造 S!robe01（Memory of the Apprenti），
+//       让利马克（AR0300）与球体学徒链不再看主角职业。
+//
+// 球体据点本身的认领（原版 LAVOK.DLG 的 Class(MAGE_ALL) + PlayerHasStronghold=0）
+// 不在这里处理：交给「全职业据点」类 mod 或玩家自行安排。
+//
+// 改法（保留 IA 原代码，便于以后换更正式的做法时对照）：
+//   1) AR0411 学徒链的失败出口 SetGlobal("Iarotaforge","AR0411",2) 改成 1：
+//      9 块职业/属性/随机网格原样保留，但不论走哪个分支最终都落入成功分支
+//      （Iarotaforge=1）；原来 4 块 Iarotaforge=2 的失败路径块留在脚本里不动，
+//      从此不再被触发。
+//   2) 加 4 个「无职业镜像块」（baf/b_mage_stronghold.baf，EXTEND_TOP 到脚本开头）：
+//      IA 原 3 块 Apprenti 成功路径块 + 1 块 Iaclck29made 块的无职业版本
+//      （条件 !Class(Player1,MAGE_ALL)），让非法师落进与法师成功相同的出口值
+//      （Apprenti 13/15/16、DropRobeApprenti=1、Iaclck29made=1）。
+//      原 4 个带 Class(Player1,MAGE_ALL) 的块一行不动：法师继续走原块。
+//   3) 后续链路由原版脚本完成：AR0411 底部 DropRobeApprenti=1 → 给 mgappr02
+//      CreateItem("clck29")；MGAPPR02.DLG（无职业门）在 Apprenti 13–16 时
+//      GiveItem clck29；b1 已删掉 cespy/crom 里问学徒法袍那条 Class(MAGE_ALL) 门
+//      以及 BALDUR/BALDUR25 销毁 S!robe01 的块。
+//
+// 注意：只对新进入判定/新档生效；旧档里 Iarotaforge 已经是 2 的不会回溯。
+DEFINE_ACTION_FUNCTION b_mage_stronghold BEGIN
+	ACTION_IF (FILE_EXISTS_IN_GAME ~AR0411.bcs~) BEGIN
+		PRINT ~[gsConfigIA] base/b：学徒法袍全职业出口覆盖~
+
+		// 1) 无职业镜像块挂到 AR0411.BCS 开头（原块不动）
+		EXTEND_TOP ~AR0411.bcs~ ~%mod_root%/baf/b_mage_stronghold.baf~
+
+		// 2) 出口改 1，并在同一份 decompile 里自检
+		COPY_EXISTING ~AR0411.bcs~ ~override~
+			DECOMPILE_AND_PATCH BEGIN
+				REPLACE_TEXTUALLY ~SetGlobal("Iarotaforge","AR0411",2)~ ~SetGlobal("Iarotaforge","AR0411",1)~
+				COUNT_REGEXP_INSTANCES ~SetGlobal("Iarotaforge","AR0411",2)~ gs_b_sh_left
+				PATCH_IF (gs_b_sh_left > 0) BEGIN
+					PATCH_WARN ~[gsConfigIA] AR0411：还剩 %gs_b_sh_left% 处 Iarotaforge=2（预期 0）~
+				END
+				COUNT_REGEXP_INSTANCES ~SetGlobal("Iarotaforge","AR0411",1)~ gs_b_sh_ones
+				PATCH_IF (gs_b_sh_ones != 10) BEGIN
+					PATCH_WARN ~[gsConfigIA] AR0411：Iarotaforge=1 出口 %gs_b_sh_ones% 处（预期 10 = 原网格 9 + 兜底 1）~
+				END
+				COUNT_REGEXP_INSTANCES ~!Class(Player1,MAGE_ALL)~ gs_b_sh_mirror
+				PATCH_IF (gs_b_sh_mirror != 4) BEGIN
+					PATCH_WARN ~[gsConfigIA] AR0411：无职业镜像块 %gs_b_sh_mirror% 处（预期 4）~
+				END
+			END
+
+		PRINT ~[gsConfigIA] base/b：学徒法袍出口覆盖完成（如有百分比计数警告，请核对 IA 脚本是否改版）~
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] base/b：找不到 AR0411.bcs，跳过学徒法袍出口覆盖~
+	END
+END
+
 DEFINE_ACTION_FUNCTION b_areas BEGIN
 	PRINT ~[gsConfigIA] base/b_areas：游戏关卡修改~
 
@@ -546,4 +604,7 @@ DEFINE_ACTION_FUNCTION b_areas BEGIN
 
 	//IATweaks 306 审判日 + 307 德鲁伊（b1.5）
 	LAF b_iatweaks_jd_druid END
+
+	//扩展法师据点 / 学徒法袍全职业出口覆盖
+	LAF b_mage_stronghold END
 END

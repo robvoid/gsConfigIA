@@ -117,7 +117,7 @@ IATweaks 没做到的部分。
 | 位置 | 块数 | 内容 |
 |---|---|---|
 | `AR0411` 熔炉成功率网格 | 9 | `Iarotaforge` 0→1 的九种分支：纯法师 `WIS>17`、非死灵法、WIS<18、非人类牧师、术士、人类兼职…… |
-| `AR0411` 学徒进度 | 4 | `Iarotaforge=1` 之后推进 `Apprenti` 13→20（法袍 `S!clck29`、`DropRobeApprenti`） |
+| `AR0411` 学徒进度 | 4 | `Iarotaforge=1` 之后推进 `Apprenti` 13→20（法袍 `clck29`、`DropRobeApprenti`） |
 | `AR0410` 导航室卷轴 | 2 | 每 7 天往 `Container 1` 塞 4~8 张 6–9 级卷轴（`LavokOutside>0` + `IaMageScrollsActive`） |
 | `BOTSMITH`/`WSMITH01` | 各 2 | 用 `clck29` 打造 Apprenti 法袍 / 维康尼亚法袍 |
 
@@ -159,6 +159,30 @@ IATweaks 没做到的部分。
 - 兼容性风险：IA 删掉了原版 `MageStrongHoldDone` 那套流程，只保留 `mgapfix.d` 等少数引用；
   第三方据点 mod 若依赖这些原版全局变量，可能与 IA 的球体剧情冲突。这一条只能实机验。
 
+**2026-12-16 落地：base 的 `b_mage_stronghold`**
+
+实际采用「保留原代码 + 出口覆盖」而不是拆 13 块：
+
+- 文件：`components/base/b_areas.tpa` 的 `b_mage_stronghold` + `baf/b_mage_stronghold.baf`，
+  由 `b_areas` 末尾 `LAF` 调用（和 b1 / b1.5 一样属于基础修改）。
+- **出口改 1**：把 `AR0411` 学徒链兜底块里的 `SetGlobal("Iarotaforge","AR0411",2)` 改成 `1`。
+  9 块职业/属性/随机网格与 4 块 `Iarotaforge=2` 失败路径块**原样保留**，但任何分支最终都落入
+  `Iarotaforge=1` 的成功分支（4 块失败路径块从此不再被触发）。
+- **无职业镜像块**：`EXTEND_TOP` 往 `AR0411.BCS` 开头挂 4 个块（条件 `!Class(Player1,MAGE_ALL)`），
+  逐字对应原 3 块 `Class(MAGE_ALL)` 的 Apprenti 成功路径块（`Apprenti` 13/15/16、
+  `DropRobeApprenti=1`）与 `Iaclck29made` 块；原 4 个带 `Class(MAGE_ALL)` 的块一行不动，
+  法师继续走原块。以后删掉本单元即可复原。
+- 后续链路原样：`DropRobeApprenti=1` → 原版 `AR0411` 底部给 `mgappr02` `CreateItem("clck29")`；
+  `MGAPPR02.DLG` 在 `Apprenti` 13–16 时 `GiveItem clck29`（该对话无职业门）；`b1` 已去掉
+  `cespy/crom` 问学徒法袍的 `Class(MAGE_ALL)` 门与 `BALDUR`/`BALDUR25` 销毁 `S!robe01` 的块。
+- **不包含**：原版 `LAVOK.DLG` 的球体认领门（`Class(Player1,MAGE_ALL)` + `PlayerHasStronghold=0`），
+  按约定交给成熟的「全职业据点」类 mod——没有那类 mod 时非法师仍拿不到球体，也就没有学徒链。
+  死灵法《The Old Ones》入口的 `HasItemEquiped("S!robe01",Player1)` 与 4 块死灵法门也不在范围内（b2 另做）。
+- 沙箱验证（WeiDU 25100，用 IA v7.0 的 `AR0411.BCS` 副本装单元）：`Iarotaforge=2` 0 处、
+  `Iarotaforge=1` 10 处（原 9 格 + 兜底）、`!Class(Player1,MAGE_ALL)` 4 处、`Iaclck29made=1`
+  2 处（原块 + 镜像），安装期自检无警告。只对新进入判定/新档生效：旧档里 `Iarotaforge` 已经是 2
+  的不会回溯。
+
 ### 1.6 利马克：拆了门 ≠ 解锁（2026-12-15 核对）
 
 b1 删掉 `AR0300` 那两处 `Class(Player1,MAGE_ALL)` 后，利马克对非法师**仍然不会出现**。整条链是：
@@ -178,8 +202,9 @@ b1 删掉 `AR0300` 那两处 `Class(Player1,MAGE_ALL)` 后，利马克对非法�
 b1 在 `BOTSMITH.DLG`/`WSMITH01.DLG` 开的 `clck29` 分支也救不了：那条是**消耗** `clck29` 的配方，
 不产 `S!robe01`、也不置 `Iaclck29made`。
 
-结论：利马克属于「扩展法师据点」的验收项。b1 那两处删除保留（幂等、无害，据点单元上线后自然生效），
-但文档与发布说明不能再写「任何主角都能打利马克」。
+结论：利马克属于「扩展法师据点」的验收项。b1 那两处删除保留（幂等、无害）；2026-12-16 的
+base 的 `b_mage_stronghold` 已补齐学徒法袍出口（配合「全职业据点」类 mod 认领球体后，任何主角都能拿到
+`clck29`、造 `S!robe01` 并触发利马克），文档与发布说明在未搭配该 mod 前仍不能写「任何主角都能打利马克」。
 
 ## 2. 第 2 层 b2：kit 专属大线解禁
 
@@ -362,10 +387,9 @@ b1 把这些门整条删掉后不再有影响；要单独修 IA 浪人线，两�
   但「持有 `S!robe01`」是剧情前提（他就是来抢袍子的），不为了让他提前出现去改。验收归属
   「扩展法师据点」单元，见 §1.6。
 - b2 的奖励策略：`S!robe01` 改为 `PartyHasItem`，还是干脆给非死灵法补一件可装备的等价物品。
-- 「扩展法师据点」（1.5）要不要做成独立单元、默认关：
-  - 只放 `AR0410` 卷轴（等于上游 302）——风险最低，但把据点特权变成路过的白给；
-  - 放熔炉/学徒（13 块全拆 + 重排成功率 + 开锻造对话）——玩家能玩到整条线，但需要实机验；
-  - 是否给这些内容**加一个归属判定**（`Global("MageStrongHoldDone","AR0411",2)` 或自建变量），
-    让它只对据点主人生效，而不是对所有访客。
+- **「扩展法师据点」学徒法袍已落地（2026-12-16）**：`components/base/b_areas.tpa` 的
+  `b_mage_stronghold` 按「出口改 1 + 4 个无职业镜像块」处理 `AR0411` 的学徒链（见 §1.5），
+  原 IA 块保留；球体认领不在范围内，由「全职业据点」类 mod 负责。仍待定：`AR0410` 导航室卷轴
+  继承 b1/302 现状（任何访客可领），要不要加归属检查；以及是否把这段做成可选（默认关）。
 - 「全部据点」类 mod 与 IA 球体剧情的兼容性：IA 删了原版 `MageStrongHoldDone`/`Graduation*`
   那套流程，第三方据点 mod 若依赖它们可能冲突——这条只能实机验。

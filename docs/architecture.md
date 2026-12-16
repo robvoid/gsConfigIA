@@ -38,7 +38,7 @@
     │   ├── base.tpa        # 基础编排：查 base.mrk，按顺序跑五个单元
     │   ├── base/
     │   │   ├── a_system.tpa            # a. 游戏系统（dialog.tlk / 字体）
-    │   │   ├── b_areas.tpa             # b. 关卡（含 b1 任务线解禁）
+    │   │   ├── b_areas.tpa             # b. 关卡（b1/b1.5 任务线解禁、学徒法袍出口）
     │   │   ├── c_npcs.tpa              # c. NPC（基础职业 / 属性）
     │   │   ├── d_spells_items_kits.tpa # d. 法术 / 物品 / 职业（含 SibelNPC 物品削弱）
     │   │   └── e_bestiary.tpa          # e. InfinityUI 图鉴补 IA 怪物
@@ -62,7 +62,7 @@
 ```
 <游戏目录>/_gsmods_external/gsConfigIA_markers/
 ├── base.mrk                 # 基础部分整块完成（升级组件的安装条件）
-└── upgrade.u001_placeholder.mrk   # 每个升级单元一个
+└── upgrade.u001_placeholder.mrk   # 每个升级单元一个（留给发布后的增量升级）
 ```
 
 - 基础部分只有一个标记：a/b/c/d 只是源码分块，装的时候整块执行、整块记一个 `base.mrk`。
@@ -238,7 +238,8 @@ SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓�
   `PartyHasItem("S!robe01")` + `Iarobeforged=1` + `Chapter>5`。`S!robe01` 只有 `cespy.d`/`crom.d` 的 robe 分支
   产出（无职业判定，但要 `Iaclck29made=1` + 材料 + 75000 金），而 `Iaclck29made` 全库只有 `AR0411.baf`
   一个带 `Class(Player1,MAGE_ALL)` 的块会置 1（`Iarotaforge=1` 也全在职业分档的 9 块网格里）。
-  所以非法师拿不到法袍 → 利马克永远不出现；那两处删除留着无害，等「扩展法师据点」拆完 13 块自然生效。
+  所以非法师拿不到法袍 → 利马克永远不出现；那两处删除留着无害，由同文件的
+  `b_mage_stronghold` 学徒法袍出口覆盖解开。
   （`BOTSMITH`/`WSMITH01` 里开的 `clck29` 分支是消耗 `clck29` 的配方，不产出法袍，救不了这条。）
 - 一律 `COPY_EXISTING … DECOMPILE_AND_PATCH … REPLACE_TEXTUALLY`，不整文件替换；跨行图案只写
   `[ %TAB%%LNL%%MNL%%WNL%]+`，不在图案里写字面换行（tp2 是 CRLF、WeiDU 反编译出来的是 LF）。
@@ -255,7 +256,8 @@ SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓�
   （`AR0411` 旧 Ones 4 块、`AR0809`/`AR2802`/`AR2811`/`AR3014` 容器块、`AR0602`/`AR0711` 反向 `!Kit`、
   `cespy.d`/`crom.d`/`iaorcus.d`）一处没动。
 - **没做** IATweaks 303 的 `AR0411` 熔炉/学徒那两块：上游图案本身写错（`LastSeenBy(Myself)`、
-  要求 `Global` 紧邻），要整段重排成功率，留给独立的「扩展法师据点」单元。
+  要求 `Global` 紧邻）；后来由同文件的 `b_mage_stronghold` 以「出口改 1 + 无职业镜像块」
+  落地（见下面「据点法袍」）。
 
 **图鉴条目与文案（2026-12-15 现状）**
 
@@ -322,7 +324,7 @@ SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓�
 
 ## 新增内容
 
-**升级单元（推荐）**
+**升级单元（发布后收集玩家反馈的增量升级）**
 
 1. 复制 `components/upgrade/_TEMPLATE.tpa` 为 `uNNN_<名字>.tpa`，函数名与文件同名。
 2. 在 `components/upgrade.tpa` 的 `INCLUDE` 与 `ACTION_FOR_EACH` 清单里各加一行
@@ -333,7 +335,8 @@ SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓�
 **基础单元**
 
 只有在还没发布、标记尚未产生时才改 `components/base/*.tpa`。基础部分一旦发布就视为冻结；
-后续所有演化都走升级单元。
+后续所有演化都走升级单元。**当前本版本尚未发布：新内容（包括据点法袍）都直接写进 base**；
+`components/upgrade/` 留给发布后收集玩家反馈的增量升级（目前只有占位 `u001_placeholder`）。
 
 ## 计划：b 关卡（IATweaks 任务线解禁）
 
@@ -353,12 +356,20 @@ SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓�
   `AR3024`、`S!TORGAL` 与 `BOTSMITH`/`WSMITH01` 的 JD 锻造）与 307 德鲁伊《埋藏的野心》
   （`CECHALLE`、`TRCUT07`、`UHRANG01`、`AR1202`、`AR1403`、`AR1901`、`AR4500`）。
   纯删职业/阵营门 + 一处 XP 门槛；大德鲁伊头衔本身仍保留 `Class(Player1,DRUID_ALL)`。
-- **据点单元（待定，见方案 1.5）**：IA 的「扩展法师据点」只看职业、不看据点归属；上游 303
-  对球体熔炉的替换只生效了 2 块（另 9 块模式写错没匹配），非法师至今无法启动学徒/熔炉链。
+- **据点法袍（2026-12-16 已进 base，`components/base/b_areas.tpa` 的 `b_mage_stronghold` +
+  `baf/b_mage_stronghold.baf`）**：
+  IA 的「扩展法师据点」学徒链只看职业；上游 303 对球体熔炉的替换只生效了 2 块，非法师至今无法
+  启动学徒/熔炉链。`b_mage_stronghold` 保留 IA 原代码，只把 `AR0411` 的失败出口 `Iarotaforge=2`
+  改成 1，并用 `EXTEND_TOP` 加 4 个无职业镜像块（3 个 Apprenti 成功路径 + 1 个 `Iaclck29made`，
+  条件 `!Class(Player1,MAGE_ALL)`），让任何主角都能拿 `clck29` 并置 `Iaclck29made=1`，从而在
+  凯斯皮纳/克伦威尔处锻造 `S!robe01` 并触发利马克。球体认领（原版 `LAVOK.DLG` 的
+  `Class(MAGE_ALL)` + `PlayerHasStronghold=0`）不在本函数内，交给「全职业据点」类 mod；
+  死灵法《The Old Ones》入口仍要 b2 另处理（`HasItemEquiped("S!robe01",Player1)` 非法师穿不上）。
+  细节见 [iatweaks-port.md](iatweaks-port.md) §1.5 的「2026-12-16 落地」。
 
-b1 与 b1.5 都在 base 里（`b_areas.tpa` 的 `b_iatweaks_quests`、`b_iatweaks_jd_druid`），
-重装「基础修改」即生效。b2 与据点单元必须走 `components/upgrade/uNNN_*.tpa`，
-因为 base 已在本机装过（`base.mrk` 已产生）。
+b1、b1.5 与据点法袍都在 base 里（`b_areas.tpa` 的 `b_iatweaks_quests`、`b_iatweaks_jd_druid`、
+`b_mage_stronghold`），重装「基础修改」即生效。当前还在本版本发布前：新内容都写进 base 的各子文件；
+`components/upgrade/uNNN_*.tpa` 留给发布后收集玩家反馈的增量升级（目前只有占位 `u001_placeholder`）。
 
 顺带记一条 IA 自身的坑（细节见上一节「任务线解禁」与 [iatweaks-port.md](iatweaks-port.md) §6）：
 IA 用 `ADD_KIT` 动态取 kit 号，本机 IA 脚本里一部分浪人门指向 16431（现在的 `c4JediA`）、
@@ -367,7 +378,8 @@ IA 用 `ADD_KIT` 动态取 kit 号，本机 IA 脚本里一部分浪人门指向
 
 ## 已知边界
 
-- 基础单元 a/b/c/d/e 已陆续填入正式内容，只有 `u001_placeholder` 还是占位（只打印一行）。
+- 基础单元 a/b/c/d/e 已陆续填入正式内容；升级单元目前只有占位 `u001_placeholder`（只打印一行）。
+  发布前的改动都直接进 base；发布后的反馈才新建 `upgrade/uNNN_*.tpa`。
   继续往基础里填内容时直接重装即可：重装会先卸载回滚并清掉标记，不会因为「占位时写下的标记」被跳过。
 - gsConfigIA 要排在 mod 列表最后：更新时 WeiDU 需要能卸载它。之后又装了别的 mod 时，
   更新前要先卸掉那些。

@@ -1,0 +1,50 @@
+// b 关卡·据点法袍：AR0411 学徒链里那 4 个带 Class(Player1,MAGE_ALL) 的出口块的无职业镜像。
+// 由 EXTEND_TOP 挂到 AR0411.BCS 开头；原块一行不减，法师照旧走原块，非法师走这里。
+// 条件与动作逐字对应 IA 原块，只把 Class(Player1,MAGE_ALL) 换成 !Class(Player1,MAGE_ALL)。
+
+IF
+  !Class(Player1,MAGE_ALL)
+  Global("Iarotaforge","AR0411",1)
+  Global("Iarobething","AR0411",0)
+  OR(2)
+    Global("Apprenti","GLOBAL",17)
+    Global("Apprenti","GLOBAL",18)
+THEN
+  RESPONSE #100
+    SetGlobal("Apprenti","GLOBAL",13)
+    SetGlobal("Iarobething","AR0411",1)
+END
+
+IF
+  !Class(Player1,MAGE_ALL)
+  Global("Apprenti","GLOBAL",19)
+  Global("Iarotaforge","AR0411",1)
+  Global("Iarobething","AR0411",0)
+THEN
+  RESPONSE #100
+    SetGlobal("Apprenti","GLOBAL",15)
+    SetGlobal("Iarobething","AR0411",1)
+END
+
+IF
+  !Class(Player1,MAGE_ALL)
+  Global("Apprenti","GLOBAL",20)
+  Global("Iarotaforge","AR0411",1)
+  Global("Iarobething","AR0411",0)
+THEN
+  RESPONSE #100
+    SetGlobal("Apprenti","GLOBAL",16)
+    SetGlobal("DropRobeApprenti","AR0411",1)
+    SetGlobal("Iarobething","AR0411",1)
+END
+
+IF
+  !Class(Player1,MAGE_ALL)
+  Global("Iarotaforge","AR0411",1)
+  Global("Iaclck29made","GLOBAL",0)
+  GlobalGT("Apprenti","GLOBAL",12)
+  GlobalLT("Apprenti","GLOBAL",17)
+THEN
+  RESPONSE #100
+    SetGlobal("Iaclck29made","GLOBAL",1)
+END

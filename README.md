@@ -29,7 +29,8 @@ WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
   同名条目后插入覆盖先插入的）、`qin06mc`（19 条，《淬炼：火神宫》的 11 个首领 + 8 个仆从；
   没装这个 mod 时逐条静默跳过）。数值都跟着实际资源和当前语言走，不写死 strref；
   改内容只改 CSV 再跑 `scripts/gen_ia_bestiary_tph.py`。
-- **增量升级**（组件 2）：目前只有占位单元 `u001_placeholder`。
+- **增量升级**（组件 2）：目前只有占位单元 `u001_placeholder`（留给本版本发布后按玩家反馈做增量升级；
+  当前开发阶段的新内容都写进基础修改的各个子文件）。
 
 **b 关卡 = b1 任务线解禁（已实装，2026-12-15）**：把 IA Rebalance（IATweaks）里「任务线对任意主角开放」
 的那部分重做进 b——任何主角都能推进吉普赛、微光的秘密、善恶丑三条线，并拿到对应掉落与锻造
@@ -39,7 +40,11 @@ WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
 `b_iatweaks_jd_druid`）**：
 观察者堡垒的恶魔领主遭遇、古龙/Torgal 的 JD 精元、两处 JD 锻造，以及大德鲁伊挑战的 XP 门槛、
 三张狼人笔记、狼人窝、德鲁伊林地与 EDE 圣林精魂。大德鲁伊头衔本身仍留给德鲁伊。
-还没做的是 b2（死灵法的 The Old Ones、浪人的 The Ancient Secret）与「扩展法师据点」。
+**扩展法师据点 / 学徒法袍已进基础修改 b（2026-12-16，`b_areas.tpa` 的 `b_mage_stronghold` + `baf/b_mage_stronghold.baf`）**：
+在保留 IA 原块的前提下，把 `AR0411` 学徒链的失败出口改成 1，并加 4 个无职业镜像块，任何主角都
+能拿 `clck29` 并置 `Iaclck29made=1`，从而锻造 `S!robe01`、触发利马克。球体据点本身的认领不在
+本文件内，需搭配「全职业据点」类 mod（改 `LAVOK.DLG` 那处职业门）。
+还没做的是 b2（死灵法的 The Old Ones、浪人的 The Ancient Secret）。
 范围、门槛清单与实施纪律见 [docs/iatweaks-port.md](docs/iatweaks-port.md)。
 
 图鉴的描述策略（哪些沿用原版、哪些自写、弱点怎么核）与物品削弱的实现细节见
