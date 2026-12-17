@@ -1,0 +1,388 @@
+// ============================================================================
+// gsConfigIA base/c：NPC 定制化的工具函数（骨架）
+// ----------------------------------------------------------------------------
+// 设计见 docs/npc-customization.md。分三段：
+//   1) 安装期一次性资源：入队保命法术 gsnpcgrd.spl（opcode 208 下限 HP=1）
+//   2) 安装期静态重建：gs_npc_rebuild_cre（CRE → 1 级）与 gs_npc_add_prof
+//   3) 运行时入队块：gs_npc_install_join_block（override 脚本 EXTEND_TOP）
+//
+// 约定：
+//   - 改 class/kit/属性的入口参数由以后逐 NPC 的设计填写；本文件不写死任何 NPC 数值。
+//   - 旧档不处理：只保证新生成的 NPC 实例走一次入队块。
+//   - kit CLAB 不在这里手动挂：交给运行时 AddKit()（是否真的逐级补 CLAB 需实机确认）。
+// ============================================================================
+
+// ----------------------------------------------------------------------------
+// 空 SPL 构造：CREATE_EMPTY_SPELL 的最小实现（gsConfigIA 没有 A7 函数库）
+// ----------------------------------------------------------------------------
+<<<<<<<<.../gsconfigia_cnpcs-inlined/empty.spl
+>>>>>>>>
+DEFINE_ACTION_FUNCTION gs_npc_create_spell
+	STR_VAR spell = ~~
+BEGIN
+	COPY ~.../gsconfigia_cnpcs-inlined/empty.spl~ ~override/%spell%.spl~
+		INSERT_BYTES 0 0x72
+		WRITE_ASCII 0 ~SPL V1  ~ (8)
+		WRITE_LONG 0x0c 0
+		WRITE_LONG 0x54 0
+		WRITE_SHORT 0x1c 4
+		WRITE_LONG 0x18 0
+		WRITE_LONG 0x34 1
+		WRITE_SHORT 0x68 0
+		WRITE_LONG 0x64 0x72
+		WRITE_LONG 0x6a 0x72
+
+		INSERT_BYTES 0x72 0x28
+		WRITE_SHORT 0x68 1
+		WRITE_LONG 0x6a 0x9a
+		WRITE_BYTE 0x72 1
+		WRITE_BYTE 0x74 4
+		WRITE_BYTE 0x7e 1
+		WRITE_BYTE 0x7f 0
+		WRITE_SHORT 0x80 0
+		WRITE_SHORT 0x82 1
+		WRITE_LONG 0x84 0
+		WRITE_SHORT 0x98 1
+		WRITE_SHORT 0x90 0
+		WRITE_SHORT 0x92 0
+END
+
+// 给 SPL 加一条效果（WeiDU 的 ADD_SPELL_EFFECT 宏需要同名变量，用函数包一层）
+DEFINE_PATCH_FUNCTION gs_npc_spell_effect
+	INT_VAR
+		opcode = 0
+		target = 0
+		timing = 0
+		parameter1 = 0
+		parameter2 = 0
+		power = 0
+		resist_dispel = 0
+		duration = 0
+		probability1 = 100
+		probability2 = 0
+		dicenumber = 0
+		dicesize = 0
+		savingthrow = 0
+		savebonus = 0
+		header = 0
+		insert_point = "-1"
+		special = 0
+		___#special = special
+	STR_VAR
+		resource = ~~
+BEGIN
+	LAUNCH_PATCH_MACRO ~ADD_SPELL_EFFECT~
+END
+
+// 入队保命法术：gsnpcgrd.spl，自身施放，HP 不会低于 1，持续 120 秒。
+// 仅高风险入队（入队即可能进战斗的 NPC）在入队块里施放；不永久修改角色属性。
+DEFINE_ACTION_FUNCTION gs_npc_install_safety_spell BEGIN
+	LAF gs_npc_create_spell STR_VAR spell = ~gsnpcgrd~ END
+	COPY_EXISTING ~gsnpcgrd.spl~ ~override~
+		LPF gs_npc_spell_effect INT_VAR opcode = 208 target = 2 timing = 0 duration = 120 parameter1 = 1 probability1 = 100 END
+	PRINT ~[gsConfigIA] base/c_npcs：已生成入队保命法术 gsnpcgrd.spl（opcode 208，120 秒）~
+END
+
+// ----------------------------------------------------------------------------
+// 安装期：把 CRE 重建为 1 级
+// ----------------------------------------------------------------------------
+
+// 清空三张法术表（known / memorization / memorized）。
+// 白名单保留暂未实现：gs_npc_rebuild_cre 收到非空 keep_spells 时会拒绝执行，避免静默丢内容。
+DEFINE_PATCH_FUNCTION gs_cre_clear_spells BEGIN
+	REMOVE_KNOWN_SPELLS
+	REMOVE_MEMORIZED_SPELLS
+	// WeiDU 的 REMOVE_MEMORIZED_SPELLS 只清「已记忆法术表」条目，不清
+	// Spell Memorization Info 行里的容量/索引（NI 里仍会看到 4/3/3/2/1）。
+	// 这里把每行除 level/type 之外的计数与索引清零，避免换职业后残留旧法术位。
+	READ_LONG 0x2a8 gs_npc_mem_off
+	READ_LONG 0x2ac gs_npc_mem_num
+	FOR (gs_npc_i = 0; gs_npc_i < gs_npc_mem_num; gs_npc_i += 1) BEGIN
+		WRITE_SHORT (gs_npc_mem_off + (gs_npc_i * 0x10) + 0x2) 0
+		WRITE_SHORT (gs_npc_mem_off + (gs_npc_i * 0x10) + 0x4) 0
+		WRITE_LONG (gs_npc_mem_off + (gs_npc_i * 0x10) + 0x8) 0
+		WRITE_LONG (gs_npc_mem_off + (gs_npc_i * 0x10) + 0xc) 0
+	END
+END
+
+// 清空 CRE 效果（含旧 kit CLAB 留下的 AP_/GA_ 与全部 opcode 233 熟练度效果）。
+// 白名单保留暂未实现：收到非空 keep_effects 时上层会拒绝执行。
+DEFINE_PATCH_FUNCTION gs_cre_clear_effects BEGIN
+	REMOVE_CRE_EFFECTS
+END
+
+// 清 BG1 遗留熟练字段（0x6e..0x75）+ effects 里的全部 opcode 233。
+// 不碰 0x7d/0x7e/0x7f/0x80/0x81（噩梦/半透明/声望增减等别的用途）。
+DEFINE_PATCH_FUNCTION gs_cre_clear_proficiencies BEGIN
+	SPRINT ~opcode_to_delete~ ~233~
+	LAUNCH_PATCH_MACRO ~DELETE_CRE_EFFECT~
+	FOR (gs_npc_i = 0x6e; gs_npc_i <= 0x75; gs_npc_i += 1) BEGIN
+		WRITE_BYTE gs_npc_i 0
+	END
+END
+
+// 按 1 级重置明显的动态派生字段。
+// 骨架阶段：先把旧高等级留下的派生值压到基线；豁免按最差值 20 占位，
+// 后续逐 NPC 实装时按 class/kit 的 1 级表校正（THAC0 各职业 1 级均为 20）。
+DEFINE_PATCH_FUNCTION gs_cre_reset_derived_stats BEGIN
+	// AC：无甲自然/有效 10，各类 AC 修正 0
+	WRITE_SHORT 0x46 10
+	WRITE_SHORT 0x48 10
+	WRITE_SHORT 0x4a 0
+	WRITE_SHORT 0x4c 0
+	WRITE_SHORT 0x4e 0
+	WRITE_SHORT 0x50 0
+	// THAC0 20、攻击次数 1
+	WRITE_BYTE 0x52 20
+	WRITE_BYTE 0x53 1
+	// 五类豁免占位（1 级基线待按职业表补）
+	FOR (gs_npc_i = 0x54; gs_npc_i <= 0x58; gs_npc_i += 1) BEGIN
+		WRITE_BYTE gs_npc_i 20
+	END
+	// 抗性清零
+	FOR (gs_npc_i = 0x59; gs_npc_i <= 0x63; gs_npc_i += 1) BEGIN
+		WRITE_BYTE gs_npc_i 0
+	END
+	// 盗贼技能：隐藏移动 0x45、识破幻象 0x64、设陷阱 0x65、开锁 0x67、
+	// 潜行 0x68、拆陷阱 0x69、扒窃 0x6a 清零
+	WRITE_BYTE 0x45 0
+	FOR (gs_npc_i = 0x64; gs_npc_i <= 0x6a; gs_npc_i += 1) BEGIN
+		// 0x66 是 Lore，保留 0（同样从零开始）
+		WRITE_BYTE gs_npc_i 0
+	END
+	// 疲劳 0x6b、醉酒 0x6c、幸运 0x6d
+	WRITE_BYTE 0x6b 0
+	WRITE_BYTE 0x6c 0
+	WRITE_BYTE 0x6d 0
+	// 驱散不死 0x82、追踪 0x83 + 追踪目标字符串 0x84..0xa3
+	WRITE_BYTE 0x82 0
+	WRITE_BYTE 0x83 0
+	FOR (gs_npc_i = 0x84; gs_npc_i <= 0xa3; gs_npc_i += 1) BEGIN
+		WRITE_BYTE gs_npc_i 0
+	END
+END
+
+// 写 class/kit/等级/原职业位。
+// 原职业位（0x10 的 bits 3..8）：Fighter=bit3、Mage=bit4、Cleric=bit5、Thief=bit6、
+// Druid=bit7、Ranger=bit8（在 0x11 bit0）。单职业写本职业位；多职业清这些位；
+// 转职（old_class 非空）写旧职业位。只动 bits 3..10（含 fallen paladin/ranger），
+// 其它身份 flag 保持不动。
+DEFINE_PATCH_FUNCTION gs_cre_set_class_kit
+	INT_VAR
+		class_id = 0
+		kit_id = 0
+		orig_bit = 0
+		level1 = 1
+		level2 = 1
+		level3 = 1
+BEGIN
+	READ_LONG 0x10 gs_npc_flags
+	SET gs_npc_flags = gs_npc_flags BAND 0xFFFFF807
+	SET gs_npc_flags = gs_npc_flags BOR orig_bit
+	WRITE_LONG 0x10 gs_npc_flags
+	WRITE_BYTE 0x273 class_id
+	// CRE 的 kit 字段在 0x244..0x247，有效值写在 0x246（反序 WORD；见 IATweaks 写法）
+	WRITE_SHORT 0x244 0
+	WRITE_SHORT 0x246 kit_id
+	WRITE_BYTE 0x234 level1
+	WRITE_BYTE 0x235 level2
+	WRITE_BYTE 0x236 level3
+END
+
+// 主入口：把一个 CRE 重建为 1 级。每个等级变体 CRE 各调用一次。
+//   hp 必填（1 级 HD 满值 + CON 修正，由逐 NPC 设计时人工算好传入）
+//   xp 默认 0（1 级门槛），运行时入队块会按主角 XP 精确同步（EEex）或走原版档位
+//   attr_* 传 0 表示保留原值；attr_str_bonus 是力量百分位（18/00 传 100），
+//   只在 attr_str > 0 时随 0x239 一起写入
+//   keep_spells/keep_effects/keep_items 为以后白名单预留；骨架阶段非空会跳过并警告
+DEFINE_ACTION_FUNCTION gs_npc_rebuild_cre
+	INT_VAR
+		hp = 0
+		xp = 0
+		level1 = 1
+		level2 = 1
+		level3 = 1
+		attr_str = 0
+		attr_str_bonus = 0
+		attr_dex = 0
+		attr_con = 0
+		attr_int = 0
+		attr_wis = 0
+		attr_cha = 0
+	STR_VAR
+		cre = ~~
+		cls = ~~
+		kit = ~TRUECLASS~
+		old_class = ~~
+		keep_spells = ~~
+		keep_effects = ~~
+		keep_items = ~~
+	RET
+		ok
+BEGIN
+	OUTER_SET ok = 0
+	OUTER_SET gs_npc_cls_id = IDS_OF_SYMBOL (~class~ ~%cls%~)
+	OUTER_SET gs_npc_kit_id = IDS_OF_SYMBOL (~kit~ ~%kit%~)
+
+	// 原职业位（0x10 bits 3..8）在 action 层算好，再传给 patch 函数：
+	// 单职业写本职业位；组合职业名不置位；old_class 非空时写旧职业位。
+	OUTER_SET gs_npc_orig_bit = 0
+	ACTION_IF (~%old_class%~ STRING_EQUAL ~~) BEGIN
+		ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~FIGHTER~) BEGIN OUTER_SET gs_npc_orig_bit = 0x08 END
+		ELSE BEGIN
+			ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~MAGE~) BEGIN OUTER_SET gs_npc_orig_bit = 0x10 END
+			ELSE BEGIN
+				ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~CLERIC~) BEGIN OUTER_SET gs_npc_orig_bit = 0x20 END
+				ELSE BEGIN
+					ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~THIEF~) BEGIN OUTER_SET gs_npc_orig_bit = 0x40 END
+					ELSE BEGIN
+						ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~DRUID~) BEGIN OUTER_SET gs_npc_orig_bit = 0x80 END
+						ELSE BEGIN
+							ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~RANGER~) BEGIN OUTER_SET gs_npc_orig_bit = 0x100 END
+						END
+					END
+				END
+			END
+		END
+	END ELSE BEGIN
+		ACTION_IF (~%old_class%~ STRING_EQUAL_CASE ~FIGHTER~) BEGIN OUTER_SET gs_npc_orig_bit = 0x08 END
+		ELSE BEGIN
+			ACTION_IF (~%old_class%~ STRING_EQUAL_CASE ~MAGE~) BEGIN OUTER_SET gs_npc_orig_bit = 0x10 END
+			ELSE BEGIN
+				ACTION_IF (~%old_class%~ STRING_EQUAL_CASE ~CLERIC~) BEGIN OUTER_SET gs_npc_orig_bit = 0x20 END
+				ELSE BEGIN
+					ACTION_IF (~%old_class%~ STRING_EQUAL_CASE ~THIEF~) BEGIN OUTER_SET gs_npc_orig_bit = 0x40 END
+					ELSE BEGIN
+						ACTION_IF (~%old_class%~ STRING_EQUAL_CASE ~DRUID~) BEGIN OUTER_SET gs_npc_orig_bit = 0x80 END
+						ELSE BEGIN
+							ACTION_IF (~%old_class%~ STRING_EQUAL_CASE ~RANGER~) BEGIN OUTER_SET gs_npc_orig_bit = 0x100 END
+						END
+					END
+				END
+			END
+		END
+	END
+
+	ACTION_IF (~%cre%~ STRING_EQUAL ~~) BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：gs_npc_rebuild_cre 未给 cre，跳过~
+	END ELSE ACTION_IF NOT FILE_EXISTS_IN_GAME ~%cre%.cre~ BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：找不到 %cre%.cre，跳过~
+	END ELSE ACTION_IF NOT ~%keep_spells%~ STRING_EQUAL ~~ OR NOT ~%keep_effects%~ STRING_EQUAL ~~ OR NOT ~%keep_items%~ STRING_EQUAL ~~ BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：%cre%.cre 带 non-empty keep_* 白名单（骨架尚未实现），跳过以免丢内容~
+	END ELSE ACTION_IF (gs_npc_cls_id < 0) BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：%cre%.cre 的 class 符号 %cls% 不在 class.ids，跳过~
+	END ELSE ACTION_IF (gs_npc_kit_id < 0) BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：%cre%.cre 的 kit 符号 %kit% 不在 kit.ids，跳过~
+	END ELSE ACTION_IF (hp <= 0) BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：%cre%.cre 未给 hp（<=0），跳过；请传入 1 级 HD 满值+CON 修正~
+	END ELSE BEGIN
+		COPY_EXISTING ~%cre%.cre~ ~override~
+			LPF gs_cre_clear_effects END
+			LPF gs_cre_clear_spells END
+			LPF gs_cre_clear_proficiencies END
+			LPF gs_cre_set_class_kit INT_VAR class_id = gs_npc_cls_id kit_id = gs_npc_kit_id orig_bit = gs_npc_orig_bit level1 = level1 level2 = level2 level3 = level3 END
+			LPF gs_cre_reset_derived_stats END
+
+			// 1 级 HP：Current = Max
+			WRITE_SHORT 0x24 hp
+			WRITE_SHORT 0x26 hp
+			// 静态 XP：1 级门槛（运行时入队块再同步主角）
+			WRITE_LONG 0x18 xp
+			// 永久状态清零
+			WRITE_LONG 0x20 0
+
+			// 六维属性（只写显式传入的；0 = 保留原值）
+			// 力量百分位 0x239 随 attr_str 一起写：18/00 对应 bonus=100
+			PATCH_IF (attr_str > 0) BEGIN
+				WRITE_BYTE 0x238 attr_str
+				WRITE_BYTE 0x239 attr_str_bonus
+			END
+			PATCH_IF (attr_dex > 0) BEGIN WRITE_BYTE 0x23c attr_dex END
+			PATCH_IF (attr_con > 0) BEGIN WRITE_BYTE 0x23d attr_con END
+			PATCH_IF (attr_int > 0) BEGIN WRITE_BYTE 0x23a attr_int END
+			PATCH_IF (attr_wis > 0) BEGIN WRITE_BYTE 0x23b attr_wis END
+			PATCH_IF (attr_cha > 0) BEGIN WRITE_BYTE 0x23e attr_cha END
+
+			// 写回时更新头部派生字段后打印
+			PATCH_PRINT ~[gsConfigIA] base/c_npcs：%cre%.cre -> 1 级 class=%cls% kit=%kit% hp=%hp% xp=%xp%~
+		OUTER_SET ok = 1
+	END
+END
+
+// 给已重建的 CRE 加一条 1 级熟练度（opcode 233，timing=9 SET）。
+// parameter1 是位域：active 星数在低 3 位，original 星数在高 3 位（见 IATweaks custom_kits：
+// 1 = active 1/orig 0；9 = active 1/orig 1；18 = active 2/orig 2）。
+// 用法：先 gs_npc_rebuild_cre，再对每个 (武器 stat, 点数) 调一次；
+// points=active 星数，original=original 星数（默认 0）。
+DEFINE_ACTION_FUNCTION gs_npc_add_prof
+	INT_VAR
+		stat = 0
+		points = 1
+		original = 0
+	STR_VAR
+		cre = ~~
+BEGIN
+	ACTION_IF (FILE_EXISTS_IN_GAME ~%cre%.cre~) AND (stat > 0) AND (points > 0) BEGIN
+		OUTER_SET gs_npc_prof_p1 = points + (original * 8)
+		COPY_EXISTING ~%cre%.cre~ ~override~
+			LPF ~ADD_CRE_EFFECT~ INT_VAR opcode = 233 timing = 9 parameter1 = gs_npc_prof_p1 parameter2 = stat probability1 = 100 END
+		PRINT ~[gsConfigIA] base/c_npcs：%cre%.cre 加熟练度 stat=%stat% active=%points% original=%original%~
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：gs_npc_add_prof 跳过（找不到 %cre%.cre 或参数非法）~
+	END
+END
+
+// ----------------------------------------------------------------------------
+// 运行时：入队一次性块（override 脚本 EXTEND_TOP）
+// ----------------------------------------------------------------------------
+// 块内容（baf/c_npc_join.baf，EVALUATE_BUFFER 代入）：
+//   IF Global("gs_npcs_join","LOCALS",0) InParty(Myself) THEN
+//       SetInterrupt(FALSE)
+//       SetGlobal("gs_npcs_join","LOCALS",1)
+//       [EEex 时] SetGlobal("BD_JOINXP","LOCALS",1)
+//       AddKit(<kit>)
+//       [safe_join=1 时] ReallyForceSpellRES("gsnpcgrd",Myself)
+//       [EEex 时] EEex_LuaAction("GS_NPC_JOIN()")
+//       SetInterrupt(TRUE)
+//   END
+//
+// 注意：
+//   - 必须带 InParty(Myself)：override 脚本在 NPC 未入队时也会执行，否则会在招募前触发。
+//   - 同一 override 脚本只能挂一种 kit；若多个可入队 NPC 共用脚本，需要各自独立脚本
+//     或用条件区分（后续逐 NPC 设计时核对）。
+//   - 无 EEex 时不写 BD_JOINXP=1 也不调 Lua，原版 BD_JOINXP 档位块照常生效。
+DEFINE_ACTION_FUNCTION gs_npc_install_join_block
+	INT_VAR
+		safe_join = 0
+	STR_VAR
+		script = ~~
+		kit = ~TRUECLASS~
+BEGIN
+	OUTER_SET gs_npc_jb_kit_id = IDS_OF_SYMBOL (~kit~ ~%kit%~)
+
+	ACTION_IF (~%script%~ STRING_EQUAL ~~) BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：gs_npc_install_join_block 未给 script，跳过~
+	END ELSE ACTION_IF (gs_npc_jb_kit_id < 0) BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：%script% 的 kit 符号 %kit% 不在 kit.ids，跳过入队块~
+	END ELSE ACTION_IF NOT FILE_EXISTS_IN_GAME ~%script%.bcs~ BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：找不到 override 脚本 %script%.bcs，跳过入队块（空脚本需另行补）~
+	END ELSE BEGIN
+		ACTION_IF (FILE_CONTAINS_EVALUATED (~%script%.bcs~ ~gs_npcs_join~)) BEGIN
+			PRINT ~[gsConfigIA] base/c_npcs：%script%.bcs 已经含 gs_npcs_join 块，跳过重复挂载~
+		END ELSE BEGIN
+			OUTER_SPRINT gs_npc_tmp_kit ~%kit%~
+			OUTER_SPRINT gs_npc_tmp_bdjoinxp ~~
+			OUTER_SPRINT gs_npc_tmp_safety ~~
+			OUTER_SPRINT gs_npc_tmp_xp ~~
+			ACTION_IF (safe_join = 1) BEGIN
+				OUTER_SPRINT gs_npc_tmp_safety ~ReallyForceSpellRES("gsnpcgrd",Myself)~
+			END
+			ACTION_IF FILE_CONTAINS_EVALUATED (~ACTION.IDS~ ~EEex_LuaAction~) BEGIN
+				OUTER_SPRINT gs_npc_tmp_bdjoinxp ~SetGlobal("BD_JOINXP","LOCALS",1)~
+				OUTER_SPRINT gs_npc_tmp_xp ~EEex_LuaAction("GS_NPC_JOIN()")~
+			END
+			EXTEND_TOP ~%script%.bcs~ ~%mod_root%/baf/c_npc_join.baf~ EVALUATE_BUFFER
+			PRINT ~[gsConfigIA] base/c_npcs：%script%.bcs 已挂入队块（kit=%kit% safe_join=%safe_join%）~
+		END
+	END
+END

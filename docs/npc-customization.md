@@ -1,7 +1,20 @@
 # 原版 NPC 定制化（c_npcs 设计稿）
 
-**状态**：2026-12-17 设计定稿（XP 策略待定，已补充同族 mod 调研），待实装。本版本尚未发布，
-实现直接写进 `components/base/c_npcs.tpa`、对应 `baf/` 与工具函数（不新建 upgrade 单元）。
+**状态**：2026-12-17 设计定稿；**机制骨架已实装**（`lib/c_npcs.tph`、`baf/c_npc_join.baf`、
+`lua/M_GSNPC.lua`、`components/base/c_npcs.tpa`）。2026-12-18 起逐 NPC 配置，已加入凯东；其余 NPC
+设计后继续填入 `c_npcs.tpa` 的配置区。本版本尚未发布，实现直接写进 base（不新建 upgrade 单元）。
+
+**已配置 NPC（2026-12-18）**：
+
+| NPC | 等级变体 CRE | class / kit | 属性 | HP | 熟练 | 入队脚本 |
+|---|---|---|---|---|---|---|
+| 凯东 Keldorn | `KELDOR8` / `9` / `10` / `12` / `14` | `PALADIN` / `qin06qs`（QIN06QS 蔷薇骑士；未安装则整段跳过） | 力量 18/00、敏捷 18（其余保留原值，CON 18） | 14 | 双手剑 2 星（stat 93）、手杖 2 星（stat 102） | `KELDORN.BCS`（8/9/10/12）、`KELD25.BCS`（14），`safe_join=1` |
+
+**已拍板**：
+
+- 入队保命：高风险入队 NPC 用 `safe_join=1`，入队块里施放 `gsnpcgrd.spl`（opcode 208 HP 下限 1，120 秒）。
+- 经验同步：有 EEex 时入队一次性精确同步为主角 XP；无 EEex 时跳过 `BD_JOINXP` 短路，回退原版档位块。
+- 旧档不处理（不迁移、不保护旧档已入队角色）。
 
 **目标**：在 gsConfigIA 里对原版可入队 NPC 做定制化调整——改基础职业 / kit、重置为 1 级、
 手动配置 1 级的熟练度、初始法术、派生数值等。
@@ -24,9 +37,10 @@
 重练目的落空。1 级把 1 级内容静态配好，就不依赖这条路径。
 
 **为什么必须有 `AddKit()`**：只静态改 CRE 的 class/kit/等级，**不会获得自制 kit 的 1 级 CLAB 能力**
-（`AP_*` 被动 / `GA_*` 先天能力）。脚本动作 `AddKit()` 会移除旧 kit 的 CLAB 能力并逐级应用新 kit 的
-CLAB（含 1 级）；`SetKit`、直接改 stat 不会。所以 **kit CLAB 全部交给 `AddKit()`，安装期不要再手动挂
-一遍 kit CLAB（避免叠加）**。
+（`AP_*` 被动 / `GA_*` 先天能力）。资料称脚本动作 `AddKit()` 会移除旧 kit 的 CLAB 能力并应用新 kit 的
+CLAB（含 1 级）；`SetKit`、直接改 stat 不会。所以 **kit CLAB 交给 `AddKit()`，安装期不手动挂
+一遍 kit CLAB（避免叠加）**。⚠️ 但永恒原力那边实测按“`AddKit` 不重放 CLAB”处理，1 级是否补 CLAB
+必须实机确认（见第二节）。
 
 ## 一、安装期：1 级 CRE 重建清单
 
@@ -55,9 +69,10 @@ CLAB（含 1 级）；`SetKit`、直接改 stat 不会。所以 **kit CLAB 全�
 名字/头像（`0x08/0x0c/0x34/0x3c`）、声音表、颜色、对话 `0x2cc`、Death Variable `0x280`、
 种族/性别/阵营/EA/General/Specific、脚本名、现有脚本内容（除新增块）、个人绑定物品等身份字段。
 
-### XP 与入队经验（策略待定）
+### XP 与入队经验（已定：C 有 EEex / 回退原版档位）
 
-CRE 只有一个 `0x18` XP 字段。实现前必须同时考虑原版 EE 的入队经验块。
+CRE 只有一个 `0x18` XP 字段（静态写 1 级门槛 0）。入队经验块与 `BD_JOINXP` 的处理见下；**采用策略 C 的
+EEex Lua 精确同步，无 EEex 时不短路、回退原版 BD_JOINXP 档位**。
 
 **原版 EE 的入队经验块（`BD_JOINXP`）**：不是引擎在入队时自动计算，而是 Beamdog 写在每个可入队
 NPC 的 override 脚本里的一组 BCS 块（已安装 IA 的目录里也保留）：
@@ -70,7 +85,7 @@ NPC 的 override 脚本里的一组 BCS 块（已安装 IA 的目录里也保留
 - **对 1 级重建的影响**：CRE 静态改好后，这些块在新 NPC 入队时仍会触发，把 XP 改成档位值
   （例如 500,000）。因此 XP 策略必须和 `BD_JOINXP` 的处理一起定。
 
-**三种可选策略**（实现前选一种）：
+**三种候选策略**（已选 C+回退，下表保留备查）：
 
 | 策略 | 做法 | 适用 |
 |---|---|---|
@@ -128,28 +143,59 @@ NPC 的 override 脚本里的一组 BCS 块（已安装 IA 的目录里也保留
   `gs_cre_reset_derived_stats`、`gs_cre_set_class_kit`。
 - 保留项由每个 NPC 的 tph 显式传入，不写死在通用工具里；找不到 CRE 时优雅跳过（遵循项目惯例）。
 
-## 二、运行时：`AddKit()` 一次性块
+## 二、运行时：`AddKit()` 一次性块（骨架已实装）
 
-往 NPC 的 override script（`0x248` 对应的 BCS）用 `EXTEND_TOP` 挂一个独立块（写法参考 `b_areas.tpa`
-的 `EXTEND_TOP` / `baf/` 模式）：
+往 NPC 的 override script（`0x248` 对应的 BCS）用 `EXTEND_TOP ... EVALUATE_BUFFER` 挂模板
+`baf/c_npc_join.baf`（入口 `gs_npc_install_join_block`）：
 
 ```
 IF
-	Global("gs_npcs_kit","LOCALS",0)
+	Global("gs_npcs_join","LOCALS",0)
+	InParty(Myself)
 THEN
 	RESPONSE #100
-		SetGlobal("gs_npcs_kit","LOCALS",1)
-		AddKit(KITNAME)
+		SetInterrupt(FALSE)
+		SetGlobal("gs_npcs_join","LOCALS",1)
+		[有 EEex 时] SetGlobal("BD_JOINXP","LOCALS",1)
+		AddKit(<KITNAME>)
+		[safe_join=1 时] ReallyForceSpellRES("gsnpcgrd",Myself)
+		[有 EEex 时] EEex_LuaAction("GS_NPC_JOIN()")
+		SetInterrupt(TRUE)
 END
 ```
 
-- `SetGlobal`（30）与 `AddKit`（274）都在 INSTANT.IDS 里；先置 local 变量再 `AddKit`。
-- 多个 CRE 变体共用同一 override 脚本也可以：local 变量挂在每个 creature 实例上，每个新 NPC 各跑一次。
-- 某 NPC 原 override script 为空时，给它补一个脚本/编译产物。
-- 脚本里 `AddKit()` 的 kit 参数用 KIT.IDS 符号名，确保编译时该 kit 的 KIT.IDS 条目已存在
-  （kit 来源 mod 先安装）。
-- 不手动补 kit CLAB；不要用 `SetKit`/只改 stat 代替。
-- 旧档不处理：已入队角色不要求补跑；新档里新生成的 NPC 实例走上述块。
+- **必须带 `InParty(Myself)`**：override 脚本在 NPC 未入队时也会执行，否则会在招募前触发。
+- flag 名用 `gs_npcs_join`（同一块兼管 kit / 保命 / XP 的一次性初始化）；先置 local 变量再 `AddKit`。
+- 有 EEex：`M_GSNPC.lua` 的 `GS_NPC_JOIN()` 读主角 XP（`EEex_Sprite_GetInPortrait(0)` + STAT 44 XP），
+  经 `EEex_Action_QueueResponseStringOnAIBase` 排队 `ChangeStat(Myself,XP,<值>,SET)`；读不到时把
+  `BD_JOINXP` 置回 0，让原版档位块下一 tick 接管。无 EEex：模板里不出现 `BD_JOINXP=1` 和 Lua 调用。
+- 保命：`gsnpcgrd.spl` 由 `gs_npc_install_safety_spell` 生成，自身施放，opcode 208 HP 下限 1、持续 120 秒；
+  只给入队即可能进战斗的 NPC（`safe_join=1`），不永久改属性。
+- 多个 CRE 变体共用同一 override 脚本也可以：local 变量挂在每个 creature 实例上，每个新 NPC 各跑一次；
+  **但同一脚本里不要给两个不同 kit 的 NPC 各挂一个块**（条件相同会冲突，需独立脚本或加区分条件）。
+- 某 NPC 原 override script 为空时，给它补一个脚本/编译产物（骨架目前会打印并跳过）。
+- 脚本里 `AddKit()` 的 kit 参数用 KIT.IDS 符号名，安装期用 `IDS_OF_SYMBOL` 校验存在性。
+- **`AddKit()` 补 CLAB 需实机确认**：设计稿按“移除旧 kit 能力并逐级应用新 kit CLAB”处理；但永恒原力
+  那边实测是按“`AddKit` 不重放 CLAB”处理的（所以有 `c4efId1..6` 标识法术）。入队块在 1 级生效，
+  实机第一件事就是确认 NPC 有没有拿到 `AP_*`/`GA_*` 的 1 级能力；拿不到就在块里补发带 1 级 CLAB
+  的法术，或安装期静态挂（注意后续手动换 kit 的清理）。
+- 旧档不处理：已入队角色不要求补跑；新档里新生成的 NPC 实例走上述块。注意旧档里已在队的 NPC
+  也会因没有 local flag 而触发一次，不保护旧档时即接受此行为。
+
+### 骨架实现文件
+
+| 文件 | 内容 |
+|---|---|
+| `lib/c_npcs.tph` | `gs_npc_create_spell` / `gs_npc_spell_effect` / `gs_npc_install_safety_spell`、`gs_cre_clear_*`、`gs_cre_reset_derived_stats`、`gs_cre_set_class_kit`、`gs_npc_rebuild_cre`、`gs_npc_add_prof`、`gs_npc_install_join_block` |
+| `baf/c_npc_join.baf` | 入队块模板（`%gs_npc_tmp_kit%` 等由 `EVALUATE_BUFFER` 代入） |
+| `lua/M_GSNPC.lua` | `GS_NPC_JOIN()`：EEex 入队 XP 精确同步 + 失败回退 |
+| `components/base/c_npcs.tpa` | 安装保命法术 / Lua，逐 NPC 配置区（当前为空，含写法示例） |
+
+骨架阶段工具函数已能写：class/kit/等级字节/HP/XP/状态/六维属性（`attr_str_bonus` 写 0x239 力量百分位，18/00 传 100）/原职业位/AC·THAC0·攻击次数及动态字段清零、
+三张法术表清空（含 memorization info 计数）、效果清空、熟练度清空与 `gs_npc_add_prof`（opcode 233，
+`parameter1 = active星数 + original星数*8`）。**未完成（骨架预留，使用前补）**：`keep_spells` /
+`keep_effects` / `keep_items` 白名单保留（当前传非空会跳过并警告）、按 class/kit 的 1 级豁免/盗贼技能等
+精确派生值（当前写占位 20/0）、物品与脚本槽调整、双职业样本实测。
 
 ## 三、验证清单
 

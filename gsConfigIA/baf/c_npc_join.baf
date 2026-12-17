@@ -1,0 +1,16 @@
+// gsConfigIA c_npcs 入队初始化块模板（由 EXTEND_TOP ... EVALUATE_BUFFER 代入变量）
+// 变量：%gs_npc_tmp_kit%、%gs_npc_tmp_bdjoinxp%、%gs_npc_tmp_safety%、%gs_npc_tmp_xp%
+// 条件务必保留 InParty(Myself)：override 脚本在 NPC 入队前也会执行。
+IF
+	Global("gs_npcs_join","LOCALS",0)
+	InParty(Myself)
+THEN
+	RESPONSE #100
+		SetInterrupt(FALSE)
+		SetGlobal("gs_npcs_join","LOCALS",1)
+		%gs_npc_tmp_bdjoinxp%
+		AddKit(%gs_npc_tmp_kit%)
+		%gs_npc_tmp_safety%
+		%gs_npc_tmp_xp%
+		SetInterrupt(TRUE)
+END

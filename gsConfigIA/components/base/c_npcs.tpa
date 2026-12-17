@@ -1,20 +1,70 @@
 // ============================================================================
 // 基础 C：NPC 修改
 // ----------------------------------------------------------------------------
-// 计划内容（占位，实际内容后续填充；设计见 docs/npc-customization.md）：
-//   1) 调整可加入 NPC 的基础职业 / 宗派：所有等级变体 CRE 静态重建为 1 级（class/kit、
-//      按职业生命骰+体质修正的 HP、1 级熟练/初始法术/派生值、白名单保留角色绑定内容）
-//      - kit 的 CLAB（含自制 kit 1 级能力）静态改 CRE 不会获得：在 NPC override 脚本里
-//        用一次性 local 变量守卫触发 AddKit(<新kit>)，由它逐级应用 CLAB；安装期不要重复挂
-//      - 前提：只处理新入队角色，旧档兼容不在范围内
-//   2) 调整属性、技能点、初始装备
-//      - 只改 CRE 的定点字段；不要整只 CRE 覆盖，避免吃掉其它 mod 的改动
-//   3) 与混元武僧（c4Monk）等宗派 mod 的兼容检查
+// 设计见 docs/npc-customization.md。机制骨架 + 逐 NPC 配置：
+//   1) 安装期资源：入队保命法术 gsnpcgrd.spl；有 EEex 时安装 M_GSNPC.lua
+//   2) 逐 NPC 配置（已配置：凯东 Keldorn）：
+//        - 每个等级变体 CRE 调 gs_npc_rebuild_cre（→ 1 级）
+//        - 每个 (武器 stat, 点数) 调 gs_npc_add_prof
+//        - 每个 NPC 的 override 脚本调一次 gs_npc_install_join_block
+//          （带 Global("gs_npcs_join","LOCALS",0) + InParty(Myself) 守卫，
+//           置 flag → AddKit(kit) → 可选保命法术 → EEex XP 精确同步）
+//   3) 无 EEex 时：入队块不写 BD_JOINXP=1、不调 Lua，原版 BD_JOINXP 档位块照常生效
 //
 // 本文件只在基础部分整体应用时跑一次（整体标记 base.mrk）。已发布后不要改本文件，
 // 新改动请新建 components/upgrade/uNNN_*.tpa。
 // ============================================================================
 
+INCLUDE ~%mod_root%/lib/c_npcs.tph~
+
 DEFINE_ACTION_FUNCTION c_npcs BEGIN
-	PRINT ~[gsConfigIA] base/c_npcs：NPC 修改（占位，未做实际改动）~
+	PRINT ~[gsConfigIA] base/c_npcs：初始化 NPC 入队机制骨架~
+
+	// 保命法术（高风险入队 NPC 在入队块里施放；当前没有 NPC 配置也会先备好）
+	LAF gs_npc_install_safety_spell END
+
+	// 有 EEex 才安装入队 XP 同步 Lua；无 EEex 走原版 BD_JOINXP 档位
+	ACTION_IF FILE_CONTAINS_EVALUATED (~ACTION.IDS~ ~EEex_LuaAction~) BEGIN
+		COPY ~%mod_root%/lua/M_GSNPC.lua~ ~override/M_GSNPC.lua~
+		PRINT ~[gsConfigIA] base/c_npcs：已安装 M_GSNPC.lua（入队 XP 精确同步）~
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：未检测到 EEex_LuaAction，入队 XP 回退到原版 BD_JOINXP 档位~
+	END
+
+	// ------------------------------------------------------------------------
+	// 逐 NPC 配置区
+	// ------------------------------------------------------------------------
+	// 凯东（Keldorn）：圣武士 → 蔷薇骑士 qin06qs（来自 QIN06QS mod）。
+	// kit 未安装时整段跳过，避免只改了一半（CRE 重建了但 kit/AddKit 不可用）。
+	// 数值：力量 18/00（0x238=18、0x239=100）、敏捷 18、HP 14
+	//      （圣武士 d10 满骰 10 + 原 CON 18 的 +4），其余六维保留原值。
+	// 熟练：双手剑 2 星（stat 93）、手杖 2 星（stat 102），original 0。
+	// 变体 KELDOR8/9/10/12 共用 override 脚本 KELDORN.BCS；
+	// ToB 变体 KELDOR14 的 override 脚本是 KELD25.BCS。两个脚本都要挂入队块。
+	OUTER_SET gs_npc_keldorn_kit = IDS_OF_SYMBOL (~kit~ ~qin06qs~)
+	ACTION_IF (gs_npc_keldorn_kit >= 0) BEGIN
+		LAF gs_npc_rebuild_cre INT_VAR hp=14 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=18 STR_VAR cre=~KELDOR8~ cls=~PALADIN~ kit=~qin06qs~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=14 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=18 STR_VAR cre=~KELDOR9~ cls=~PALADIN~ kit=~qin06qs~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=14 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=18 STR_VAR cre=~KELDOR10~ cls=~PALADIN~ kit=~qin06qs~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=14 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=18 STR_VAR cre=~KELDOR12~ cls=~PALADIN~ kit=~qin06qs~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=14 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=18 STR_VAR cre=~KELDOR14~ cls=~PALADIN~ kit=~qin06qs~ END
+
+		LAF gs_npc_add_prof INT_VAR stat=93 points=2 STR_VAR cre=~KELDOR8~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=2 STR_VAR cre=~KELDOR8~ END
+		LAF gs_npc_add_prof INT_VAR stat=93 points=2 STR_VAR cre=~KELDOR9~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=2 STR_VAR cre=~KELDOR9~ END
+		LAF gs_npc_add_prof INT_VAR stat=93 points=2 STR_VAR cre=~KELDOR10~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=2 STR_VAR cre=~KELDOR10~ END
+		LAF gs_npc_add_prof INT_VAR stat=93 points=2 STR_VAR cre=~KELDOR12~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=2 STR_VAR cre=~KELDOR12~ END
+		LAF gs_npc_add_prof INT_VAR stat=93 points=2 STR_VAR cre=~KELDOR14~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=2 STR_VAR cre=~KELDOR14~ END
+
+		LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~KELDORN~ kit=~qin06qs~ END
+		LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~KELD25~ kit=~qin06qs~ END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：未安装 qin06qs（KIT.IDS 无此符号），跳过凯东配置~
+	END
+
+	PRINT ~[gsConfigIA] base/c_npcs：配置完成~
 END
