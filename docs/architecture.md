@@ -26,7 +26,8 @@
 ├── docs/
 │   ├── architecture.md
 │   ├── b2-kit-quests.md       # b2 两条 kit 专属线的条件清单（死灵法 / 浪人）
-│   └── iatweaks-port.md       # b 关卡（任务线解禁）的移植方案，见文末
+│   ├── iatweaks-port.md       # b 关卡（任务线解禁）的移植方案，见文末
+│   └── npc-customization.md   # c NPC（原版 NPC 定制化）的 1 级重建 + AddKit 设计稿
 └── gsConfigIA/             # ← mod 本体，整个目录拷进游戏目录
     ├── gsConfigIA.tp2      # 入口：两个组件 + 前置条件
     ├── lib/
@@ -321,6 +322,24 @@ SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓�
 「三类条目」那节）、仆从 8 条用 `@25110084`「火神宫·仆从」；
 其余复用 InfinityUI 的 `RGG_*`。2026-12-16 新增 `@25110104`「精灵」（奴隶工头用，`pic` 61）与
 `@25110116` 的「混乱」（直接复用 `RGG_MIST`，雾状）。新增自写描述从 **`@25110118`** 起排。
+
+## 计划：原版 NPC 定制化（c_npcs）
+
+设计稿见 [npc-customization.md](npc-customization.md)（2026-12-17，待实装）：
+
+- 范围：只处理**新入队**的原版可入队 NPC，旧档兼容不在本次范围内；所有等级变体 CRE 都要处理。
+- 方案：安装期把 CRE 静态重建为 1 级（class/kit、按基础职业生命骰 + 体质修正手算的 HP、
+  1 级熟练/初始法术/派生值，白名单保留角色绑定内容）；NPC override 脚本里用一次性 local 变量守卫
+  调 `AddKit(<新kit>)`，由引擎逐级应用新 kit 的 CLAB（含自制 kit 1 级能力）。
+- 不要在安装期手动补新 kit 的 CLAB（交给 `AddKit()`）；只静态改 class/kit/等级不会获得自制 kit 1 级能力；
+  0 级重练方案已否决（跳级会丢 1 级熟练/法术选择）。
+- **XP / 入队经验策略待定**（2026-12-17 调研）：原版 EE 在每个可入队 NPC override 脚本里有
+  `BD_JOINXP` 档位块（125k..1.25M，入队把 XP 取整到主角所在档位上限，每实例一次），重建 1 级后需决定
+  保留（配原变体 XP → Level1NPCs 式「1 级 + 预支 XP」）还是前置 `BD_JOINXP=1` 守卫禁用（纯 1 级起步）；
+  精确跟随主角应走可选的 EEex Lua 一次性 `ChangeStat`，不要用纯 BCS 档位脚本。同族 mod
+  （Level1NPCs / NPC_EE / XPSync）对照见设计稿的 XP 小节。
+- 文件落点：`components/base/c_npcs.tpa`（工具函数与各 NPC 调用）+ `baf/`（AddKit 脚本块，
+  以及按 XP 策略决定的 `BD_JOINXP` 守卫块）。
 
 ## 新增内容
 

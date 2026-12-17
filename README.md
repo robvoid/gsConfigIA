@@ -19,7 +19,9 @@ WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
 
 ## 内容
 
-- **基础修改**（组件 1）：a 游戏系统 / c NPC 仍是占位；**b 关卡**已实装 b1「任务线解禁」
+- **基础修改**（组件 1）：a 游戏系统 / c NPC 仍是占位（c 的原版 NPC 定制化设计见
+  [docs/npc-customization.md](docs/npc-customization.md)，1 级静态重建 + 脚本 `AddKit()` 补 CLAB，待实装）；
+  **b 关卡**已实装 b1「任务线解禁」
   （拆掉吉普赛 / 利马克 / 微光 / 善恶丑的职业门槛，含掉落与锻造，见下）；**d 法术物品职业**已实装
   六本属性书重量改 1 与 SibelNPC 超模物品削弱（15 件改数值 + 22 件剥手写可用性段，没装 SibelNPC 时整段跳过）；
   **e 是怪物图鉴数据**——按 `gsConfigIA/data/ia_bestiary.csv`（当前 **358 条**）在安装期读取
