@@ -1,6 +1,27 @@
 // gsConfigIA c_npcs 入队初始化块模板（由 EXTEND_TOP ... EVALUATE_BUFFER 代入变量）
 // 变量：%gs_npc_tmp_kit%、%gs_npc_tmp_bdjoinxp%、%gs_npc_tmp_safety%、%gs_npc_tmp_xp%
 // 条件务必保留 InParty(Myself)：override 脚本在 NPC 入队前也会执行。
+//
+// 两个块只跑其一（首次入队，gs_npcs_join=0）：
+//   1) 当前 kit 不一致（!Kit）时：先 AddKit 再初始化；
+//   2) 当前 kit 已一致（安装期静态写好的正常情况）：不再 AddKit，避免与
+//      JoinParty 自带的 CLAB 处理叠加（否则 1 级 AP_ 被动会生效两次）。
+// 顺序必须是块 1 在块 2 之前。
+IF
+	Global("gs_npcs_join","LOCALS",0)
+	InParty(Myself)
+	!Kit(Myself,%gs_npc_tmp_kit%)
+THEN
+	RESPONSE #100
+		SetInterrupt(FALSE)
+		SetGlobal("gs_npcs_join","LOCALS",1)
+		%gs_npc_tmp_bdjoinxp%
+		AddKit(%gs_npc_tmp_kit%)
+		%gs_npc_tmp_safety%
+		%gs_npc_tmp_xp%
+		SetInterrupt(TRUE)
+END
+
 IF
 	Global("gs_npcs_join","LOCALS",0)
 	InParty(Myself)
@@ -9,7 +30,6 @@ THEN
 		SetInterrupt(FALSE)
 		SetGlobal("gs_npcs_join","LOCALS",1)
 		%gs_npc_tmp_bdjoinxp%
-		AddKit(%gs_npc_tmp_kit%)
 		%gs_npc_tmp_safety%
 		%gs_npc_tmp_xp%
 		SetInterrupt(TRUE)

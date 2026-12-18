@@ -15,7 +15,7 @@
 // 备份也放到 mod 目录之外：玩家覆盖 mod 文件夹升级时不会连历史备份一起带进来
 BACKUP ~_gsmods_external/gsConfigIA_backup~
 AUTHOR ~spark_gs_gs~
-VERSION ~v0.1.0~
+VERSION ~v0.2.0~
 
 AUTO_EVAL_STRINGS
 AUTO_TRA ~%MOD_FOLDER%/lang/%s~

@@ -9,7 +9,8 @@
 // 约定：
 //   - 改 class/kit/属性的入口参数由以后逐 NPC 的设计填写；本文件不写死任何 NPC 数值。
 //   - 旧档不处理：只保证新生成的 NPC 实例走一次入队块。
-//   - kit CLAB 不在这里手动挂：交给运行时 AddKit()（是否真的逐级补 CLAB 需实机确认）。
+//   - kit CLAB 不在这里手动挂：JoinParty 入队时引擎会按 CRE 的 kit 做 CLAB 处理；
+//     入队块只在当前 kit 与目标不一致时补一次 AddKit()（避免重复生效）。
 // ============================================================================
 
 // ----------------------------------------------------------------------------
@@ -193,7 +194,8 @@ END
 //   hp 必填（1 级 HD 满值 + CON 修正，由逐 NPC 设计时人工算好传入）
 //   xp 默认 0（1 级门槛），运行时入队块会按主角 XP 精确同步（EEex）或走原版档位
 //   attr_* 传 0 表示保留原值；attr_str_bonus 是力量百分位（18/00 传 100），
-//   只在 attr_str > 0 时随 0x239 一起写入
+//   只在 attr_str > 0 时随 0x239 一起写入；attr_align 是 ALIGNMEN.IDS 值
+//   （如 0x12 守序中立），0 表示保留原阵营
 //   keep_spells/keep_effects/keep_items 为以后白名单预留；骨架阶段非空会跳过并警告
 DEFINE_ACTION_FUNCTION gs_npc_rebuild_cre
 	INT_VAR
@@ -209,6 +211,7 @@ DEFINE_ACTION_FUNCTION gs_npc_rebuild_cre
 		attr_int = 0
 		attr_wis = 0
 		attr_cha = 0
+		attr_align = 0
 	STR_VAR
 		cre = ~~
 		cls = ~~
@@ -302,10 +305,33 @@ BEGIN
 			PATCH_IF (attr_int > 0) BEGIN WRITE_BYTE 0x23a attr_int END
 			PATCH_IF (attr_wis > 0) BEGIN WRITE_BYTE 0x23b attr_wis END
 			PATCH_IF (attr_cha > 0) BEGIN WRITE_BYTE 0x23e attr_cha END
+			// 阵营（ALIGNMEN.IDS 值）
+			PATCH_IF (attr_align > 0) BEGIN WRITE_BYTE 0x27b attr_align END
 
 			// 写回时更新头部派生字段后打印
 			PATCH_PRINT ~[gsConfigIA] base/c_npcs：%cre%.cre -> 1 级 class=%cls% kit=%kit% hp=%hp% xp=%xp%~
 		OUTER_SET ok = 1
+	END
+END
+
+// 给已重建的 CRE 加一条已知法术（known spells 表）。
+// spell_level 是 1 起的法术等级（内部转成 WeiDU ADD_KNOWN_SPELL 的 0 起）；
+// spell_type 取 WeiDU 的 wizard / priest / innate。记忆法术/记忆槽仍按
+// gs_cre_clear_spells 的清空结果处理，不在这里写 memorized 表。
+DEFINE_ACTION_FUNCTION gs_npc_add_known_spell
+	INT_VAR
+		spell_level = 1
+	STR_VAR
+		cre = ~~
+		spl = ~~
+		spell_type = ~wizard~
+BEGIN
+	ACTION_IF (FILE_EXISTS_IN_GAME ~%cre%.cre~) AND (spell_level > 0) BEGIN
+		COPY_EXISTING ~%cre%.cre~ ~override~
+			ADD_KNOWN_SPELL ~%spl%~ (spell_level - 1) ~%spell_type%~
+		PRINT ~[gsConfigIA] base/c_npcs：%cre%.cre 加已知法术 %spl%~
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：gs_npc_add_known_spell 跳过~
 	END
 END
 
@@ -335,19 +361,18 @@ END
 // ----------------------------------------------------------------------------
 // 运行时：入队一次性块（override 脚本 EXTEND_TOP）
 // ----------------------------------------------------------------------------
-// 块内容（baf/c_npc_join.baf，EVALUATE_BUFFER 代入）：
-//   IF Global("gs_npcs_join","LOCALS",0) InParty(Myself) THEN
-//       SetInterrupt(FALSE)
-//       SetGlobal("gs_npcs_join","LOCALS",1)
-//       [EEex 时] SetGlobal("BD_JOINXP","LOCALS",1)
-//       AddKit(<kit>)
-//       [safe_join=1 时] ReallyForceSpellRES("gsnpcgrd",Myself)
-//       [EEex 时] EEex_LuaAction("GS_NPC_JOIN()")
-//       SetInterrupt(TRUE)
-//   END
+// 块内容（baf/c_npc_join.baf，EVALUATE_BUFFER 代入），两段只跑其一：
+//   A) 首次入队且 !Kit(Myself,<kit>)（不一致）：
+//      SetInterrupt(FALSE) → SetGlobal("gs_npcs_join","LOCALS",1)
+//      → [EEex 时] SetGlobal("BD_JOINXP","LOCALS",1) → AddKit(<kit>)
+//      → [safe_join=1 时] ReallyForceSpellRES("gsnpcgrd",Myself)
+//      → [EEex 时] EEex_LuaAction("GS_NPC_JOIN()") → SetInterrupt(TRUE)
+//   B) 首次入队且 kit 已一致（安装期静态写好的正常情况）：同上但不调 AddKit。
 //
 // 注意：
 //   - 必须带 InParty(Myself)：override 脚本在 NPC 未入队时也会执行，否则会在招募前触发。
+//   - 必须保留 !Kit 守卫：JoinParty 入队时引擎会对 CRE 当前 kit 做 CLAB 处理；
+//     若静态 kit 已正确还再 AddKit 同一 kit，1 级 CLAB 被动会生效两次（如寇根敏捷-2叠两次）。
 //   - 同一 override 脚本只能挂一种 kit；若多个可入队 NPC 共用脚本，需要各自独立脚本
 //     或用条件区分（后续逐 NPC 设计时核对）。
 //   - 无 EEex 时不写 BD_JOINXP=1 也不调 Lua，原版 BD_JOINXP 档位块照常生效。

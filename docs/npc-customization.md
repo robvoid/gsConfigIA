@@ -1,14 +1,19 @@
 # 原版 NPC 定制化（c_npcs 设计稿）
 
 **状态**：2026-12-17 设计定稿；**机制骨架已实装**（`lib/c_npcs.tph`、`baf/c_npc_join.baf`、
-`lua/M_GSNPC.lua`、`components/base/c_npcs.tpa`）。2026-12-18 起逐 NPC 配置，已加入凯东；其余 NPC
+`lua/M_GSNPC.lua`、`components/base/c_npcs.tpa`）。2026-12-18 起逐 NPC 配置，已加入凯东、寇根、拉萨德、明斯克、海尔达利、维康妮亚；其余 NPC
 设计后继续填入 `c_npcs.tpa` 的配置区。本版本尚未发布，实现直接写进 base（不新建 upgrade 单元）。
 
-**已配置 NPC（2026-12-18）**：
+**已配置 NPC（2026-12-19）**：
 
 | NPC | 等级变体 CRE | class / kit | 属性 | HP | 熟练 | 入队脚本 |
 |---|---|---|---|---|---|---|
 | 凯东 Keldorn | `KELDOR8` / `9` / `10` / `12` / `14` | `PALADIN` / `qin06qs`（QIN06QS 蔷薇骑士；未安装则整段跳过） | 力量 18/00、敏捷 18（其余保留原值，CON 18） | 14 | 双手剑 2 星（stat 93）、手杖 2 星（stat 102） | `KELDORN.BCS`（8/9/10/12）、`KELD25.BCS`（14），`safe_join=1` |
+| 寇根 Korgan | `KORGAN8` / `9` / `11` / `12` / `15` | `FIGHTER` / `qin06zs`（QIN06ZS 瑟银战士；未安装则整段跳过） | 力量 18/00、敏捷 17（其余保留原值，CON 19） | 15 | 连枷 2 星（stat 100）、战锤 2 星（stat 97） | `KORGAN.BCS`（8/9/11/12）、`KORG25.BCS`（15），`safe_join=1` |
+| 拉萨德 Rasaad | `RASAAD8` / `9` / `10` / `11` / `12` / `13` | `MONK` / `c4Monk`（C4MONK 混元武僧；未安装则整段跳过） | 体质 18（其余保留原值，STR 18 / DEX 18） | 10 | 手杖 1 星（stat 102）、短剑 1 星（stat 91） | `RASAAD.BCS`（8/9/10/11/13）、`RASA25.BCS`（12），`safe_join=1` |
+| 明斯克 Minsc | `MINSC7` / `8` / `9` / `10` / `12` / `14` | `FIGHTER` / `qin06hu`（QIN06HU 行者；未安装则整段跳过） | 力量 18/00、MINSC14 体质 19（其余保留原值） | 15 | 长剑 2 星（stat 90）、双武器风格 2 星（stat 114） | `MINSC.BCS`（7/8/9/10/12）、`MINS25.BCS`（14），`safe_join=1` |
+| 海尔达利 Haer'Dalis | `HAER10` / `11` / `13` / `15` / `19` | `BARD` / `c4CelticBard`（C4CELTICBARD 凯尔特诗人；未安装则整段跳过） | 力量 18、敏捷 18、体质 16、阵营守序中立（其余保留原值） | 8 | 短剑 1 星（stat 91）、战锤 1 星（stat 97）；已知法术：目盲、防护邪恶、隐形术、幸运术、镜影术、加速术（记忆法术清空） | `HAERDALI.BCS`（10/11/13/15）、`HAER25.BCS`（19），`safe_join=1` |
+| 维康妮亚 Viconia | `VICONI6` / `8` / `9` / `11` / `13` / `16` | `THIEF` / `qin06dz`（QIN06DZ 盗贼宗派；未安装则整段跳过） | 力量 18、体质 16（其余保留原值，阵营中立邪恶） | 10 | 短剑 1 星（stat 91）、匕首 1 星（stat 96）；已知法术（牧师）清空、记忆法术清空 | `VICONIA.BCS`（6/8/9/11/13）、`VICO25.BCS`（16），`safe_join=1` |
 
 **已拍板**：
 
@@ -30,17 +35,20 @@
 
 **① 安装期静态重建 CRE 到 1 级**：改 class/kit 与等级、清旧内容、按 1 级手动写好非 CLAB 的初始内容。
 
-**② 运行时一次性 `AddKit()` 补 kit CLAB**：在 NPC 的 override 脚本加一次性块，用 local 变量守卫，
-调用 `AddKit(<新 kit>)`。
+**② 运行时一次性入队块**：在 NPC 的 override 脚本加一次性块，用 local 变量守卫；
+JoinParty 入队时引擎会按 CRE 的 kit 做 CLAB 处理（应用 1 级 `AP_*`/`GA_*`），所以正常不再调
+`AddKit()`；只有首次入队发现当前 kit 与目标不一致（`!Kit(Myself,<kit>)`）时才补一次
+`AddKit(<新 kit>)`。
 
 **为什么不用 0 级重练**：0 级一次跳到高等级会跳过 1 级的熟练/法术选择（NPC_EE 踩过的坑），
 重练目的落空。1 级把 1 级内容静态配好，就不依赖这条路径。
 
-**为什么必须有 `AddKit()`**：只静态改 CRE 的 class/kit/等级，**不会获得自制 kit 的 1 级 CLAB 能力**
-（`AP_*` 被动 / `GA_*` 先天能力）。资料称脚本动作 `AddKit()` 会移除旧 kit 的 CLAB 能力并应用新 kit 的
-CLAB（含 1 级）；`SetKit`、直接改 stat 不会。所以 **kit CLAB 交给 `AddKit()`，安装期不手动挂
-一遍 kit CLAB（避免叠加）**。⚠️ 但永恒原力那边实测按“`AddKit` 不重放 CLAB”处理，1 级是否补 CLAB
-必须实机确认（见第二节）。
+**关于 CLAB 与 AddKit**：旧假设是「只静态改 CRE 的 class/kit/等级不会获得新 kit 的 1 级 CLAB，必须
+运行时 AddKit」，但 2026-12-19 实测确认 **JoinParty 入队本身会按 CRE 的 kit 做 CLAB 处理**（IESDP
+EFF v2 `0x94 Parent resource` 条也提到 join 时的 CLAB processing）。因此安装期把 kit 静态写好后，
+入队块里再无条件 `AddKit(同一 kit)` 会把 1 级被动叠两遍——寇根入队后敏捷 17→13 就是
+`qin06zs` 1 级 `AP_Q6ZS000` 的 DEX -2 生效了两次。改为只在 `!Kit(Myself,<kit>)` 时 AddKit。
+**安装期仍不手动挂 kit CLAB**。
 
 ## 一、安装期：1 级 CRE 重建清单
 
@@ -143,15 +151,16 @@ NPC 的 override 脚本里的一组 BCS 块（已安装 IA 的目录里也保留
   `gs_cre_reset_derived_stats`、`gs_cre_set_class_kit`。
 - 保留项由每个 NPC 的 tph 显式传入，不写死在通用工具里；找不到 CRE 时优雅跳过（遵循项目惯例）。
 
-## 二、运行时：`AddKit()` 一次性块（骨架已实装）
+## 二、运行时：入队一次性块（`!Kit` 时才补 `AddKit()`）
 
 往 NPC 的 override script（`0x248` 对应的 BCS）用 `EXTEND_TOP ... EVALUATE_BUFFER` 挂模板
-`baf/c_npc_join.baf`（入口 `gs_npc_install_join_block`）：
+`baf/c_npc_join.baf`（入口 `gs_npc_install_join_block`）。模板含两段、只跑其一：
 
 ```
 IF
 	Global("gs_npcs_join","LOCALS",0)
 	InParty(Myself)
+	!Kit(Myself,<KITNAME>)
 THEN
 	RESPONSE #100
 		SetInterrupt(FALSE)
@@ -162,10 +171,27 @@ THEN
 		[有 EEex 时] EEex_LuaAction("GS_NPC_JOIN()")
 		SetInterrupt(TRUE)
 END
+
+IF
+	Global("gs_npcs_join","LOCALS",0)
+	InParty(Myself)
+THEN
+	RESPONSE #100
+		SetInterrupt(FALSE)
+		SetGlobal("gs_npcs_join","LOCALS",1)
+		[有 EEex 时] SetGlobal("BD_JOINXP","LOCALS",1)
+		[safe_join=1 时] ReallyForceSpellRES("gsnpcgrd",Myself)
+		[有 EEex 时] EEex_LuaAction("GS_NPC_JOIN()")
+		SetInterrupt(TRUE)
+END
 ```
 
 - **必须带 `InParty(Myself)`**：override 脚本在 NPC 未入队时也会执行，否则会在招募前触发。
-- flag 名用 `gs_npcs_join`（同一块兼管 kit / 保命 / XP 的一次性初始化）；先置 local 变量再 `AddKit`。
+- **为什么分两段且 `!Kit` 段在前**：安装期已把 CRE 的 kit 静态写好，JoinParty 入队时引擎自己会
+  处理一次 CLAB；正常情况走第二段、不调 `AddKit()`。只有当前 kit 不一致（例如被别的 mod 改过）
+  才在第一段用 `AddKit()` 补一次。不能只看 `InParty` 就无条件 AddKit，否则 1 级 `AP_*` 被动会
+  生效两次（寇根敏捷 17→13 的根因）。两段都置 `gs_npcs_join=1`，同一个 creature 只跑一次。
+- flag 名用 `gs_npcs_join`（同一块兼管 kit / 保命 / XP 的一次性初始化）。
 - 有 EEex：`M_GSNPC.lua` 的 `GS_NPC_JOIN()` 读主角 XP（`EEex_Sprite_GetInPortrait(0)` + STAT 44 XP），
   经 `EEex_Action_QueueResponseStringOnAIBase` 排队 `ChangeStat(Myself,XP,<值>,SET)`；读不到时把
   `BD_JOINXP` 置回 0，让原版档位块下一 tick 接管。无 EEex：模板里不出现 `BD_JOINXP=1` 和 Lua 调用。
@@ -175,10 +201,10 @@ END
   **但同一脚本里不要给两个不同 kit 的 NPC 各挂一个块**（条件相同会冲突，需独立脚本或加区分条件）。
 - 某 NPC 原 override script 为空时，给它补一个脚本/编译产物（骨架目前会打印并跳过）。
 - 脚本里 `AddKit()` 的 kit 参数用 KIT.IDS 符号名，安装期用 `IDS_OF_SYMBOL` 校验存在性。
-- **`AddKit()` 补 CLAB 需实机确认**：设计稿按“移除旧 kit 能力并逐级应用新 kit CLAB”处理；但永恒原力
-  那边实测是按“`AddKit` 不重放 CLAB”处理的（所以有 `c4efId1..6` 标识法术）。入队块在 1 级生效，
-  实机第一件事就是确认 NPC 有没有拿到 `AP_*`/`GA_*` 的 1 级能力；拿不到就在块里补发带 1 级 CLAB
-  的法术，或安装期静态挂（注意后续手动换 kit 的清理）。
+- **CLAB 的实际来源（2026-12-19 实测确认）**：JoinParty 入队时引擎会按 CRE 当前 kit 处理 CLAB
+  （含 1 级 `AP_*` / `GA_*`），所以静态写好 kit 后不需要再 `AddKit`。`AddKit` 只作为 kit 不一致时的
+  兜底；如果同一 kit 同时走了 JoinParty CLAB 处理和 `AddKit`，被动效果会叠两次。永恒原力实测
+  “`AddKit` 不重放 CLAB”是玩家在队内转职的路径，不能套到首次入队上。
 - 旧档不处理：已入队角色不要求补跑；新档里新生成的 NPC 实例走上述块。注意旧档里已在队的 NPC
   也会因没有 local flag 而触发一次，不保护旧档时即接受此行为。
 
@@ -186,14 +212,15 @@ END
 
 | 文件 | 内容 |
 |---|---|
-| `lib/c_npcs.tph` | `gs_npc_create_spell` / `gs_npc_spell_effect` / `gs_npc_install_safety_spell`、`gs_cre_clear_*`、`gs_cre_reset_derived_stats`、`gs_cre_set_class_kit`、`gs_npc_rebuild_cre`、`gs_npc_add_prof`、`gs_npc_install_join_block` |
+| `lib/c_npcs.tph` | `gs_npc_create_spell` / `gs_npc_spell_effect` / `gs_npc_install_safety_spell`、`gs_cre_clear_*`、`gs_cre_reset_derived_stats`、`gs_cre_set_class_kit`、`gs_npc_rebuild_cre`、`gs_npc_add_prof`、`gs_npc_add_known_spell`、`gs_npc_install_join_block` |
 | `baf/c_npc_join.baf` | 入队块模板（`%gs_npc_tmp_kit%` 等由 `EVALUATE_BUFFER` 代入） |
 | `lua/M_GSNPC.lua` | `GS_NPC_JOIN()`：EEex 入队 XP 精确同步 + 失败回退 |
-| `components/base/c_npcs.tpa` | 安装保命法术 / Lua，逐 NPC 配置区（当前为空，含写法示例） |
+| `components/base/c_npcs.tpa` | 安装保命法术 / Lua，逐 NPC 配置区（已配置 6 名 NPC） |
 
-骨架阶段工具函数已能写：class/kit/等级字节/HP/XP/状态/六维属性（`attr_str_bonus` 写 0x239 力量百分位，18/00 传 100）/原职业位/AC·THAC0·攻击次数及动态字段清零、
+骨架阶段工具函数已能写：class/kit/等级字节/HP/XP/状态/六维属性（`attr_str_bonus` 写 0x239 力量百分位，18/00 传 100）/阵营 `attr_align`（ALIGNMEN.IDS 值）/原职业位/AC·THAC0·攻击次数及动态字段清零、
 三张法术表清空（含 memorization info 计数）、效果清空、熟练度清空与 `gs_npc_add_prof`（opcode 233，
-`parameter1 = active星数 + original星数*8`）。**未完成（骨架预留，使用前补）**：`keep_spells` /
+`parameter1 = active星数 + original星数*8`）、`gs_npc_add_known_spell`（按 wizard/priest/innate 加已知法术）。
+**未完成（骨架预留，使用前补）**：`keep_spells` /
 `keep_effects` / `keep_items` 白名单保留（当前传非空会跳过并警告）、按 class/kit 的 1 级豁免/盗贼技能等
 精确派生值（当前写占位 20/0）、物品与脚本槽调整、双职业样本实测。
 
