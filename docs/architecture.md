@@ -53,7 +53,7 @@
     │   ├── audit_ia_bestiary.py     # 静态自检（字段/重名/与生成物同步/游戏目录核对）
     │   └── find_ia_override.py      # 扫出 IA 改过数据的原版图鉴怪（ia_override 名单）
     ├── lang/schinese/{setup,game}.tra
-    └── font/ lua/ dlg/ baf/ spl/ itm/ cre/ eff/ 2da/ ui/   # 资源目录
+    └── font/ lua/ dlg/ baf/...                             # 资源目录（按需新增，不预留空目录）
 ```
 
 ## 标记协议
