@@ -227,6 +227,18 @@ SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓�
   「标题行 + 紧跟的缩进行」，所以 `S!srin02` 段后的「需求: 智慧19」会留下。
 - 西贝尔专属三件（`S!sblu01/02/05`）保留手写段，只改数值。
 
+**姚恩物品可用性（d_spells_items_kits → d_jan_item_usability）**
+
+姚恩职业改为战士/法师后，8 件姚恩相关物品（`bolt07`、`S!bolt01`、`S!janbow`、`xbow12`、
+`nparm`、`npmisc1`、`npmisc2`、`S!jan01`）的 ITM 可用性位图 0x1e..0x21 里含战士/法师位，
+会挡住战士/法师。函数逐件 `COPY_EXISTING`（`xbow12` 在 BIF 里，同样能拷出来），只清含战士/法师的位：
+`0x1f &= 0x06`（清 Cleric-Mage(8)、Fighter(11)、Fighter/Druid(12)、Fighter/Mage(13)、
+Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/Ranger(10)）；
+`0x20 &= 0xF0`（清 Fighter/Mage/Thief(16)、Fighter/Thief(17)、Mage and Sorcerer(18)、Mage/Thief(19)；
+保留 Paladin/Ranger/Thief/Elf）。阵营、种族与牧师/盗贼等其它限制保留。`S!janbow`/`S!jan01` 位图本来就是 0，no-op。
+另外 `S!jan01`（姚森冒险服改良型）的物理伤害抗性四条（op 86 挥砍 / 87 钝击 / 88 穿刺 / 89 投射）由 25 改为 15，
+鉴定描述换成 `SAY DESC @26100125`（game.tra，与 15% 文本一致）。
+
 **任务线解禁（b_areas → b_iatweaks_quests）**
 
 把 Improved Anvil Rebalance（IATweaks 300/301/302/303）里「任务线对任意主角开放」的部分重做进 base 的 b，
@@ -323,23 +335,36 @@ SibelNPC 的 15 件超模物品按 `SibelNPC-物品削弱代码方案.md`（仓�
 其余复用 InfinityUI 的 `RGG_*`。2026-12-16 新增 `@25110104`「精灵」（奴隶工头用，`pic` 61）与
 `@25110116` 的「混乱」（直接复用 `RGG_MIST`，雾状）。新增自写描述从 **`@25110118`** 起排。
 
-## 计划：原版 NPC 定制化（c_npcs）
+## 原版 NPC 定制化（c_npcs，已实装）
 
-设计稿见 [npc-customization.md](npc-customization.md)（2026-12-17，待实装）：
+设计与逐 NPC 清单见 [npc-customization.md](npc-customization.md)（2026-12-19 已配置 18 名 NPC，含阿诺门 / 娜里亚 / 维康妮亚转职、艾德温改术士）：
 
 - 范围：只处理**新入队**的原版可入队 NPC，旧档兼容不在本次范围内；所有等级变体 CRE 都要处理。
-- 方案：安装期把 CRE 静态重建为 1 级（class/kit、按基础职业生命骰 + 体质修正手算的 HP、
-  1 级熟练/初始法术/派生值，白名单保留角色绑定内容）；NPC override 脚本里用一次性 local 变量守卫
-  做入队初始化，`!Kit(Myself,<新kit>)` 时补一次 `AddKit(<新kit>)`。JoinParty 入队时引擎会按 CRE
-  当前 kit 处理 CLAB（含自制 kit 1 级能力），静态 kit 已正确时不再 AddKit，避免被动叠两次。
+- 方案：安装期把 CRE 静态重建（1 级或指定转职等级组合：class/kit、HP、熟练、已知法术与记忆槽、派生值）；
+  NPC override 脚本里用一次性 local 变量守卫做入队初始化，`!Kit(Myself,<kit>)` 时补一次 `AddKit(<kit>)`。
+  JoinParty 入队时引擎会按 CRE 当前 kit 处理 CLAB，静态 kit 已正确时不再 AddKit，避免 1 级被动叠两次。
 - 不要在安装期手动补新 kit 的 CLAB；0 级重练方案已否决（跳级会丢 1 级熟练/法术选择）。
-- **XP / 入队经验策略待定**（2026-12-17 调研）：原版 EE 在每个可入队 NPC override 脚本里有
-  `BD_JOINXP` 档位块（125k..1.25M，入队把 XP 取整到主角所在档位上限，每实例一次），重建 1 级后需决定
-  保留（配原变体 XP → Level1NPCs 式「1 级 + 预支 XP」）还是前置 `BD_JOINXP=1` 守卫禁用（纯 1 级起步）；
-  精确跟随主角应走可选的 EEex Lua 一次性 `ChangeStat`，不要用纯 BCS 档位脚本。同族 mod
-  （Level1NPCs / NPC_EE / XPSync）对照见设计稿的 XP 小节。
-- 文件落点：`components/base/c_npcs.tpa`（工具函数与各 NPC 调用）+ `baf/`（AddKit 脚本块，
-  以及按 XP 策略决定的 `BD_JOINXP` 守卫块）。
+- XP / 入队经验：采用 EEex Lua 精确同步（`M_GSNPC.lua` 的 `GS_NPC_JOIN(xp_deduct)`）；
+  无 EEex 时跳过 `BD_JOINXP=1` 短路、回退原版档位块。转职 NPC 的 `xp_deduct` 由安装期读
+  `xplevel.2da` 取第一职业当前等级门槛（Anomen Fighter 7=64000、Nalia Fighter 9=250000、
+  Viconia Mage 10=250000），同步目标 = 主角 XP - xp_deduct，避免第一职业等级白嫖。
+- 转职（dual-class）：`0x273` 写组合职业（FIGHTER_CLERIC / FIGHTER_MAGE / CLERIC_MAGE），`0x10`
+  写第一职业 original-class 位，等级字节按组合职业内部名顺序；第一职业熟练写 opcode 233 的
+  original 位（`points=0 original=N`），第二职业写 active 位；Viconia 魔抗用 `keep_mr=1` 保留。
+- 改职业为术士（艾德温）：`SORCERER`（19）+ kit `TRUECLASS`（0x4000）；专精法师只有 CRE kit 字段，
+  换成术士时 `0x10` 的 Mage 原职业位一并清掉即可，无额外专精 flag。术士的 memorized spells 表需把
+  每个已知法术按每日法术位重复写入（`gs_npc_add_memorized_spell`，用 WeiDU `ADD_MEMORIZED_SPELL`），
+  记忆槽数取 `mxsplsrc.2da` 1 级（3 格）。
+- 文件落点：`components/base/c_npcs.tpa`（逐 NPC 配置）+ `lib/c_npcs.tph`（工具函数，含
+  `gs_npc_add_memorized_spell` / `gs_npc_xp_for_level` / `xp_deduct` / `gs_npc_remove_ia_join_xp`）
+  + `baf/c_npc_join.baf` + `lua/M_GSNPC.lua`。
+- 与 IA 的冲突：IA 在入队对话（21 个对话的 `JoinParty()` 前）注入
+  `ReallyForceSpellRES("S!xp",Myself) JoinParty()`，`S!xp.cre` 的 `S!xp.bcs` 会按 `Player1` XP 分块
+  `AddXpObject`（1000000/333333/100000/33333/10000/3333）把 NPC 顶回接近主角，导致转职 NPC 扣掉的
+  第一职业 XP 被补回（例如阿诺门/娜里亚各多 33,333）。有 EEex 时安装期由
+  `gs_npc_remove_ia_join_xp` 从已定制 NPC 的入队 DLG 里移除 S!xp 调用（只留 JoinParty）；无 EEex 时
+  不移除、保留 IA 的动态补经验。完整机制、源码位置与新增 NPC 检查清单见
+  [npc-customization.md](npc-customization.md) 的「IA 的 `S!xp` 入队动态补经验机制与冲突」。
 
 ## 新增内容
 

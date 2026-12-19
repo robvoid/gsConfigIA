@@ -1,24 +1,60 @@
 # 原版 NPC 定制化（c_npcs 设计稿）
 
 **状态**：2026-12-17 设计定稿；**机制骨架已实装**（`lib/c_npcs.tph`、`baf/c_npc_join.baf`、
-`lua/M_GSNPC.lua`、`components/base/c_npcs.tpa`）。2026-12-18 起逐 NPC 配置，已加入凯东、寇根、拉萨德、明斯克、海尔达利、维康妮亚；其余 NPC
+`lua/M_GSNPC.lua`、`components/base/c_npcs.tpa`）。2026-12-18 起逐 NPC 配置，已加入凯东、寇根、拉萨德、明斯克、海尔达利、维康妮亚、贾希拉、瑟恩、瓦里格、多恩、玛兹、涅拉、克拉拉、艾黎、姚恩、阿诺门、娜里亚、艾德温（其中阿诺门/娜里亚/维康妮亚为转职双职业，艾德温改为术士，维康妮亚旧盗贼配置已整段注释停用）；其余 NPC
 设计后继续填入 `c_npcs.tpa` 的配置区。本版本尚未发布，实现直接写进 base（不新建 upgrade 单元）。
 
 **已配置 NPC（2026-12-19）**：
 
 | NPC | 等级变体 CRE | class / kit | 属性 | HP | 熟练 | 入队脚本 |
 |---|---|---|---|---|---|---|
-| 凯东 Keldorn | `KELDOR8` / `9` / `10` / `12` / `14` | `PALADIN` / `qin06qs`（QIN06QS 蔷薇骑士；未安装则整段跳过） | 力量 18/00、敏捷 18（其余保留原值，CON 18） | 14 | 双手剑 2 星（stat 93）、手杖 2 星（stat 102） | `KELDORN.BCS`（8/9/10/12）、`KELD25.BCS`（14），`safe_join=1` |
-| 寇根 Korgan | `KORGAN8` / `9` / `11` / `12` / `15` | `FIGHTER` / `qin06zs`（QIN06ZS 瑟银战士；未安装则整段跳过） | 力量 18/00、敏捷 17（其余保留原值，CON 19） | 15 | 连枷 2 星（stat 100）、战锤 2 星（stat 97） | `KORGAN.BCS`（8/9/11/12）、`KORG25.BCS`（15），`safe_join=1` |
-| 拉萨德 Rasaad | `RASAAD8` / `9` / `10` / `11` / `12` / `13` | `MONK` / `c4Monk`（C4MONK 混元武僧；未安装则整段跳过） | 体质 18（其余保留原值，STR 18 / DEX 18） | 10 | 手杖 1 星（stat 102）、短剑 1 星（stat 91） | `RASAAD.BCS`（8/9/10/11/13）、`RASA25.BCS`（12），`safe_join=1` |
-| 明斯克 Minsc | `MINSC7` / `8` / `9` / `10` / `12` / `14` | `FIGHTER` / `qin06hu`（QIN06HU 行者；未安装则整段跳过） | 力量 18/00、MINSC14 体质 19（其余保留原值） | 15 | 长剑 2 星（stat 90）、双武器风格 2 星（stat 114） | `MINSC.BCS`（7/8/9/10/12）、`MINS25.BCS`（14），`safe_join=1` |
-| 海尔达利 Haer'Dalis | `HAER10` / `11` / `13` / `15` / `19` | `BARD` / `c4CelticBard`（C4CELTICBARD 凯尔特诗人；未安装则整段跳过） | 力量 18、敏捷 18、体质 16、阵营守序中立（其余保留原值） | 8 | 短剑 1 星（stat 91）、战锤 1 星（stat 97）；已知法术：目盲、防护邪恶、隐形术、幸运术、镜影术、加速术（记忆法术清空） | `HAERDALI.BCS`（10/11/13/15）、`HAER25.BCS`（19），`safe_join=1` |
-| 维康妮亚 Viconia | `VICONI6` / `8` / `9` / `11` / `13` / `16` | `THIEF` / `qin06dz`（QIN06DZ 盗贼宗派；未安装则整段跳过） | 力量 18、体质 16（其余保留原值，阵营中立邪恶） | 10 | 短剑 1 星（stat 91）、匕首 1 星（stat 96）；已知法术（牧师）清空、记忆法术清空 | `VICONIA.BCS`（6/8/9/11/13）、`VICO25.BCS`（16），`safe_join=1` |
+| 凯东 Keldorn | `KELDOR8` / `9` / `10` / `12` / `14` | `PALADIN` / `qin06qs`（QIN06QS 蔷薇骑士；未安装则整段跳过） | 力量 18/00、敏捷 18（其余保留原值，CON 18） | 10 | 双手剑 2 星（stat 93）、手杖 2 星（stat 102） | `KELDORN.BCS`（8/9/10/12）、`KELD25.BCS`（14），`safe_join=1` |
+| 寇根 Korgan | `KORGAN8` / `9` / `11` / `12` / `15` | `FIGHTER` / `qin06zs`（QIN06ZS 瑟银战士；未安装则整段跳过） | 力量 18/00、敏捷 17（其余保留原值，CON 19） | 10 | 连枷 2 星（stat 100）、战锤 2 星（stat 97） | `KORGAN.BCS`（8/9/11/12）、`KORG25.BCS`（15），`safe_join=1` |
+| 拉萨德 Rasaad | `RASAAD8` / `9` / `10` / `11` / `12` / `13` | `MONK` / `c4Monk`（C4MONK 混元武僧；未安装则整段跳过） | 体质 18（其余保留原值，STR 18 / DEX 18） | 8 | 手杖 1 星（stat 102）、短剑 1 星（stat 91） | `RASAAD.BCS`（8/9/10/11/13）、`RASA25.BCS`（12），`safe_join=1` |
+| 明斯克 Minsc | `MINSC7` / `8` / `9` / `10` / `12` / `14` | `FIGHTER` / `qin06hu`（QIN06HU 行者；未安装则整段跳过） | 力量 18/00、MINSC14 体质 19（其余保留原值） | 10 | 长剑 2 星（stat 90）、双武器风格 2 星（stat 114） | `MINSC.BCS`（7/8/9/10/12）、`MINS25.BCS`（14），`safe_join=1` |
+| 海尔达利 Haer'Dalis | `HAER10` / `11` / `13` / `15` / `19` | `BARD` / `c4CelticBard`（C4CELTICBARD 凯尔特诗人；未安装则整段跳过） | 力量 18、敏捷 18、体质 16、阵营守序中立（其余保留原值） | 6 | 短剑 1 星（stat 91）、战锤 1 星（stat 97）；已知法术：目盲、防护邪恶、隐形术、幸运术、镜影术、加速术（记忆法术清空） | `HAERDALI.BCS`（10/11/13/15）、`HAER25.BCS`（19），`safe_join=1` |
+| 维康妮亚 Viconia（转职） | `VICONI6` / `8` / `9` / `11` / `13` / `16` | `CLERIC_MAGE`（14；转职 法师 10 → 牧师 1，`old_class=MAGE`）/ `OHTEMPUS`（BG2EE 原版宗派 0x4029，不判断存在） | 力量 17、体质 16；阵营改绝对中立（34）；其余属性保留原值（INT 16、WIS 18、DEX 19、CHA 14）；魔抗保持原 65（`keep_mr=1`） | 40 | 第一职业（法师/original）手杖 1 星（stat 102）、投石索 1 星（stat 107）；第二职业（牧师/active）硬头锤 1 星（stat 101）、棍棒 1 星（stat 115）；已知法师 25 条（SPWI102/108/110/112/113/114、201/203/209/212/215、305/319/320/321、408/414/417/420/413/424、517/512/522/513）+ 牧师 1 级标准 11 条；记忆槽：法师 10 级 4/4/3/2/2（`mxsplwiz.2da`）、牧师 1 级 1 格（`mxsplprs.2da`）；记忆法术清空 | `VICONIA.BCS`（6/8/9/11/13）、`VICO25.BCS`（16），`kit=OHTEMPUS`，`xp_deduct=250000`（Mage 10 门槛），`safe_join=1` |
+| 阿诺门 Anomen（转职） | `ANOMEN6` / `7` / `8` / `9` / `10` / `12` | `FIGHTER_CLERIC`（8；转职 战士 7 → 牧师 1，`old_class=FIGHTER`）/ `LATHANDER_X`（BG2EE 原版宗派；与 LATHANDER 共用 KITIDS 0x4015，KIT.IDS 符号 GODLATHANDER，不判断存在） | 力量 18/00、敏捷 18、体质 18（其余保留原值：INT 10、WIS 12、CHA 13、阵营 18） | 70 | 第一职业（战士/original）连枷 4 星（stat 100）、双武器 2 星（stat 114）；第二职业（牧师/active）手杖 1 星（stat 102）、战锤 1 星（stat 97）；已知牧师 1 级标准 11 条（SPPR101/102/103/104/106/107/108/109/110/111/113）；记忆槽牧师 1 级 1 格、记忆法术清空 | `ANOMEN.BCS`（6/7/8/9/10）、`ANOM25.BCS`（12），`kit=GODLATHANDER`，`xp_deduct=64000`（Fighter 7 门槛），`safe_join=1` |
+| 娜里亚 Nalia（转职） | `NALIA8` / `10` / `11` / `13` / `15` / `18` | `FIGHTER_MAGE`（7；转职 狂战士 9 → 法师 1，`old_class=FIGHTER`）/ `BERSERKER`（原版战士宗派 0x4001） | 力量 18/00、敏捷 18、体质 18、智慧 18（其余保留原值：INT 17、CHA 13、阵营 49） | 90 | 第一职业（狂战士/original）连枷 5 星（stat 100）、双武器 2 星（stat 114）；第二职业（法师/active）手杖 1 星（stat 102）；已知法术不动（`keep_known=1`，保留原 27/39 条 wizard 已知法术）；记忆法术清空；记忆槽法师 1 级 1 格 | `NALIA.BCS`（8/10/11/13/15）、`NALI25.BCS`（18），`kit=BERSERKER`，`xp_deduct=250000`（Fighter 9 门槛），`safe_join=1` |
+| 贾希拉 Jaheira | `JAHEIR7` / `8` / `11` / `12` | `DRUID` / `BEASTFRIEND`（不变） | 全部保留原值（STR 17、DEX 17、CON 16、INT 10、WIS 18、CHA 12、中立） | 8 | 手杖 2 星（stat 102）；已知法术：德鲁伊 1 级 8 个（SPPR101/103/104/105/108/110/111/113）；记忆槽按 `mxspldru.2da` 1 级写基础 1 格（WIS 18 额外 2 格由引擎叠加）；记忆法术清空 | `JAHEIRA.BCS`（7/8/11/12），`safe_join=1` |
+| 瑟恩 Cernd | `CERND10` / `12` / `13` / `13B` / `14` | `DRUID` / `AURAMASTER`（不变；KIT.IDS `0x402b`，CLAB AMDK） | 力量 18、敏捷 18、体质 16（其余保留原值：INT 12、WIS 18、CHA 15、阵营 34） | 8 | 手杖 1 星（stat 102）、弯刀 1 星（stat 95）；已知法术：德鲁伊 1 级标准 7 个（SPPR101/103/104/105/110/111/113）；记忆槽按 `mxspldru.2da` 1 级写基础 1 格（WIS 18 额外 2 格由引擎叠加）；记忆法术清空 | `CERND.BCS`（10/12/13/13B）、`CERN25.BCS`（14），`safe_join=1` |
+| 瓦里格 Valygar | `VALYG8` / `9` / `11` / `12` / `14` | `RANGER` / `PROTECTOR`（不变；KIT.IDS `0x402d`，CLAB PROTEC） | 力量 18/00、体质 18（其余保留原值：INT 10、WIS 14、DEX 18、CHA 10、阵营 33） | 10 | 武士刀 2 星（stat 94）、双武器风格 2 星（stat 114）、硬头锤 2 星（stat 101）；已知法术、记忆法术、记忆槽清空（游侠 1 级不会施法） | `VALYGAR.BCS`（8/9/11/12）、`VALY25.BCS`（14），`safe_join=1` |
+| 多恩 Dorn | `DORN8` / `9` / `10` / `12` / `14` | `PALADIN` / `Blackguard`（宗派保持不变） | 敏捷 18、体质 18（其余保留原值，STR 19、阵营中立邪恶） | 10 | 双手剑 2 星（stat 93）、双手武器风格 1 星（stat 111）、戟 1 星（stat 99）；特技清空（入队时由 JoinParty CLAB 自动获得） | `DORN.BCS`（8/9/10/12）、`DORN25.BCS`（14），`safe_join=1` |
+| 玛兹 Mazzy | `MAZZY8` / `9` / `11` / `12` / `15` | `FIGHTER` / `ARVOREEN`（职业、宗派保持不变） | 全部保留原值（STR 17、DEX 19、CON 18 等） | 10 | 短剑 2 星（stat 91）、双武器风格 2 星（stat 114） | `MAZZY.BCS`（8/9/11/12）、`MAZZ25.BCS`（15），`safe_join=1` |
+| 涅拉 Neera | `NEERA8` / `10` / `11` / `12` / `13` / `15` | `MAGE` / `WILDMAGE`（不变；KIT.IDS `0x80000000`） | 力量 17、敏捷 18（其余保留原值：INT 18、WIS 18、CON 16、CHA 11、阵营 50） | 4 | 手杖 1 星（stat 102）；已知法术保持原样（变体 8/10/11/12/13 各 30 条，变体 15 为 55 条）；记忆法术清空，记忆槽按 `mxsplwiz.2da` 1 级写法师基础 1 格（Wizard type 1） | `NEERA.BCS`（8/10/11/12/13）、`NEER25.BCS`（15），`safe_join=1` |
+| 克拉拉 Clara | `YF_clara`（仅此一个；LivingClara 存在 `YF_clara.cre` 且已安装 `qin06dz` 时才处理） | `THIEF` / `qin06dz`（QIN06DZ 盗贼宗派；未安装则整段跳过） | 力量 17（力量百分位清零）、敏捷 18、体质 16（其余保留原值：INT 12、WIS 10、CHA 14、阵营 19）；保留 opcode 360 Ignore reputation breaking point | 6 | 武士刀 1 星（stat 94）、短剑 1 星（stat 91）；效果清空后补回 opcode 360；已知/记忆法术与记忆槽清空（原为 0） | `YF_CLARA.BCS`（首次入队 `!Kit(Myself,qin06dz)` 时 AddKit(qin06dz)），`safe_join=1` |
+| 艾黎 Aerie | `AERIE6` / `7` / `9` / `10` / `11` / `12` | `CLERIC_MAGE`（牧师/法师兼职）/ `OHTYR`（提尔牧师；KIT.IDS `0x4028`，KITLIST CLASSID 3=CLERIC，未安装则整段跳过） | 力量 17、敏捷 18（其余保留原值：INT 17、WIS 17、CON 16、CHA 14、阵营 17 守序善良） | 6（牧师 d8 + 法师 d4 平均） | 手杖 1 星（stat 102）、硬头锤 1 星（stat 101）；牧师已知法术只保留 1 级（SPPR101/102/103/104/106/107/108/109/110/111/113），法师已知法术各变体原样保留；记忆法术清空；记忆槽牧师 1 格（`mxsplprs.2da`）+ 法师 1 格（`mxsplwiz.2da`），WIS 17 额外牧师槽由引擎运行期叠加 | `AERIE.BCS`（6/7/9/10/11）、`AERI25.BCS`（12），`kit=OHTYR`，`safe_join=1` |
+| 姚恩 Jan | `JAN8` / `10` / `11` / `12` / `15` | `FIGHTER_MAGE`（战士/法师兼职；CLASS.IDS 7）/ `MAGESCHOOL_ILLUSIONIST`（幻术师保持不变；KIT.IDS `1024`） | 力量 18/00、敏捷 18、体质 18、智慧 18（其余保留原值：INT 17、CHA 10、阵营 50 混乱中立） | 7（战士 d10 + 法师 d4 平均） | 棍棒 2 星（stat 115）、十字弓 2 星（stat 103）；已知法术全部保留（各变体原样，含 innate SPIN829）；记忆法术清空；记忆槽法师 1 级 2 格（`mxsplwiz.2da` 基础 1 + 幻术师专精 +1）+ innate 1 格 | `JAN.BCS`（8/10/11/12）、`JAN25.BCS`（15），`kit=MAGESCHOOL_ILLUSIONIST`，`safe_join=1` |
+| 艾德温 Edwin | `EDWIN7` / `9` / `11` / `12` / `13` / `15` | `SORCERER`（19；原法师/专精 Conjurer）/ `TRUECLASS`（0x4000，术士默认无宗派） | 力量 17、敏捷 18、体质 16、智慧 18（其余保留原值：INT 18、CHA 10、阵营 19） | 4（术士 d4） | 手杖 1 星（stat 102）；已知法术改为 SPWI112、SPWI119；记忆槽按 `mxsplsrc.2da` 1 级 = 3 格（wizard 行）；memorized spells 表每个已知法术重复 3 条（共 6 条）；原法师已知/记忆/记忆槽清空 | `EDWIN.BCS`（7/9/11/12/13）、`EDWI25.BCS`（15），`kit=TRUECLASS`，`safe_join=1`；`EDWIN.DLG` 的 `S!xp` 清理；ToB 对话 `EDWIN25A.DLG` 本身不含 `S!xp` |
+
+> HP 列是安装期静态写入的 1 级职业基础 HP（职业 HD 骰，不含 CON 加成）；CON 加成由引擎在入队时另加。
+> 寇根的 qin06zs CLAB 还会按种族（矮人）给 +10 最大 HP（Q6ZS00D，opcode 18），因此他入队后 HP 会比基础值多这些。
+> 涅拉的 `WILDMAGE` 符号值为 `0x80000000`（有符号读作负数）：`IDS_OF_SYMBOL` 判缺失只认 `-1`，不能用 `< 0`；
+> CRE 0x244 的 32 位 kit 字段按高低字反序存放（WILDMAGE 写 0x244=0x8000、0x246=0）。已知法术用
+> `gs_npc_rebuild_cre` 的 `keep_known=1` 保留原样，只清记忆法术与记忆槽信息。
+> 德鲁伊/牧师这类自动学法术的职业：`JoinParty` 不会自动补 Known Spells，只有升级流程会按
+> `SPELLS.2DA`（默认 SPPR<级>01..50）和法术 `Exclusion flags` 补已知法术；因此改成 1 级时必须在安装期
+> 静态写好 1 级已知法术和 Memorization Info 的**职业基础槽数**（如贾希拉 1 级用 `mxspldru.2da` 的 1 格；
+> WIS 的额外法术位由引擎按 `mxsplwis.2da` 在运行期叠加，不要手算进 CRE）。
+> 转职 NPC 的入队经验对齐要扣掉第一职业已占用的门槛 XP（`xp_deduct`，安装期从 `xplevel.2da` 读取），
+> 不能直接把第二职业拉到主角 XP（否则第一职业等级等于白嫖）；如 Anomen 扣 Fighter 7=64000、
+> Nalia 扣 Fighter 9=250000、Viconia 扣 Mage 10=250000。
+> Viconia 的卓尔魔抗（0x5d=65）用 `gs_npc_rebuild_cre` 的 `keep_mr=1` 保留，其余抗性仍清零。
+> 读 `xplevel.2da` 的 `READ_2DA_ENTRY` 实测行号从 1 起（MAGE=1、FIGHTER=2，第 0 行被当列标题行），
+> 见 `gs_npc_xp_for_level` 注释。
+> 术士（Edwin）：专精法师在 CRE 里只由 `0x244` kit 字段（MAGESCHOOL_CONJURER=0x80）标识，`0x10`
+> 只有原职业位（Mage bit4）；改为 `SORCERER` 后 `gs_cre_set_class_kit` 清掉 bit4，kit 写 `TRUECLASS`
+> （0x4000）即「宗派清空」，没有别的专精 flag（实测 PC 术士 `SOR.chr`：class=SORCERER、
+> kit=TRUECLASS、flags 仅 Export allowed）。术士的 CRE 除 Known Spells 与 Memorization Info 外，
+> 还必须在 memorized spells 表里把每个已知法术按每日法术位重复写入（实测 PC 术士：5 已知 × 6 槽
+> = 30 条），否则没有可施放副本；`gs_npc_add_memorized_spell` 用 WeiDU 的 `ADD_MEMORIZED_SPELL`
+> 一次写好 known + memorized + 行索引/计数，再用 `gs_npc_set_spell_slots` 写 `mxsplsrc.2da` 1 级 = 3 格。
 
 **已拍板**：
 
 - 入队保命：高风险入队 NPC 用 `safe_join=1`，入队块里施放 `gsnpcgrd.spl`（opcode 208 HP 下限 1，120 秒）。
 - 经验同步：有 EEex 时入队一次性精确同步为主角 XP；无 EEex 时跳过 `BD_JOINXP` 短路，回退原版档位块。
+  转职 NPC 同步目标 = 主角 XP - 第一职业门槛 XP（下限 0，`GS_NPC_JOIN(xp_deduct)`）。
 - 旧档不处理（不迁移、不保护旧档已入队角色）。
 
 **目标**：在 gsConfigIA 里对原版可入队 NPC 做定制化调整——改基础职业 / kit、重置为 1 级、
@@ -62,7 +98,7 @@ EFF v2 `0x94 Parent resource` 条也提到 join 时的 CLAB processing）。因�
 | kit | `0x244/0x246`（CRE kit 字段是反序 WORD，IATweaks 写法是 `WRITE_SHORT 0x246 <kit>`）；kit 必须与 class 匹配 |
 | 原职业位 | `0x10` bits 3..8：Fighter bit3 / Mage bit4 / Cleric bit5 / Thief bit6 / Druid bit7 / Ranger bit8（**Ranger 在 `0x11` bit0**）。单职业写本职业位；多职业清这些位；转职写旧职业位。换职业时清 fallen paladin/ranger（bit9/10）。只动这些位，别整块清 `0x10` 的其它身份 flag |
 | 等级 | `0x234/0x235/0x236`；单职业该职业对应字节写 **1**，未用字节沿用原 CRE 习惯（常见为 `1`，如 Minsc `7/1/1`）；不要误把未用字节当第二职业 |
-| HP | `0x24` Current HP / `0x26` Max HP 写同值 = **1 级生命骰满值 + 体质修正**（不是固定 1）：战士/圣武士/游侠 d10、野蛮人 d12、牧师/德鲁伊/武僧 d8、盗贼/吟游诗人 d6、法师/术士 d4，kit 继承基础职业； warrior/非 warrior 的 CON 上限按 BG2 规则。**每个 NPC 人工算好，作为 `hp` 参数传入** |
+| HP | `0x24` Current HP / `0x26` Max HP 写同值 = **1 级职业基础生命骰满值**（不是固定 1，也不含体质修正）：战士/圣武士/游侠 d10、野蛮人 d12、牧师/德鲁伊/武僧 d8、盗贼/吟游诗人 d6、法师/术士 d4，kit 继承基础职业。**实测引擎入队时会再加一次 CON 加成**（凯东静态 14 = 10+4 时入队变 18），所以静态只写职业骰基础值（如战士 10、武僧 8、盗贼 6），CON 加成不要手算进去 |
 | 状态 | `0x20` 永久状态 flag 清零 |
 | 战斗派生值 | 按 1 级基线写/清：AC `0x46..0x50`（无甲自然/有效 10、修正 0）、THAC0 `0x52`、攻击次数 `0x53`、五类豁免 `0x54..0x58`、抗性 `0x59..0x63`、疲劳 `0x6b`、醉酒 `0x6c`、幸运 `0x6d`、知识 `0x66`、驱散不死 `0x82`、追踪 `0x83/0x84`、盗贼技能 `0x45/0x64/0x65/0x67..0x6a`（按新 class/kit 的 1 级值） |
 | 熟练度 | 清 CRE 头 `0x6e..0x75` 的熟练字段 + effects 里所有 opcode 233；再按新 class/kit 的 1 级分配重写 opcode 233（武器 + 武器风格；`parameter1` 区分 active/original class 位，参考 IATweaks `custom_kits`）。**不要清 `0x6e..0x81` 整段**：`0x7d` 噩梦模式、`0x7e` 半透明、`0x7f/0x80/0x81` 击杀/入队/离队声望增减 |
@@ -71,6 +107,42 @@ EFF v2 `0x94 Parent resource` 条也提到 join 时的 CLAB processing）。因�
 | 物品 | 移除/卸下新职业穿不上的旧职业装备；剧情/个人绑定物品用白名单保留；快速物品栏槽位一并处理 |
 | 脚本 | 与新职业绑定的 Class script `0x250` / Default script `0x268` 按需更换；Override script `0x248` 用于挂 `AddKit()` 块（见第二节） |
 | 种族宿敌 | `0x241`：新职业是游侠时按需设，否则清成无 |
+
+### 法术书与记忆槽（2026-12-19 贾希拉踩坑）
+
+**症状**：牧师/德鲁伊类 NPC 重建为 1 级后，入队时已知法术只剩本 kit 1 级 CLAB 送的 `GA_*` 法术
+（如 Beast Friend 的 `GA_SPPR108` 移除恐惧），法术位显示 0；升一级后才恢复正常。
+
+**原因**：
+
+1. `JoinParty` 不按职业自动补 Known Spells；升级流程才会按 `SPELLS.2DA` 的 `PRIEST` 列（默认 50，
+   即扫描 `SPPR<级>01..50`）配合每个 SPL 的 `Exclusion flags` 补该级的可用法术。1 级静态 CRE 的
+   Known Spells 清零后不会在入队时自动恢复，只有升级事件才补。
+2. kit CLAB 里的 `GA_xxx` 与上面机制无关：它按 Gain Ability 语义单独把那个法术发到已知法术表
+   （Beast Friend 1 级 `GA_SPPR108` → 移除恐惧），所以重建后若未静态写法术，就只剩这一条。
+3. Memorization Info 存的是**职业基础槽数**，不是最终每日法术位：牧师/德鲁伊看
+   `mxsplprs.2da` / `mxspldru.2da`（两表数值相同）的角色等级行；WIS 的额外法术位由引擎按
+   `mxsplwis.2da` 在运行期叠加，**不要手算进 CRE**（否则会重复加成）。原版证据：Aerie（Cleric 7 /
+   WIS 17）CRE 记 `3/3/2/1` = 表第 7 行基础值，没有把 WIS 的 +2/+2/+1 写进去；Viconia（Cleric 8 /
+   WIS 18）记 `3/3/3/2` = 第 8 行基础值；原版 Jaheira 已记忆的 1 级法术 5 个 = 基础 3 + WIS 18 的 2。
+4. CRE Spell Memorization Info 行结构（0x10 字节）：`+0x00` 法术等级（0 起，0 = 1 级）、`+0x02`
+   Max Memorizable、`+0x04` Max Memorizable after effects、`+0x06` 类型（0=priest / 1=wizard /
+   2=innate）、`+0x08` 已用索引、`+0x0c` 已用数量。`gs_cre_clear_spells` 会把各行 0x2/0x4 清零
+   （并清 Known/Memorized 表），所以重建后必须用 `gs_npc_set_spell_slots` 按 level/type 写回。
+5. Known Spells、Memorization Info、Memorized Spells 是三张不同的表：知道法术和槽位恢复后，
+   `Memorized Spells` 仍可能是空的，需要玩家进游戏记忆或休息；若要求 NPC 入队即可施法，要另填
+   已记忆法术表。
+
+**正确做法（1 级牧师/德鲁伊）**：
+
+- 安装期静态写 1 级 Known Spells：可从原变体 CRE 的 Known Spells 过滤 level=0 得到（贾希拉是
+  `SPPR101/103/104/105/108/110/111/113`），逐条调用
+  `gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR spl=... spell_type=~priest~`；
+  也可按 `SPELLS.2DA` + SPL `Exclusion flags` 动态扫，但注意 kit 的 `GA_*` 奖励要保留。
+- 安装期写记忆槽：只写 `mxspldru.2da` / `mxsplprs.2da` 对应等级的**基础值**（贾希拉 1 级 = 1 格；
+  WIS 18 的额外 2 格由引擎叠加，实际 3 格）。
+- 验证：贾希拉 4 变体沙箱检查 = Known Spells 8 条（level 0, type priest）、memorization row0
+  `(0, 1, 1, 0, 0)`、其余行 0。
 
 ### 保留不动
 
@@ -127,19 +199,88 @@ NPC 的 override 脚本里的一组 BCS 块（已安装 IA 的目录里也保留
 不依赖 XP 值。无论选哪种策略，`2..N` 级 CLAB 是否随手动升级逐级补全、以及 0 级/1 级起步的行为，
 都列入实机验证项（见第三节）。
 
-### 转职（dual-class）参数
+### 转职（dual-class）实现（2026-12-19 实装）
 
-- `0x273` 写**组合职业**的 CLASS.IDS 值（如 `FIGHTER_MAGE`=7、`FIGHTER_CLERIC`=8、`MAGE_THIEF`=13、
-  `CLERIC_RANGER`=18），不是只写新职业；`0x10` 的 original-class 位写旧职业（Ranger 在 `0x11` bit0）。
-- 三个等级字节按组合职业名里的顺序分：`MAGE_THIEF` → `0x234` mage / `0x235` thief；
-  `FIGHTER_CLERIC` → `0x234` fighter / `0x235` cleric。旧职业等级保留在它的字节，新职业侧按 1 级写；
-  未用字节沿用原习惯。
-- 只有一个 `0x18` XP 字段，旧/新职业两份 XP 的定义与目标需要单独确认并实测。
-- 旧职业要设定的参数由调用方传入：旧职业（写 original-class 位）、旧职业等级（影响 HD/效果最大等级判定）、
-  旧职业熟练（若保留：opcode 233 的 original-class 位段）与旧职业法术书/能力保留策略（走白名单）；
-  新职业 kit 必须属于新职业。
+已按下列规则落地（阿诺门/娜里亚/维康妮亚）：
+
+- `0x273` 写**组合职业**的 CLASS.IDS 值（Anomen `FIGHTER_CLERIC`=8、Nalia `FIGHTER_MAGE`=7、
+  Viconia `CLERIC_MAGE`=14），`old_class` 传第一职业；`0x10` 的 original-class 位写第一职业
+  （Fighter bit3=0x08、Mage bit4=0x10；Ranger 在 `0x11` bit0）。
+- 三个等级字节按组合职业名里的顺序分：`FIGHTER_CLERIC` → `0x234` fighter / `0x235` cleric；
+  `FIGHTER_MAGE` → `0x234` fighter / `0x235` mage；`CLERIC_MAGE` → `0x234` cleric / `0x235` mage
+  （所以 Viconia 法师 10/牧师 1 写 level1=1（cleric）、level2=10（mage））。`0x236` 沿用原版
+  双职业习惯写 1。
+- 熟练用 opcode 233 的 active/original 位：第一职业（未激活）写 original 星数（`points=0 original=N`），
+  第二职业写 active 星数（`points=N`）。`gs_npc_add_prof` 已允许 `points=0` 且 `original>0`。
+- 入队 XP：只有一个 `0x18` XP 字段；安装期用 `gs_npc_xp_for_level` 读 `xplevel.2da` 得到第一职业
+  当前等级的门槛 XP，作为 `xp_deduct` 写进 `EEex_LuaAction("GS_NPC_JOIN(<xp_deduct>)")`。
+  `M_GSNPC.lua` 把目标 XP 设为主角 XP - xp_deduct（下限 0）。
+- 宗派保持写在 CRE kit 字段，入队块 `!Kit` 兜底同普通 NPC；原版宗派 `LATHANDER_X` 在 KITLIST 与
+  `LATHANDER` 共用 KITIDS 0x4015（KIT.IDS 符号 GODLATHANDER），所以 CRE 静态值与 `Kit()`/`AddKit()`
+  都写 GODLATHANDER；`OHTEMPUS` 为 0x4029；Nalia 的 `BERSERKER` 为 0x4001。
+- 魔抗等需要的原生字段用 `keep_mr=1` 跳过清零（Viconia 0x5d=65）。
+
+### IA 的 `S!xp` 入队动态补经验机制与冲突（2026-12-19 排查）
+
+**机制**（Improved Anvil 自带，位于只读参考 `ImprovedAnvil/`）：
+
+1. `ImprovedAnvil/lib/tpa/creatures.tpa` 的 `S!join_dlg_xp` 宏被
+   `ImprovedAnvil/lib/creatures/04_patches_joinable.tph` 对 21 个入队对话调用：
+   `anomen`、`cernd`、`imoen10`、`imoen2`、`minsca`、`nalia`、`neera`、`valygar`、`edwin`、
+   `jaheira`、`jan`、`keldor`、`korgana`、`mazzy`、`rasaad`、`aerie`、`dorn`、`haerda`、`viconi`、
+   `yoshimo`、`hexxat`。
+2. 宏先数 D 文本里有没有 `ReallyForceSpellRes("S!xp",Myself)`，没有才把 `JoinParty()`（以及
+   `ActionOverride("X",JoinParty())`）替换成
+   `ReallyForceSpellRES("S!xp",Myself) JoinParty()`——所以 **IA 装的每个入队对话在 `JoinParty()`
+   之前都会先放一次 `S!xp`**，且重复安装不会叠第二份。
+3. 运行链条：`S!xp.spl` → `S!xp.eff`（opcode 67 召唤）→ `S!xp.cre`（隐形、override 脚本
+   `S!xp.bcs`）。脚本读主角 `Player1` 和 `LastSummonerOf(Myself)`（即刚入队的 NPC）的 XP（stat 44），
+   用成对的 `CheckStatGT(Player1,…,44)` + `CheckStatLT(LastSummonerOf(Myself),…,44)` 判断缺口，
+   用 `AddXpObject(LastSummonerOf(Myself), N)` 把 NPC 的 XP 往上补。块大小从大到小为
+   1,000,000 / 333,333 / 100,000 / 33,333 / 10,000 / 3,333，具体哪一档生效取决于 `Player1` XP
+   所在的区间；补到 NPC 与主角的差小于当前最小块后落到末尾 `True() → DestroySelf()`；主角 XP 低于
+   约 20,000 时不补。它不区分职业、不改等级，只补 XP。
+4. 例：主角 XP 300,000 时，阿诺门目标 300,000−64,000=236,000，命中
+   `Player1 > 299,999` 且 `NPC < 266,667` 这一条 → `+33,333` 变成 269,333（多出来的正是 33,333）。
+
+**为什么我们踩到**：
+
+- 普通 NPC：`GS_NPC_JOIN(0)` 把 XP 设为与主角完全相等，`S!xp` 找不到 `NPC < 下限` 的条件，不会补。
+- 转职 NPC：我们刻意扣掉第一职业门槛 XP（`xp_deduct`），正好给 `S!xp` 留了缺口，于是它按块补回
+  一部分——阿诺门/娜里亚各多 33,333 XP。**与「战士转职」无关，任何故意让入队 XP 不等于主角 XP 的
+  设计都会和它打架**。
+- 维康妮亚同属转职（扣 250,000），当时实测总 XP 正确，属于脚本时序/档位差异，冲突本身依然存在。
+- 触发点在 DLG 的 `JoinParty()` 前，和我们 NPC override 脚本里的一次性入队块（`GS_NPC_JOIN`）是两个
+  独立时机，不能靠改 Lua 顺序绕过。
+
+**修复（已实装）**：
+
+- `lib/c_npcs.tph` 的 `gs_npc_remove_ia_join_xp`：对入队 DLG 做
+  `COPY_EXISTING ... DECOMPILE_AND_PATCH`，用
+  `REPLACE_TEXTUALLY CASE_INSENSITIVE ~ReallyForceSpellRES("S!xp",Myself)[ %TAB%%LNL%%MNL%%WNL%]*~ ~~`
+  移除调用（保留 `JoinParty()` 和同一 action 行上的其它动作），并 `COUNT_REGEXP_INSTANCES ~S!xp~`
+  检查残留，非 0 时 `PATCH_WARN`。
+- `components/base/c_npcs.tpa` 末尾：仅当
+  `FILE_CONTAINS_EVALUATED (~ACTION.IDS~ ~EEex_LuaAction~)`（有 EEex，走我们的 XP 精确同步）时，
+  对已定制的 17 个 NPC 入队对话（`aerie`、`anomen`、`cernd`、`dorn`、`edwin`、`haerda`、`jaheira`、
+  `jan`、`keldor`、`korgana`、`mazzy`、`minsca`、`nalia`、`neera`、`rasaad`、`valygar`、`viconi`）调用；
+  无 EEex 时不移除，保留 IA 的动态补经验（此时我们只回退原版 `BD_JOINXP` 档位，不会与之叠加）。
+- 沙箱 WeiDU 25100 验证：17 个 DLG 都打印已移除；`ni` 检查 ANOMEN/NALIA/VICONI/EDWIN 的 `S!xp` 计数为 0，
+  `JoinParty()` 数量与原文件一致。旧档已入队角色不追溯修正。
+
+**以后再配新 NPC 的检查项**：
+
+- 配了非 0 `xp_deduct`（或任何让入队 XP ≠ 主角 XP 的规则）的 NPC，必须确认其入队 DLG 已列入
+  `c_npcs.tpa` 的 `gs_npc_ia_xp_dlg` 清单；IA 还会处理但尚未定制的 4 个对话是 `imoen10`、`imoen2`、
+  `yoshimo`、`hexxat`，将来配置时要补进去。
+- 验证时除核对 `GS_NPC_JOIN` 的 Lua 与 BCS 外，还要用 `ni` 确认安装后 DLG 里没有残留 `S!xp`
+  且 `JoinParty()` 还在。卸载/重装 IA 后若把 DLG 还原为含 `S!xp` 的版本，重装 gsConfigIA 会重新清理。
+
+### 转职（dual-class）设计备注
+
 - `7→1` 的转职角色即使旧职业未激活仍算 HD 7（IESDP），写效果最大等级判定时注意。
-- 组合职业里新职业 1 级的行为需先拿一个样本实测，不直接假定。
+- 组合职业里新职业 1 级的行为（双职业法术位/CLAB、旧职业何种等级恢复激活）仍需实机验证；
+  本版只保证静态 CRE 与入队 XP 规则按上述写入。
 
 ### 工具函数建议
 
@@ -168,7 +309,7 @@ THEN
 		[有 EEex 时] SetGlobal("BD_JOINXP","LOCALS",1)
 		AddKit(<KITNAME>)
 		[safe_join=1 时] ReallyForceSpellRES("gsnpcgrd",Myself)
-		[有 EEex 时] EEex_LuaAction("GS_NPC_JOIN()")
+		[有 EEex 时] EEex_LuaAction("GS_NPC_JOIN(<xp_deduct>)")
 		SetInterrupt(TRUE)
 END
 
@@ -181,7 +322,7 @@ THEN
 		SetGlobal("gs_npcs_join","LOCALS",1)
 		[有 EEex 时] SetGlobal("BD_JOINXP","LOCALS",1)
 		[safe_join=1 时] ReallyForceSpellRES("gsnpcgrd",Myself)
-		[有 EEex 时] EEex_LuaAction("GS_NPC_JOIN()")
+		[有 EEex 时] EEex_LuaAction("GS_NPC_JOIN(<xp_deduct>)")
 		SetInterrupt(TRUE)
 END
 ```
@@ -192,8 +333,9 @@ END
   才在第一段用 `AddKit()` 补一次。不能只看 `InParty` 就无条件 AddKit，否则 1 级 `AP_*` 被动会
   生效两次（寇根敏捷 17→13 的根因）。两段都置 `gs_npcs_join=1`，同一个 creature 只跑一次。
 - flag 名用 `gs_npcs_join`（同一块兼管 kit / 保命 / XP 的一次性初始化）。
-- 有 EEex：`M_GSNPC.lua` 的 `GS_NPC_JOIN()` 读主角 XP（`EEex_Sprite_GetInPortrait(0)` + STAT 44 XP），
-  经 `EEex_Action_QueueResponseStringOnAIBase` 排队 `ChangeStat(Myself,XP,<值>,SET)`；读不到时把
+- 有 EEex：`M_GSNPC.lua` 的 `GS_NPC_JOIN(xp_deduct)` 读主角 XP（`EEex_Sprite_GetInPortrait(0)` + STAT 44 XP），
+  减去 `xp_deduct`（转职第一职业门槛，普通 NPC 传 0）后经
+  `EEex_Action_QueueResponseStringOnAIBase` 排队 `ChangeStat(Myself,XP,<值>,SET)`；读不到时把
   `BD_JOINXP` 置回 0，让原版档位块下一 tick 接管。无 EEex：模板里不出现 `BD_JOINXP=1` 和 Lua 调用。
 - 保命：`gsnpcgrd.spl` 由 `gs_npc_install_safety_spell` 生成，自身施放，opcode 208 HP 下限 1、持续 120 秒；
   只给入队即可能进战斗的 NPC（`safe_join=1`），不永久改属性。
@@ -212,17 +354,17 @@ END
 
 | 文件 | 内容 |
 |---|---|
-| `lib/c_npcs.tph` | `gs_npc_create_spell` / `gs_npc_spell_effect` / `gs_npc_install_safety_spell`、`gs_cre_clear_*`、`gs_cre_reset_derived_stats`、`gs_cre_set_class_kit`、`gs_npc_rebuild_cre`、`gs_npc_add_prof`、`gs_npc_add_known_spell`、`gs_npc_install_join_block` |
+| `lib/c_npcs.tph` | `gs_npc_create_spell` / `gs_npc_spell_effect` / `gs_npc_install_safety_spell`、`gs_cre_clear_*`（含 `gs_cre_clear_memorized`、`gs_cre_trim_known_priest_above_lv1`）、`gs_cre_reset_derived_stats`（`keep_mr=1` 保留 0x5d 魔抗）、`gs_cre_set_class_kit`、`gs_npc_rebuild_cre`（`keep_known=1` 保留全部已知法术；`keep_known=2` 保留法师/先天全部 + 牧师仅 1 级；`keep_mr=1` 保留魔抗；`level1/level2/level3` 按组合职业顺序写）、`gs_npc_add_prof`（`points=0 original=N` 写第一职业熟练）、`gs_npc_add_known_spell`、`gs_npc_add_memorized_spell`（术士：`ADD_MEMORIZED_SPELL` 按次数写 known + memorized）、`gs_cre_set_spell_slots` / `gs_npc_set_spell_slots`、`gs_npc_xp_for_level`（读 `xplevel.2da` 升级门槛）、`gs_npc_remove_ia_join_xp`（清理 IA `S!xp`）、`gs_npc_install_join_block`（`xp_deduct` 传第一职业门槛） |
 | `baf/c_npc_join.baf` | 入队块模板（`%gs_npc_tmp_kit%` 等由 `EVALUATE_BUFFER` 代入） |
-| `lua/M_GSNPC.lua` | `GS_NPC_JOIN()`：EEex 入队 XP 精确同步 + 失败回退 |
-| `components/base/c_npcs.tpa` | 安装保命法术 / Lua，逐 NPC 配置区（已配置 6 名 NPC） |
+| `lua/M_GSNPC.lua` | `GS_NPC_JOIN(xp_deduct)`：EEex 入队 XP 精确同步（减第一职业门槛）+ 失败回退 |
+| `components/base/c_npcs.tpa` | 安装保命法术 / Lua，逐 NPC 配置区（已配置 18 名 NPC，含 3 名转职 + 艾德温术士） |
 
 骨架阶段工具函数已能写：class/kit/等级字节/HP/XP/状态/六维属性（`attr_str_bonus` 写 0x239 力量百分位，18/00 传 100）/阵营 `attr_align`（ALIGNMEN.IDS 值）/原职业位/AC·THAC0·攻击次数及动态字段清零、
 三张法术表清空（含 memorization info 计数）、效果清空、熟练度清空与 `gs_npc_add_prof`（opcode 233，
 `parameter1 = active星数 + original星数*8`）、`gs_npc_add_known_spell`（按 wizard/priest/innate 加已知法术）。
 **未完成（骨架预留，使用前补）**：`keep_spells` /
 `keep_effects` / `keep_items` 白名单保留（当前传非空会跳过并警告）、按 class/kit 的 1 级豁免/盗贼技能等
-精确派生值（当前写占位 20/0）、物品与脚本槽调整、双职业样本实测。
+精确派生值（当前写占位 20/0）、物品与脚本槽调整、高级转职（双职业）实机验证。
 
 ## 三、验证清单
 

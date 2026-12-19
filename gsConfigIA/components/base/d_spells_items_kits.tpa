@@ -312,6 +312,51 @@ DEFINE_ACTION_FUNCTION d_sibel_item_nerf BEGIN
 END
 
 // ----------------------------------------------------------------------------
+// 姚恩相关物品：去掉「战士 / 法师」不可用标签
+// ----------------------------------------------------------------------------
+// 姚恩职业改为战士/法师后，这些原为盗贼/幻术师定制的物品因可用性位图里的
+// 战士/法师相关位而不可用。只清理含战士或法师的位，其它（阵营、种族、牧师/盗贼等）保留：
+//   0x1f（位 8..15）：清 bit0 Cleric-Mage(8)、bit3 Fighter(11)、bit4 Fighter/Druid(12)、
+//                     bit5 Fighter/Mage(13)、bit6 Fighter/Cleric(14)、bit7 Fighter/Mage/Cleric(15)
+//                     → 只保留 Cleric/Thief(9)=0x02、Cleric/Ranger(10)=0x04（&= 0x06）
+//   0x20（位 16..23）：清 bit0 Fighter/Mage/Thief(16)、bit1 Fighter/Thief(17)、
+//                     bit2 Mage and Sorcerer(18)、bit3 Mage/Thief(19)
+//                     → 保留 Paladin/Ranger/Thief/Elf（&= 0xF0）
+DEFINE_ACTION_FUNCTION d_jan_item_usability BEGIN
+	PRINT ~[gsConfigIA] base/d：姚恩物品去掉战士/法师不可用标签~
+	ACTION_FOR_EACH gs_jan_itm IN
+		~bolt07.itm~ ~S!bolt01.itm~ ~S!janbow.itm~ ~xbow12.itm~
+		~nparm.itm~ ~npmisc1.itm~ ~npmisc2.itm~ ~S!jan01.itm~
+	BEGIN
+		ACTION_IF (FILE_EXISTS_IN_GAME ~%gs_jan_itm%~) BEGIN
+			COPY_EXISTING ~%gs_jan_itm%~ ~override~
+				READ_BYTE 0x1f gs_jan_b2
+				READ_BYTE 0x20 gs_jan_b3
+				SET gs_jan_b2_new = gs_jan_b2 BAND 0x06
+				SET gs_jan_b3_new = gs_jan_b3 BAND 0xF0
+				WRITE_BYTE 0x1f gs_jan_b2_new
+				WRITE_BYTE 0x20 gs_jan_b3_new
+				PATCH_PRINT ~[gsConfigIA] %SOURCE_FILE%：战士/法师不可用位 0x1f %gs_jan_b2%->%gs_jan_b2_new%、0x20 %gs_jan_b3%->%gs_jan_b3_new%~
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] 找不到 %gs_jan_itm%，跳过姚恩物品可用性调整~
+		END
+	END
+
+	// 姚森冒险服（改良型）：物理伤害抗性 4 条（op 86 挥砍 / 87 钝击 / 88 穿刺 / 89 投射）
+	// 25 -> 15，鉴定后描述换成 game.tra @26100125（同步写 15%）。
+	ACTION_IF (FILE_EXISTS_IN_GAME ~S!jan01.itm~) BEGIN
+		COPY_EXISTING ~S!jan01.itm~ ~override~
+			SAY DESC @26100125
+			LPF gs_sibel_set_param INT_VAR opcode=86 match_p1=25 new_p1=15 END
+			LPF gs_sibel_set_param INT_VAR opcode=87 match_p1=25 new_p1=15 END
+			LPF gs_sibel_set_param INT_VAR opcode=88 match_p1=25 new_p1=15 END
+			LPF gs_sibel_set_param INT_VAR opcode=89 match_p1=25 new_p1=15 END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 找不到 S!jan01.itm，跳过姚森冒险服（改良型）物理抗性调整~
+	END
+END
+
+// ----------------------------------------------------------------------------
 // 基础 D 主体
 // ----------------------------------------------------------------------------
 DEFINE_ACTION_FUNCTION d_spells_items_kits BEGIN
@@ -335,4 +380,7 @@ DEFINE_ACTION_FUNCTION d_spells_items_kits BEGIN
 
 	//SibelNPC 超模物品削弱 + 手写可用性段剥离
 	LAF d_sibel_item_nerf END
+
+	//姚恩相关物品去掉战士/法师不可用标签
+	LAF d_jan_item_usability END
 END

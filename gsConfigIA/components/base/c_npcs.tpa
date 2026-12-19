@@ -3,7 +3,7 @@
 // ----------------------------------------------------------------------------
 // 设计见 docs/npc-customization.md。机制骨架 + 逐 NPC 配置：
 //   1) 安装期资源：入队保命法术 gsnpcgrd.spl；有 EEex 时安装 M_GSNPC.lua
-//   2) 逐 NPC 配置（已配置：凯东 Keldorn、寇根 Korgan、拉萨德 Rasaad、明斯克 Minsc、海尔达利 Haer'Dalis、维康妮亚 Viconia）：
+//   2) 逐 NPC 配置（已配置：凯东 Keldorn、寇根 Korgan、拉萨德 Rasaad、明斯克 Minsc、海尔达利 Haer'Dalis、维康妮亚 Viconia、贾希拉 Jaheira、瑟恩 Cernd、瓦里格 Valygar、多恩 Dorn、玛兹 Mazzy、涅拉 Neera、克拉拉 Clara、艾黎 Aerie、姚恩 Jan、阿诺门 Anomen、娜里亚 Nalia、艾德温 Edwin；其中阿诺门/娜里亚/维康妮亚为转职双职业，艾德温改为术士）：
 //        - 每个等级变体 CRE 调 gs_npc_rebuild_cre（→ 1 级）
 //        - 每个 (武器 stat, 点数) 调 gs_npc_add_prof
 //        - 每个 NPC 的 override 脚本调一次 gs_npc_install_join_block
@@ -36,18 +36,18 @@ DEFINE_ACTION_FUNCTION c_npcs BEGIN
 	// ------------------------------------------------------------------------
 	// 凯东（Keldorn）：圣武士 → 蔷薇骑士 qin06qs（来自 QIN06QS mod）。
 	// kit 未安装时整段跳过，避免只改了一半（CRE 重建了但 kit/AddKit 不可用）。
-	// 数值：力量 18/00（0x238=18、0x239=100）、敏捷 18、HP 14
-	//      （圣武士 d10 满骰 10 + 原 CON 18 的 +4），其余六维保留原值。
+	// 数值：力量 18/00（0x238=18、0x239=100）、敏捷 18、HP 10（圣武士 1 级职业基础 d10；
+	//      CON 加成由引擎入队时处理，静态 HP 不再另加 CON），其余六维保留原值。
 	// 熟练：双手剑 2 星（stat 93）、手杖 2 星（stat 102），original 0。
 	// 变体 KELDOR8/9/10/12 共用 override 脚本 KELDORN.BCS；
 	// ToB 变体 KELDOR14 的 override 脚本是 KELD25.BCS。两个脚本都要挂入队块。
 	OUTER_SET gs_npc_keldorn_kit = IDS_OF_SYMBOL (~kit~ ~qin06qs~)
 	ACTION_IF (gs_npc_keldorn_kit >= 0) BEGIN
-		LAF gs_npc_rebuild_cre INT_VAR hp=14 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=18 STR_VAR cre=~KELDOR8~ cls=~PALADIN~ kit=~qin06qs~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=14 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=18 STR_VAR cre=~KELDOR9~ cls=~PALADIN~ kit=~qin06qs~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=14 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=18 STR_VAR cre=~KELDOR10~ cls=~PALADIN~ kit=~qin06qs~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=14 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=18 STR_VAR cre=~KELDOR12~ cls=~PALADIN~ kit=~qin06qs~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=14 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=18 STR_VAR cre=~KELDOR14~ cls=~PALADIN~ kit=~qin06qs~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=18 STR_VAR cre=~KELDOR8~ cls=~PALADIN~ kit=~qin06qs~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=18 STR_VAR cre=~KELDOR9~ cls=~PALADIN~ kit=~qin06qs~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=18 STR_VAR cre=~KELDOR10~ cls=~PALADIN~ kit=~qin06qs~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=18 STR_VAR cre=~KELDOR12~ cls=~PALADIN~ kit=~qin06qs~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=18 STR_VAR cre=~KELDOR14~ cls=~PALADIN~ kit=~qin06qs~ END
 
 		LAF gs_npc_add_prof INT_VAR stat=93 points=2 STR_VAR cre=~KELDOR8~ END
 		LAF gs_npc_add_prof INT_VAR stat=102 points=2 STR_VAR cre=~KELDOR8~ END
@@ -68,18 +68,18 @@ DEFINE_ACTION_FUNCTION c_npcs BEGIN
 
 	// 寇根（Korgan）：战士 → 瑟银战士 qin06zs（来自 QIN06ZS mod）。
 	// kit 未安装时整段跳过，避免只改了一半（CRE 重建了但 kit/AddKit 不可用）。
-	// 数值：力量 18/00（0x238=18、0x239=100）、敏捷 17、HP 15
-	//      （战士 d10 满骰 10 + 原 CON 19 的 +5），其余六维保留原值。
+	// 数值：力量 18/00（0x238=18、0x239=100）、敏捷 17、HP 10（战士 1 级职业基础 d10；
+	//      CON 加成由引擎入队时处理，静态 HP 不再另加 CON），其余六维保留原值。
 	// 熟练：连枷 2 星（stat 100）、战锤 2 星（stat 97），original 0。
 	// 变体 KORGAN8/9/11/12 共用 override 脚本 KORGAN.BCS；
 	// ToB 变体 KORGAN15 的 override 脚本是 KORG25.BCS。两个脚本都要挂入队块。
 	OUTER_SET gs_npc_korgan_kit = IDS_OF_SYMBOL (~kit~ ~qin06zs~)
 	ACTION_IF (gs_npc_korgan_kit >= 0) BEGIN
-		LAF gs_npc_rebuild_cre INT_VAR hp=15 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=17 STR_VAR cre=~KORGAN8~ cls=~FIGHTER~ kit=~qin06zs~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=15 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=17 STR_VAR cre=~KORGAN9~ cls=~FIGHTER~ kit=~qin06zs~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=15 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=17 STR_VAR cre=~KORGAN11~ cls=~FIGHTER~ kit=~qin06zs~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=15 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=17 STR_VAR cre=~KORGAN12~ cls=~FIGHTER~ kit=~qin06zs~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=15 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=17 STR_VAR cre=~KORGAN15~ cls=~FIGHTER~ kit=~qin06zs~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=17 STR_VAR cre=~KORGAN8~ cls=~FIGHTER~ kit=~qin06zs~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=17 STR_VAR cre=~KORGAN9~ cls=~FIGHTER~ kit=~qin06zs~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=17 STR_VAR cre=~KORGAN11~ cls=~FIGHTER~ kit=~qin06zs~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=17 STR_VAR cre=~KORGAN12~ cls=~FIGHTER~ kit=~qin06zs~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=17 STR_VAR cre=~KORGAN15~ cls=~FIGHTER~ kit=~qin06zs~ END
 
 		LAF gs_npc_add_prof INT_VAR stat=100 points=2 STR_VAR cre=~KORGAN8~ END
 		LAF gs_npc_add_prof INT_VAR stat=97 points=2 STR_VAR cre=~KORGAN8~ END
@@ -100,18 +100,18 @@ DEFINE_ACTION_FUNCTION c_npcs BEGIN
 
 	// 拉萨德（Rasaad）：武僧 → 混元武僧 c4Monk（来自 C4MONK mod）。
 	// kit 未安装时整段跳过，避免只改了一半（CRE 重建了但 kit/AddKit 不可用）。
-	// 数值：体质 18、HP 10（武僧 d8 满骰 8 + CON 18 的 +2），其余六维保留原值。
+	// 数值：体质 18、HP 8（武僧 1 级职业基础 d8；CON 加成由引擎入队时处理），其余六维保留原值。
 	// 熟练：手杖 1 星（stat 102）、短剑 1 星（stat 91），original 0。
 	// 变体 RASAAD8/9/10/11/13 共用 override 脚本 RASAAD.BCS；
 	// ToB 变体 RASAAD12 的 override 脚本是 RASA25.BCS。两个脚本都要挂入队块。
 	OUTER_SET gs_npc_rasaad_kit = IDS_OF_SYMBOL (~kit~ ~c4Monk~)
 	ACTION_IF (gs_npc_rasaad_kit >= 0) BEGIN
-		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_con=18 STR_VAR cre=~RASAAD8~ cls=~MONK~ kit=~c4Monk~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_con=18 STR_VAR cre=~RASAAD9~ cls=~MONK~ kit=~c4Monk~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_con=18 STR_VAR cre=~RASAAD10~ cls=~MONK~ kit=~c4Monk~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_con=18 STR_VAR cre=~RASAAD11~ cls=~MONK~ kit=~c4Monk~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_con=18 STR_VAR cre=~RASAAD12~ cls=~MONK~ kit=~c4Monk~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_con=18 STR_VAR cre=~RASAAD13~ cls=~MONK~ kit=~c4Monk~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=8 xp=0 attr_con=18 STR_VAR cre=~RASAAD8~ cls=~MONK~ kit=~c4Monk~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=8 xp=0 attr_con=18 STR_VAR cre=~RASAAD9~ cls=~MONK~ kit=~c4Monk~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=8 xp=0 attr_con=18 STR_VAR cre=~RASAAD10~ cls=~MONK~ kit=~c4Monk~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=8 xp=0 attr_con=18 STR_VAR cre=~RASAAD11~ cls=~MONK~ kit=~c4Monk~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=8 xp=0 attr_con=18 STR_VAR cre=~RASAAD12~ cls=~MONK~ kit=~c4Monk~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=8 xp=0 attr_con=18 STR_VAR cre=~RASAAD13~ cls=~MONK~ kit=~c4Monk~ END
 
 		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~RASAAD8~ END
 		LAF gs_npc_add_prof INT_VAR stat=91 points=1 STR_VAR cre=~RASAAD8~ END
@@ -134,18 +134,19 @@ DEFINE_ACTION_FUNCTION c_npcs BEGIN
 
 	// 明斯克（Minsc）：战士 → 行者 qin06hu（来自 QIN06HU mod；KITLIST CLASSID 2=FIGHTER）。
 	// kit 未安装时整段跳过，避免只改了一半（CRE 重建了但 kit/AddKit 不可用）。
-	// 数值：力量 18/00（0x238=18、0x239=100）、HP 15，其余六维保留原值（MINSC14 的 CON 另写 19）。
+	// 数值：力量 18/00（0x238=18、0x239=100）、HP 10（战士 1 级职业基础 d10；CON 加成由引擎入队时处理），
+	//     其余六维保留原值（MINSC14 的 CON 另写 19）。
 	// 熟练：长剑 2 星（stat 90）、双武器风格 2 星（stat 114），original 0。
 	// 变体 MINSC7/8/9/10/12 共用 override 脚本 MINSC.BCS；
 	// ToB 变体 MINSC14 的 override 脚本是 MINS25.BCS（原 class RANGER，这里统一改 FIGHTER 以匹配 kit）。两个脚本都要挂入队块。
 	OUTER_SET gs_npc_minsc_kit = IDS_OF_SYMBOL (~kit~ ~qin06hu~)
 	ACTION_IF (gs_npc_minsc_kit >= 0) BEGIN
-		LAF gs_npc_rebuild_cre INT_VAR hp=15 xp=0 attr_str=18 attr_str_bonus=100 STR_VAR cre=~MINSC7~ cls=~FIGHTER~ kit=~qin06hu~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=15 xp=0 attr_str=18 attr_str_bonus=100 STR_VAR cre=~MINSC8~ cls=~FIGHTER~ kit=~qin06hu~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=15 xp=0 attr_str=18 attr_str_bonus=100 STR_VAR cre=~MINSC9~ cls=~FIGHTER~ kit=~qin06hu~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=15 xp=0 attr_str=18 attr_str_bonus=100 STR_VAR cre=~MINSC10~ cls=~FIGHTER~ kit=~qin06hu~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=15 xp=0 attr_str=18 attr_str_bonus=100 STR_VAR cre=~MINSC12~ cls=~FIGHTER~ kit=~qin06hu~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=15 xp=0 attr_str=18 attr_str_bonus=100 attr_con=19 STR_VAR cre=~MINSC14~ cls=~FIGHTER~ kit=~qin06hu~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 STR_VAR cre=~MINSC7~ cls=~FIGHTER~ kit=~qin06hu~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 STR_VAR cre=~MINSC8~ cls=~FIGHTER~ kit=~qin06hu~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 STR_VAR cre=~MINSC9~ cls=~FIGHTER~ kit=~qin06hu~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 STR_VAR cre=~MINSC10~ cls=~FIGHTER~ kit=~qin06hu~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 STR_VAR cre=~MINSC12~ cls=~FIGHTER~ kit=~qin06hu~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 attr_con=19 STR_VAR cre=~MINSC14~ cls=~FIGHTER~ kit=~qin06hu~ END
 
 		LAF gs_npc_add_prof INT_VAR stat=90 points=2 STR_VAR cre=~MINSC7~ END
 		LAF gs_npc_add_prof INT_VAR stat=114 points=2 STR_VAR cre=~MINSC7~ END
@@ -168,7 +169,8 @@ DEFINE_ACTION_FUNCTION c_npcs BEGIN
 
 	// 海尔达利（Haer'Dalis）：诗人 → 凯尔特诗人 c4CelticBard（来自 Celtic_Bard mod）。
 	// kit 未安装时整段跳过，避免只改了一半（CRE 重建了但 kit/AddKit 不可用）。
-	// 数值：力量 18、敏捷 18、体质 16、HP 8，阵营 0x12 守序中立，其余保留原值。
+	// 数值：力量 18、敏捷 18、体质 16、HP 6（诗人 1 级职业基础 d6；CON 加成由引擎入队时处理），
+	//     阵营 0x12 守序中立，其余保留原值。
 	// 熟练：短剑 1 星（stat 91）、战锤 1 星（stat 97），original 0。
 	// 已知法术（wizard）：目盲 SPWI106、防护邪恶 SPWI113、隐形术 SPWI206、
 	//   幸运术 SPWI209、镜影术 SPWI212、加速术 SPWI305；记忆法术由 rebuild_cre 清空。
@@ -176,11 +178,11 @@ DEFINE_ACTION_FUNCTION c_npcs BEGIN
 	// ToB 变体 HAER19 的 override 脚本是 HAER25.BCS。两个脚本都要挂入队块。
 	OUTER_SET gs_npc_haer_kit = IDS_OF_SYMBOL (~kit~ ~c4CelticBard~)
 	ACTION_IF (gs_npc_haer_kit >= 0) BEGIN
-		LAF gs_npc_rebuild_cre INT_VAR hp=8 xp=0 attr_str=18 attr_dex=18 attr_con=16 attr_align=0x12 STR_VAR cre=~HAER10~ cls=~BARD~ kit=~c4CelticBard~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=8 xp=0 attr_str=18 attr_dex=18 attr_con=16 attr_align=0x12 STR_VAR cre=~HAER11~ cls=~BARD~ kit=~c4CelticBard~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=8 xp=0 attr_str=18 attr_dex=18 attr_con=16 attr_align=0x12 STR_VAR cre=~HAER13~ cls=~BARD~ kit=~c4CelticBard~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=8 xp=0 attr_str=18 attr_dex=18 attr_con=16 attr_align=0x12 STR_VAR cre=~HAER15~ cls=~BARD~ kit=~c4CelticBard~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=8 xp=0 attr_str=18 attr_dex=18 attr_con=16 attr_align=0x12 STR_VAR cre=~HAER19~ cls=~BARD~ kit=~c4CelticBard~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=6 xp=0 attr_str=18 attr_dex=18 attr_con=16 attr_align=0x12 STR_VAR cre=~HAER10~ cls=~BARD~ kit=~c4CelticBard~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=6 xp=0 attr_str=18 attr_dex=18 attr_con=16 attr_align=0x12 STR_VAR cre=~HAER11~ cls=~BARD~ kit=~c4CelticBard~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=6 xp=0 attr_str=18 attr_dex=18 attr_con=16 attr_align=0x12 STR_VAR cre=~HAER13~ cls=~BARD~ kit=~c4CelticBard~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=6 xp=0 attr_str=18 attr_dex=18 attr_con=16 attr_align=0x12 STR_VAR cre=~HAER15~ cls=~BARD~ kit=~c4CelticBard~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=6 xp=0 attr_str=18 attr_dex=18 attr_con=16 attr_align=0x12 STR_VAR cre=~HAER19~ cls=~BARD~ kit=~c4CelticBard~ END
 
 		LAF gs_npc_add_prof INT_VAR stat=91 points=1 STR_VAR cre=~HAER10~ END
 		LAF gs_npc_add_prof INT_VAR stat=97 points=1 STR_VAR cre=~HAER10~ END
@@ -230,39 +232,629 @@ DEFINE_ACTION_FUNCTION c_npcs BEGIN
 		PRINT ~[gsConfigIA] base/c_npcs：未安装 c4CelticBard（KIT.IDS 无此符号），跳过海尔达利配置~
 	END
 
+	// ==========================================================================
+	// 【已停用】维康妮亚（Viconia）旧版：牧师 → 盗贼宗派 qin06dz。
+	//   以下整段注释保留备查；现已改用本文件末尾的维康妮亚转职配置（法师→牧师）。
+	// ==========================================================================
 	// 维康妮亚（Viconia）：牧师 → 盗贼宗派 qin06dz（来自 QIN06DZ mod）。
 	// kit 未安装时整段跳过，避免只改了一半（CRE 重建了但 kit/AddKit 不可用）。
-	// 数值：力量 18、体质 16、HP 10，其余保留原值（阵营保持中立邪恶）。
+	// 数值：力量 18、体质 16、HP 6（盗贼 1 级职业基础 d6；CON 加成由引擎入队时处理），
+	//     其余保留原值（阵营保持中立邪恶）。
+	// 魔抗：gs_cre_reset_derived_stats 把 0x59..0x63（含 0x5d 魔法抗性）清零，
+	//     卓尔天生的魔抗不会保留（静默 CRE 中 0x5d=0）。
 	// 熟练：短剑 1 星（stat 91）、匕首 1 星（stat 96），original 0。
 	// 已知/记忆法术由 rebuild_cre 清空（原牧师法术表全部清掉）。
 	// 变体 VICONI6/8/9/11/13 共用 override 脚本 VICONIA.BCS；
 	// ToB 变体 VICONI16 的 override 脚本是 VICO25.BCS。两个脚本都要挂入队块。
-	OUTER_SET gs_npc_viconia_kit = IDS_OF_SYMBOL (~kit~ ~qin06dz~)
-	ACTION_IF (gs_npc_viconia_kit >= 0) BEGIN
-		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_con=16 STR_VAR cre=~VICONI6~ cls=~THIEF~ kit=~qin06dz~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_con=16 STR_VAR cre=~VICONI8~ cls=~THIEF~ kit=~qin06dz~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_con=16 STR_VAR cre=~VICONI9~ cls=~THIEF~ kit=~qin06dz~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_con=16 STR_VAR cre=~VICONI11~ cls=~THIEF~ kit=~qin06dz~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_con=16 STR_VAR cre=~VICONI13~ cls=~THIEF~ kit=~qin06dz~ END
-		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_con=16 STR_VAR cre=~VICONI16~ cls=~THIEF~ kit=~qin06dz~ END
+	// OUTER_SET gs_npc_viconia_kit = IDS_OF_SYMBOL (~kit~ ~qin06dz~)
+	// ACTION_IF (gs_npc_viconia_kit >= 0) BEGIN
+	// 	LAF gs_npc_rebuild_cre INT_VAR hp=6 xp=0 attr_str=18 attr_con=16 STR_VAR cre=~VICONI6~ cls=~THIEF~ kit=~qin06dz~ END
+	// 	LAF gs_npc_rebuild_cre INT_VAR hp=6 xp=0 attr_str=18 attr_con=16 STR_VAR cre=~VICONI8~ cls=~THIEF~ kit=~qin06dz~ END
+	// 	LAF gs_npc_rebuild_cre INT_VAR hp=6 xp=0 attr_str=18 attr_con=16 STR_VAR cre=~VICONI9~ cls=~THIEF~ kit=~qin06dz~ END
+	// 	LAF gs_npc_rebuild_cre INT_VAR hp=6 xp=0 attr_str=18 attr_con=16 STR_VAR cre=~VICONI11~ cls=~THIEF~ kit=~qin06dz~ END
+	// 	LAF gs_npc_rebuild_cre INT_VAR hp=6 xp=0 attr_str=18 attr_con=16 STR_VAR cre=~VICONI13~ cls=~THIEF~ kit=~qin06dz~ END
+	// 	LAF gs_npc_rebuild_cre INT_VAR hp=6 xp=0 attr_str=18 attr_con=16 STR_VAR cre=~VICONI16~ cls=~THIEF~ kit=~qin06dz~ END
+	//
+	// 	LAF gs_npc_add_prof INT_VAR stat=91 points=1 STR_VAR cre=~VICONI6~ END
+	// 	LAF gs_npc_add_prof INT_VAR stat=96 points=1 STR_VAR cre=~VICONI6~ END
+	// 	LAF gs_npc_add_prof INT_VAR stat=91 points=1 STR_VAR cre=~VICONI8~ END
+	// 	LAF gs_npc_add_prof INT_VAR stat=96 points=1 STR_VAR cre=~VICONI8~ END
+	// 	LAF gs_npc_add_prof INT_VAR stat=91 points=1 STR_VAR cre=~VICONI9~ END
+	// 	LAF gs_npc_add_prof INT_VAR stat=96 points=1 STR_VAR cre=~VICONI9~ END
+	// 	LAF gs_npc_add_prof INT_VAR stat=91 points=1 STR_VAR cre=~VICONI11~ END
+	// 	LAF gs_npc_add_prof INT_VAR stat=96 points=1 STR_VAR cre=~VICONI11~ END
+	// 	LAF gs_npc_add_prof INT_VAR stat=91 points=1 STR_VAR cre=~VICONI13~ END
+	// 	LAF gs_npc_add_prof INT_VAR stat=96 points=1 STR_VAR cre=~VICONI13~ END
+	// 	LAF gs_npc_add_prof INT_VAR stat=91 points=1 STR_VAR cre=~VICONI16~ END
+	// 	LAF gs_npc_add_prof INT_VAR stat=96 points=1 STR_VAR cre=~VICONI16~ END
+	//
+	// 	LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~VICONIA~ kit=~qin06dz~ END
+	// 	LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~VICO25~ kit=~qin06dz~ END
+	// END ELSE BEGIN
+	// 	PRINT ~[gsConfigIA] base/c_npcs：未安装 qin06dz（KIT.IDS 无此符号），跳过维康妮亚配置~
+	// END
 
-		LAF gs_npc_add_prof INT_VAR stat=91 points=1 STR_VAR cre=~VICONI6~ END
-		LAF gs_npc_add_prof INT_VAR stat=96 points=1 STR_VAR cre=~VICONI6~ END
-		LAF gs_npc_add_prof INT_VAR stat=91 points=1 STR_VAR cre=~VICONI8~ END
-		LAF gs_npc_add_prof INT_VAR stat=96 points=1 STR_VAR cre=~VICONI8~ END
-		LAF gs_npc_add_prof INT_VAR stat=91 points=1 STR_VAR cre=~VICONI9~ END
-		LAF gs_npc_add_prof INT_VAR stat=96 points=1 STR_VAR cre=~VICONI9~ END
-		LAF gs_npc_add_prof INT_VAR stat=91 points=1 STR_VAR cre=~VICONI11~ END
-		LAF gs_npc_add_prof INT_VAR stat=96 points=1 STR_VAR cre=~VICONI11~ END
-		LAF gs_npc_add_prof INT_VAR stat=91 points=1 STR_VAR cre=~VICONI13~ END
-		LAF gs_npc_add_prof INT_VAR stat=96 points=1 STR_VAR cre=~VICONI13~ END
-		LAF gs_npc_add_prof INT_VAR stat=91 points=1 STR_VAR cre=~VICONI16~ END
-		LAF gs_npc_add_prof INT_VAR stat=96 points=1 STR_VAR cre=~VICONI16~ END
+	// 贾希拉（Jaheira）：德鲁伊 / 宗派 BEASTFRIEND 保持不变。
+	// 数值：仅 HP 8（德鲁伊 1 级职业基础 d8），六维属性与阵营保留原值。
+	// 熟练：手杖 2 星（stat 102），其余熟练清空；original 0。
+	// 法术：JoinParty 不会自动补已知法术，升级流程才会按 SPELLS.2DA / Exclusion flags
+	//       补已知法术；这里静态恢复原 1 级德鲁伊法术表（8 条，SPPR108 移除恐惧也是
+	//       BEASTFRIEND 1 级 CLAB 的 GA_SPPR108），并写 mxspldru.2da 1 级基础记忆槽
+	//       （1 格；WIS 18 的额外 2 格由引擎按 mxsplwis.2da 叠加）。记忆法术清空。
+	// 变体 JAHEIR7/8/11/12 共用 override 脚本 JAHEIRA.BCS。
+	OUTER_SET gs_npc_jaheira_kit = IDS_OF_SYMBOL (~kit~ ~BEASTFRIEND~)
+	ACTION_IF (gs_npc_jaheira_kit >= 0) BEGIN
+		LAF gs_npc_rebuild_cre INT_VAR hp=8 xp=0 STR_VAR cre=~JAHEIR7~ cls=~DRUID~ kit=~BEASTFRIEND~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=8 xp=0 STR_VAR cre=~JAHEIR8~ cls=~DRUID~ kit=~BEASTFRIEND~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=8 xp=0 STR_VAR cre=~JAHEIR11~ cls=~DRUID~ kit=~BEASTFRIEND~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=8 xp=0 STR_VAR cre=~JAHEIR12~ cls=~DRUID~ kit=~BEASTFRIEND~ END
 
-		LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~VICONIA~ kit=~qin06dz~ END
-		LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~VICO25~ kit=~qin06dz~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=2 STR_VAR cre=~JAHEIR7~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=2 STR_VAR cre=~JAHEIR8~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=2 STR_VAR cre=~JAHEIR11~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=2 STR_VAR cre=~JAHEIR12~ END
+
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR7~ spl=~SPPR101~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR7~ spl=~SPPR103~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR7~ spl=~SPPR104~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR7~ spl=~SPPR105~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR7~ spl=~SPPR108~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR7~ spl=~SPPR110~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR7~ spl=~SPPR111~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR7~ spl=~SPPR113~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR8~ spl=~SPPR101~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR8~ spl=~SPPR103~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR8~ spl=~SPPR104~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR8~ spl=~SPPR105~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR8~ spl=~SPPR108~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR8~ spl=~SPPR110~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR8~ spl=~SPPR111~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR8~ spl=~SPPR113~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR11~ spl=~SPPR101~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR11~ spl=~SPPR103~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR11~ spl=~SPPR104~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR11~ spl=~SPPR105~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR11~ spl=~SPPR108~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR11~ spl=~SPPR110~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR11~ spl=~SPPR111~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR11~ spl=~SPPR113~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR12~ spl=~SPPR101~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR12~ spl=~SPPR103~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR12~ spl=~SPPR104~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR12~ spl=~SPPR105~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR12~ spl=~SPPR108~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR12~ spl=~SPPR110~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR12~ spl=~SPPR111~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~JAHEIR12~ spl=~SPPR113~ spell_type=~priest~ END
+
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=0 memorizable=1 STR_VAR cre=~JAHEIR7~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=0 memorizable=1 STR_VAR cre=~JAHEIR8~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=0 memorizable=1 STR_VAR cre=~JAHEIR11~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=0 memorizable=1 STR_VAR cre=~JAHEIR12~ END
+
+		LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~JAHEIRA~ kit=~BEASTFRIEND~ END
 	END ELSE BEGIN
-		PRINT ~[gsConfigIA] base/c_npcs：未安装 qin06dz（KIT.IDS 无此符号），跳过维康妮亚配置~
+		PRINT ~[gsConfigIA] base/c_npcs：KIT.IDS 无 BEASTFRIEND 符号，跳过贾希拉配置~
+	END
+
+	// 瑟恩（Cernd）：德鲁伊 / 宗派 AURAMASTER 保持不变（KIT.IDS 0x402b，CLASSID 11=DRUID，CLAB AMDK）。
+	// 数值：HP 8（德鲁伊 1 级职业基础 d8；CON 加成由引擎入队时处理）、力量 18、敏捷 18、体质 16；
+	//      INT 12 / WIS 18 / CHA 15、阵营（34）保留原值。
+	// 熟练：手杖 1 星（stat 102）、弯刀 1 星（stat 95），其余熟练清空；original 0。
+	// 法术：德鲁伊 1 级标准已知法术 7 个（SPPR101/103/104/105/110/111/113；不含 SPPR108）；
+	//      记忆槽按 mxspldru.2da 1 级写基础 1 格（WIS 18 的额外 2 格由引擎叠加）；记忆法术清空。
+	//      宗派 1 级 CLAB 的 AP_SPCLI03 / GA_SPPRI06 由 JoinParty 自动处理。
+	// 变体 CERND10/12/13/13B 共用 override 脚本 CERND.BCS；ToB 变体 CERND14 用 CERN25.BCS。
+	OUTER_SET gs_npc_cernd_kit = IDS_OF_SYMBOL (~kit~ ~AURAMASTER~)
+	ACTION_IF (gs_npc_cernd_kit >= 0) BEGIN
+		LAF gs_npc_rebuild_cre INT_VAR hp=8 xp=0 attr_str=18 attr_dex=18 attr_con=16 STR_VAR cre=~CERND10~ cls=~DRUID~ kit=~AURAMASTER~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=8 xp=0 attr_str=18 attr_dex=18 attr_con=16 STR_VAR cre=~CERND12~ cls=~DRUID~ kit=~AURAMASTER~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=8 xp=0 attr_str=18 attr_dex=18 attr_con=16 STR_VAR cre=~CERND13~ cls=~DRUID~ kit=~AURAMASTER~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=8 xp=0 attr_str=18 attr_dex=18 attr_con=16 STR_VAR cre=~CERND13B~ cls=~DRUID~ kit=~AURAMASTER~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=8 xp=0 attr_str=18 attr_dex=18 attr_con=16 STR_VAR cre=~CERND14~ cls=~DRUID~ kit=~AURAMASTER~ END
+
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~CERND10~ END
+		LAF gs_npc_add_prof INT_VAR stat=95 points=1 STR_VAR cre=~CERND10~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~CERND12~ END
+		LAF gs_npc_add_prof INT_VAR stat=95 points=1 STR_VAR cre=~CERND12~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~CERND13~ END
+		LAF gs_npc_add_prof INT_VAR stat=95 points=1 STR_VAR cre=~CERND13~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~CERND13B~ END
+		LAF gs_npc_add_prof INT_VAR stat=95 points=1 STR_VAR cre=~CERND13B~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~CERND14~ END
+		LAF gs_npc_add_prof INT_VAR stat=95 points=1 STR_VAR cre=~CERND14~ END
+
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND10~ spl=~SPPR101~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND10~ spl=~SPPR103~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND10~ spl=~SPPR104~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND10~ spl=~SPPR105~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND10~ spl=~SPPR110~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND10~ spl=~SPPR111~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND10~ spl=~SPPR113~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND12~ spl=~SPPR101~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND12~ spl=~SPPR103~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND12~ spl=~SPPR104~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND12~ spl=~SPPR105~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND12~ spl=~SPPR110~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND12~ spl=~SPPR111~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND12~ spl=~SPPR113~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND13~ spl=~SPPR101~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND13~ spl=~SPPR103~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND13~ spl=~SPPR104~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND13~ spl=~SPPR105~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND13~ spl=~SPPR110~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND13~ spl=~SPPR111~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND13~ spl=~SPPR113~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND13B~ spl=~SPPR101~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND13B~ spl=~SPPR103~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND13B~ spl=~SPPR104~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND13B~ spl=~SPPR105~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND13B~ spl=~SPPR110~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND13B~ spl=~SPPR111~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND13B~ spl=~SPPR113~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND14~ spl=~SPPR101~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND14~ spl=~SPPR103~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND14~ spl=~SPPR104~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND14~ spl=~SPPR105~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND14~ spl=~SPPR110~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND14~ spl=~SPPR111~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~CERND14~ spl=~SPPR113~ spell_type=~priest~ END
+
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=0 memorizable=1 STR_VAR cre=~CERND10~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=0 memorizable=1 STR_VAR cre=~CERND12~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=0 memorizable=1 STR_VAR cre=~CERND13~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=0 memorizable=1 STR_VAR cre=~CERND13B~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=0 memorizable=1 STR_VAR cre=~CERND14~ END
+
+		LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~CERND~ kit=~AURAMASTER~ END
+		LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~CERN25~ kit=~AURAMASTER~ END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：KIT.IDS 无 AURAMASTER 符号，跳过瑟恩配置~
+	END
+
+	// 瓦里格（Valygar）：游侠 / 宗派 PROTECTOR 保持不变（KIT.IDS 0x402d，CLASSID 12=RANGER，CLAB PROTEC）。
+	// 数值：HP 10（游侠 1 级职业基础 d10；CON 加成由引擎入队时处理）、力量 18/00（0x238=18、0x239=100）、
+	//      体质 18；其余六维（INT 10 / WIS 14 / DEX 18 / CHA 10）与阵营（33）保留原值。
+	// 熟练：武士刀 2 星（stat 94）、双武器风格 2 星（stat 114）、硬头锤 2 星（stat 101），original 0。
+	// 法术：重建清空 known / memorized / memorization info；游侠 1 级还不会施法，不写已知法术和记忆槽。
+	// 变体 VALYG8/9/11/12 共用 override 脚本 VALYGAR.BCS；ToB 变体 VALYG14 用 VALY25.BCS。
+	OUTER_SET gs_npc_valygar_kit = IDS_OF_SYMBOL (~kit~ ~PROTECTOR~)
+	ACTION_IF (gs_npc_valygar_kit >= 0) BEGIN
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 attr_con=18 STR_VAR cre=~VALYG8~ cls=~RANGER~ kit=~PROTECTOR~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 attr_con=18 STR_VAR cre=~VALYG9~ cls=~RANGER~ kit=~PROTECTOR~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 attr_con=18 STR_VAR cre=~VALYG11~ cls=~RANGER~ kit=~PROTECTOR~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 attr_con=18 STR_VAR cre=~VALYG12~ cls=~RANGER~ kit=~PROTECTOR~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 attr_con=18 STR_VAR cre=~VALYG14~ cls=~RANGER~ kit=~PROTECTOR~ END
+
+		LAF gs_npc_add_prof INT_VAR stat=94 points=2 STR_VAR cre=~VALYG8~ END
+		LAF gs_npc_add_prof INT_VAR stat=114 points=2 STR_VAR cre=~VALYG8~ END
+		LAF gs_npc_add_prof INT_VAR stat=101 points=2 STR_VAR cre=~VALYG8~ END
+		LAF gs_npc_add_prof INT_VAR stat=94 points=2 STR_VAR cre=~VALYG9~ END
+		LAF gs_npc_add_prof INT_VAR stat=114 points=2 STR_VAR cre=~VALYG9~ END
+		LAF gs_npc_add_prof INT_VAR stat=101 points=2 STR_VAR cre=~VALYG9~ END
+		LAF gs_npc_add_prof INT_VAR stat=94 points=2 STR_VAR cre=~VALYG11~ END
+		LAF gs_npc_add_prof INT_VAR stat=114 points=2 STR_VAR cre=~VALYG11~ END
+		LAF gs_npc_add_prof INT_VAR stat=101 points=2 STR_VAR cre=~VALYG11~ END
+		LAF gs_npc_add_prof INT_VAR stat=94 points=2 STR_VAR cre=~VALYG12~ END
+		LAF gs_npc_add_prof INT_VAR stat=114 points=2 STR_VAR cre=~VALYG12~ END
+		LAF gs_npc_add_prof INT_VAR stat=101 points=2 STR_VAR cre=~VALYG12~ END
+		LAF gs_npc_add_prof INT_VAR stat=94 points=2 STR_VAR cre=~VALYG14~ END
+		LAF gs_npc_add_prof INT_VAR stat=114 points=2 STR_VAR cre=~VALYG14~ END
+		LAF gs_npc_add_prof INT_VAR stat=101 points=2 STR_VAR cre=~VALYG14~ END
+
+		LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~VALYGAR~ kit=~PROTECTOR~ END
+		LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~VALY25~ kit=~PROTECTOR~ END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：KIT.IDS 无 PROTECTOR 符号，跳过瓦里格配置~
+	END
+
+	// 多恩（Dorn）：圣武士 → 保持黑卫 Blackguard（KIT.IDS 0x4020，CLASSID 6=PALADIN，CLABPA06）。
+	// 数值：敏捷 18、体质 18、HP 10（圣武士 1 级职业基础 d10；CON 加成由引擎入队时处理），
+	//     其余六维（力量 19）与阵营（中立邪恶）保留原值。
+	// 特技清空：gs_npc_rebuild_cre 会清空 effects 与已知/记忆法术（含原 innate 特技），
+	//          入队时由 JoinParty 按 Blackguard kit 自动做 CLAB 处理补回 1 级特技。
+	// 熟练：双手剑 2 星（stat 93）、双手武器风格 1 星（stat 111）、戟 1 星（stat 99），original 0。
+	// 变体 DORN8/9/10/12 共用 override 脚本 DORN.BCS；
+	// ToB 变体 DORN14 的 override 脚本是 DORN25.BCS。两个脚本都要挂入队块。
+	OUTER_SET gs_npc_dorn_kit = IDS_OF_SYMBOL (~kit~ ~Blackguard~)
+	ACTION_IF (gs_npc_dorn_kit >= 0) BEGIN
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_dex=18 attr_con=18 STR_VAR cre=~DORN8~ cls=~PALADIN~ kit=~Blackguard~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_dex=18 attr_con=18 STR_VAR cre=~DORN9~ cls=~PALADIN~ kit=~Blackguard~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_dex=18 attr_con=18 STR_VAR cre=~DORN10~ cls=~PALADIN~ kit=~Blackguard~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_dex=18 attr_con=18 STR_VAR cre=~DORN12~ cls=~PALADIN~ kit=~Blackguard~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_dex=18 attr_con=18 STR_VAR cre=~DORN14~ cls=~PALADIN~ kit=~Blackguard~ END
+
+		LAF gs_npc_add_prof INT_VAR stat=93 points=2 STR_VAR cre=~DORN8~ END
+		LAF gs_npc_add_prof INT_VAR stat=111 points=1 STR_VAR cre=~DORN8~ END
+		LAF gs_npc_add_prof INT_VAR stat=99 points=1 STR_VAR cre=~DORN8~ END
+		LAF gs_npc_add_prof INT_VAR stat=93 points=2 STR_VAR cre=~DORN9~ END
+		LAF gs_npc_add_prof INT_VAR stat=111 points=1 STR_VAR cre=~DORN9~ END
+		LAF gs_npc_add_prof INT_VAR stat=99 points=1 STR_VAR cre=~DORN9~ END
+		LAF gs_npc_add_prof INT_VAR stat=93 points=2 STR_VAR cre=~DORN10~ END
+		LAF gs_npc_add_prof INT_VAR stat=111 points=1 STR_VAR cre=~DORN10~ END
+		LAF gs_npc_add_prof INT_VAR stat=99 points=1 STR_VAR cre=~DORN10~ END
+		LAF gs_npc_add_prof INT_VAR stat=93 points=2 STR_VAR cre=~DORN12~ END
+		LAF gs_npc_add_prof INT_VAR stat=111 points=1 STR_VAR cre=~DORN12~ END
+		LAF gs_npc_add_prof INT_VAR stat=99 points=1 STR_VAR cre=~DORN12~ END
+		LAF gs_npc_add_prof INT_VAR stat=93 points=2 STR_VAR cre=~DORN14~ END
+		LAF gs_npc_add_prof INT_VAR stat=111 points=1 STR_VAR cre=~DORN14~ END
+		LAF gs_npc_add_prof INT_VAR stat=99 points=1 STR_VAR cre=~DORN14~ END
+
+		LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~DORN~ kit=~Blackguard~ END
+		LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~DORN25~ kit=~Blackguard~ END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：KIT.IDS 无 Blackguard 符号，跳过多恩配置~
+	END
+
+	// 玛兹（Mazzy）：战士 → 保持宗派 ARVOREEN（KIT.IDS 0x402e，CLASSID 2=FIGHTER，CLAB ARVOREEN）。
+	// 职业、宗派、六维属性（力量 17、敏捷 19、体质 18 等）、阵营均保持不变。
+	// 数值：HP 10（战士 1 级职业基础 d10；CON 加成由引擎入队时处理）。
+	// 熟练：短剑 2 星（stat 91）、双武器风格 2 星（stat 114），original 0。
+	// 变体 MAZZY8/9/11/12 共用 override 脚本 MAZZY.BCS；
+	// ToB 变体 MAZZY15 的 override 脚本是 MAZZ25.BCS。两个脚本都要挂入队块。
+	OUTER_SET gs_npc_mazzy_kit = IDS_OF_SYMBOL (~kit~ ~ARVOREEN~)
+	ACTION_IF (gs_npc_mazzy_kit >= 0) BEGIN
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 STR_VAR cre=~MAZZY8~ cls=~FIGHTER~ kit=~ARVOREEN~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 STR_VAR cre=~MAZZY9~ cls=~FIGHTER~ kit=~ARVOREEN~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 STR_VAR cre=~MAZZY11~ cls=~FIGHTER~ kit=~ARVOREEN~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 STR_VAR cre=~MAZZY12~ cls=~FIGHTER~ kit=~ARVOREEN~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 STR_VAR cre=~MAZZY15~ cls=~FIGHTER~ kit=~ARVOREEN~ END
+
+		LAF gs_npc_add_prof INT_VAR stat=91 points=2 STR_VAR cre=~MAZZY8~ END
+		LAF gs_npc_add_prof INT_VAR stat=114 points=2 STR_VAR cre=~MAZZY8~ END
+		LAF gs_npc_add_prof INT_VAR stat=91 points=2 STR_VAR cre=~MAZZY9~ END
+		LAF gs_npc_add_prof INT_VAR stat=114 points=2 STR_VAR cre=~MAZZY9~ END
+		LAF gs_npc_add_prof INT_VAR stat=91 points=2 STR_VAR cre=~MAZZY11~ END
+		LAF gs_npc_add_prof INT_VAR stat=114 points=2 STR_VAR cre=~MAZZY11~ END
+		LAF gs_npc_add_prof INT_VAR stat=91 points=2 STR_VAR cre=~MAZZY12~ END
+		LAF gs_npc_add_prof INT_VAR stat=114 points=2 STR_VAR cre=~MAZZY12~ END
+		LAF gs_npc_add_prof INT_VAR stat=91 points=2 STR_VAR cre=~MAZZY15~ END
+		LAF gs_npc_add_prof INT_VAR stat=114 points=2 STR_VAR cre=~MAZZY15~ END
+
+		LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~MAZZY~ kit=~ARVOREEN~ END
+		LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~MAZZ25~ kit=~ARVOREEN~ END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：KIT.IDS 无 ARVOREEN 符号，跳过玛兹配置~
+	END
+
+	// 涅拉（Neera）：法师 / 宗派 WILDMAGE 保持不变（KIT.IDS 0x80000000，CLASSID 1=MAGE，CLAB CLABMA01）。
+	// 数值：HP 4（法师 1 级职业基础 d4；CON 加成由引擎入队时处理）、力量 17、敏捷 18；
+	//      其余六维（INT 18 / WIS 18 / CON 16 / CHA 11）与阵营（50 混乱中立）保留原值。
+	// 熟练：手杖 1 星（stat 102），其余熟练清空；original 0。
+	// 法术：已知法术保持原样（keep_known=1，Known Spells 不清）；
+	//      记忆法术清空，记忆槽按 mxsplwiz.2da 1 级写法师基础 1 格（spell_type=1 wizard）。
+	// 变体 NEERA8/10/11/12/13 共用 override 脚本 NEERA.BCS；ToB 变体 NEERA15 用 NEER25.BCS。
+	// WILDMAGE 符号值为 0x80000000（有符号读作负），判缺失用 != -1。
+	OUTER_SET gs_npc_neera_kit = IDS_OF_SYMBOL (~kit~ ~WILDMAGE~)
+	OUTER_SET gs_npc_neera_missing = 0 - 1
+	ACTION_IF (gs_npc_neera_kit != gs_npc_neera_missing) BEGIN
+		LAF gs_npc_rebuild_cre INT_VAR hp=4 xp=0 attr_str=17 attr_dex=18 keep_known=1 STR_VAR cre=~NEERA8~ cls=~MAGE~ kit=~WILDMAGE~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=4 xp=0 attr_str=17 attr_dex=18 keep_known=1 STR_VAR cre=~NEERA10~ cls=~MAGE~ kit=~WILDMAGE~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=4 xp=0 attr_str=17 attr_dex=18 keep_known=1 STR_VAR cre=~NEERA11~ cls=~MAGE~ kit=~WILDMAGE~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=4 xp=0 attr_str=17 attr_dex=18 keep_known=1 STR_VAR cre=~NEERA12~ cls=~MAGE~ kit=~WILDMAGE~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=4 xp=0 attr_str=17 attr_dex=18 keep_known=1 STR_VAR cre=~NEERA13~ cls=~MAGE~ kit=~WILDMAGE~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=4 xp=0 attr_str=17 attr_dex=18 keep_known=1 STR_VAR cre=~NEERA15~ cls=~MAGE~ kit=~WILDMAGE~ END
+
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~NEERA8~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~NEERA10~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~NEERA11~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~NEERA12~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~NEERA13~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~NEERA15~ END
+
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=1 memorizable=1 STR_VAR cre=~NEERA8~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=1 memorizable=1 STR_VAR cre=~NEERA10~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=1 memorizable=1 STR_VAR cre=~NEERA11~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=1 memorizable=1 STR_VAR cre=~NEERA12~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=1 memorizable=1 STR_VAR cre=~NEERA13~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=1 memorizable=1 STR_VAR cre=~NEERA15~ END
+
+		LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~NEERA~ kit=~WILDMAGE~ END
+		LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~NEER25~ kit=~WILDMAGE~ END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：KIT.IDS 无 WILDMAGE 符号，跳过涅拉配置~
+	END
+
+	// 克拉拉（Clara，来自 LivingClara mod，唯一 CRE：YF_clara.cre）：
+	// 盗贼 / 宗派 qin06dz（来自 QIN06DZ mod；KITLIST CLASSID 4=THIEF）。
+	// 仅当 YF_clara.cre 存在（LivingClara 已安装）且 qin06dz 存在时处理；YF_cla25.cre 不处理。
+	// 入队块第一段在首次入队时若 !Kit(Myself,qin06dz) 则 AddKit(qin06dz)。
+	// 数值：HP 6（盗贼 1 级职业基础 d6；CON 加成由引擎入队时处理）、力量 17（力量百分位 0x239 清 0）、
+	//      敏捷 18、体质 16；其余（INT 12 / WIS 10 / CHA 14、阵营 19）保留原值。
+	// 熟练：武士刀 1 星（stat 94）、短剑 1 星（stat 91），original 0。
+	// 效果：原 CRE 有 opcode 360（Ignore reputation breaking point，Self/permanent），
+	//      rebuild 清效果后按原参数补回这一条。
+	// 变体只一个，override 脚本 YF_CLARA.BCS。
+	ACTION_IF FILE_EXISTS_IN_GAME ~YF_clara.cre~ BEGIN
+		OUTER_SET gs_npc_clara_kit = IDS_OF_SYMBOL (~kit~ ~qin06dz~)
+		OUTER_SET gs_npc_clara_missing = 0 - 1
+		ACTION_IF (gs_npc_clara_kit != gs_npc_clara_missing) BEGIN
+			LAF gs_npc_rebuild_cre INT_VAR hp=6 xp=0 attr_str=17 attr_str_bonus=0 attr_dex=18 attr_con=16 STR_VAR cre=~YF_clara~ cls=~THIEF~ kit=~qin06dz~ END
+
+			LAF gs_npc_add_prof INT_VAR stat=94 points=1 STR_VAR cre=~YF_clara~ END
+			LAF gs_npc_add_prof INT_VAR stat=91 points=1 STR_VAR cre=~YF_clara~ END
+
+			COPY_EXISTING ~YF_clara.cre~ ~override~
+				LPF ~ADD_CRE_EFFECT~ INT_VAR opcode = 360 timing = 1 target = 1 probability1 = 100 END
+
+			LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~YF_CLARA~ kit=~qin06dz~ END
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] base/c_npcs：未安装 qin06dz（KIT.IDS 无此符号），跳过克拉拉配置~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：未找到 YF_clara.cre（LivingClara 未安装），跳过克拉拉配置~
+	END
+
+	// 艾黎（Aerie）：牧师/法师兼职 / 宗派 OHTYR 提尔牧师（KITLIST：CLASSID 3=CLERIC，CLAB OHTYR；KIT.IDS 0x4028）。
+	// kit 未安装时整段跳过，避免只改了一半（CRE 重建了但 kit/AddKit 不可用）。
+	// 等级：牧师 1 / 法师 1（0x234=1、0x235=1，第三字节 0x236 沿用原 CRE 的 1）。
+	// 数值：HP 6（牧师 d8 + 法师 d4 平均 = 6）、力量 17（力量百分位清 0）、敏捷 18；
+	//      其余（INT 17 / WIS 17 / CON 16 / CHA 14、阵营 17 守序善良）保留原值。
+	// 熟练：手杖 1 星（stat 102）、硬头锤 1 星（stat 101），其余熟练清空；original 0。
+	// 法术：keep_known=2 保留全部法师已知法术（各变体原样）+ 牧师仅 1 级已知法术
+	//      （SPPR101/102/103/104/106/107/108/109/110/111/113），删掉牧师 level>0 条目；
+	//      记忆法术清空；记忆槽按 1 级基础写：牧师 1 格（mxsplprs.2da，spell_type=0）、
+	//      法师 1 格（mxsplwiz.2da，spell_type=1）；WIS 17 的额外牧师槽由引擎运行期叠加。
+	// 变体 AERIE6/7/9/10/11 共用 override 脚本 AERIE.BCS；ToB 变体 AERIE12 用 AERI25.BCS。
+	OUTER_SET gs_npc_aerie_kit = IDS_OF_SYMBOL (~kit~ ~OHTYR~)
+	ACTION_IF (gs_npc_aerie_kit >= 0) BEGIN
+		LAF gs_npc_rebuild_cre INT_VAR hp=6 xp=0 attr_str=17 attr_dex=18 keep_known=2 STR_VAR cre=~AERIE6~ cls=~CLERIC_MAGE~ kit=~OHTYR~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=6 xp=0 attr_str=17 attr_dex=18 keep_known=2 STR_VAR cre=~AERIE7~ cls=~CLERIC_MAGE~ kit=~OHTYR~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=6 xp=0 attr_str=17 attr_dex=18 keep_known=2 STR_VAR cre=~AERIE9~ cls=~CLERIC_MAGE~ kit=~OHTYR~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=6 xp=0 attr_str=17 attr_dex=18 keep_known=2 STR_VAR cre=~AERIE10~ cls=~CLERIC_MAGE~ kit=~OHTYR~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=6 xp=0 attr_str=17 attr_dex=18 keep_known=2 STR_VAR cre=~AERIE11~ cls=~CLERIC_MAGE~ kit=~OHTYR~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=6 xp=0 attr_str=17 attr_dex=18 keep_known=2 STR_VAR cre=~AERIE12~ cls=~CLERIC_MAGE~ kit=~OHTYR~ END
+
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~AERIE6~ END
+		LAF gs_npc_add_prof INT_VAR stat=101 points=1 STR_VAR cre=~AERIE6~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~AERIE7~ END
+		LAF gs_npc_add_prof INT_VAR stat=101 points=1 STR_VAR cre=~AERIE7~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~AERIE9~ END
+		LAF gs_npc_add_prof INT_VAR stat=101 points=1 STR_VAR cre=~AERIE9~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~AERIE10~ END
+		LAF gs_npc_add_prof INT_VAR stat=101 points=1 STR_VAR cre=~AERIE10~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~AERIE11~ END
+		LAF gs_npc_add_prof INT_VAR stat=101 points=1 STR_VAR cre=~AERIE11~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~AERIE12~ END
+		LAF gs_npc_add_prof INT_VAR stat=101 points=1 STR_VAR cre=~AERIE12~ END
+
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=0 memorizable=1 STR_VAR cre=~AERIE6~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=1 memorizable=1 STR_VAR cre=~AERIE6~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=0 memorizable=1 STR_VAR cre=~AERIE7~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=1 memorizable=1 STR_VAR cre=~AERIE7~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=0 memorizable=1 STR_VAR cre=~AERIE9~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=1 memorizable=1 STR_VAR cre=~AERIE9~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=0 memorizable=1 STR_VAR cre=~AERIE10~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=1 memorizable=1 STR_VAR cre=~AERIE10~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=0 memorizable=1 STR_VAR cre=~AERIE11~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=1 memorizable=1 STR_VAR cre=~AERIE11~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=0 memorizable=1 STR_VAR cre=~AERIE12~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=1 memorizable=1 STR_VAR cre=~AERIE12~ END
+
+		LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~AERIE~ kit=~OHTYR~ END
+		LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~AERI25~ kit=~OHTYR~ END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：未安装 OHTYR（KIT.IDS 无此符号），跳过艾黎配置~
+	END
+
+	// 姚恩（Jan）：战士/法师兼职（CLASS.IDS 7=FIGHTER_MAGE）/ 宗派保持幻术师
+	// （KIT.IDS MAGESCHOOL_ILLUSIONIST=1024，KITLIST ILLUSIONIST，CLAB CLABMA08）。
+	// 等级：战士 1 / 法师 1（0x234=1、0x235=1，第三字节 0x236 沿用原 CRE 的 1）。
+	// 数值：HP 7（战士 d10 + 法师 d4 平均 = 7）、力量 18/00（0x238=18、0x239=100）、
+	//      敏捷 18、体质 18、智慧 18；其余（INT 17 / CHA 10、阵营 50 混乱中立）保留原值。
+	// 熟练：棍棒 2 星（stat 115）、十字弓 2 星（stat 103），其余熟练清空；original 0。
+	// 法术：keep_known=1 已知法术全部保留（含 innate SPIN829）；记忆法术清空；
+	//      记忆槽：法师 1 级写 2 格（mxsplwiz.2da 1 级基础 1 + 幻术师专精 +1；
+	//      原版专精法师 CRE 静态就把这 +1 写入 memorization info）；innate 写回 1 格。
+	// 变体 JAN8/10/11/12 共用 override 脚本 JAN.BCS；ToB 变体 JAN15 用 JAN25.BCS。
+	OUTER_SET gs_npc_jan_kit = IDS_OF_SYMBOL (~kit~ ~MAGESCHOOL_ILLUSIONIST~)
+	ACTION_IF (gs_npc_jan_kit >= 0) BEGIN
+		LAF gs_npc_rebuild_cre INT_VAR hp=7 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=18 attr_con=18 attr_wis=18 keep_known=1 STR_VAR cre=~JAN8~ cls=~FIGHTER_MAGE~ kit=~MAGESCHOOL_ILLUSIONIST~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=7 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=18 attr_con=18 attr_wis=18 keep_known=1 STR_VAR cre=~JAN10~ cls=~FIGHTER_MAGE~ kit=~MAGESCHOOL_ILLUSIONIST~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=7 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=18 attr_con=18 attr_wis=18 keep_known=1 STR_VAR cre=~JAN11~ cls=~FIGHTER_MAGE~ kit=~MAGESCHOOL_ILLUSIONIST~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=7 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=18 attr_con=18 attr_wis=18 keep_known=1 STR_VAR cre=~JAN12~ cls=~FIGHTER_MAGE~ kit=~MAGESCHOOL_ILLUSIONIST~ END
+		LAF gs_npc_rebuild_cre INT_VAR hp=7 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=18 attr_con=18 attr_wis=18 keep_known=1 STR_VAR cre=~JAN15~ cls=~FIGHTER_MAGE~ kit=~MAGESCHOOL_ILLUSIONIST~ END
+
+		LAF gs_npc_add_prof INT_VAR stat=115 points=2 STR_VAR cre=~JAN8~ END
+		LAF gs_npc_add_prof INT_VAR stat=103 points=2 STR_VAR cre=~JAN8~ END
+		LAF gs_npc_add_prof INT_VAR stat=115 points=2 STR_VAR cre=~JAN10~ END
+		LAF gs_npc_add_prof INT_VAR stat=103 points=2 STR_VAR cre=~JAN10~ END
+		LAF gs_npc_add_prof INT_VAR stat=115 points=2 STR_VAR cre=~JAN11~ END
+		LAF gs_npc_add_prof INT_VAR stat=103 points=2 STR_VAR cre=~JAN11~ END
+		LAF gs_npc_add_prof INT_VAR stat=115 points=2 STR_VAR cre=~JAN12~ END
+		LAF gs_npc_add_prof INT_VAR stat=103 points=2 STR_VAR cre=~JAN12~ END
+		LAF gs_npc_add_prof INT_VAR stat=115 points=2 STR_VAR cre=~JAN15~ END
+		LAF gs_npc_add_prof INT_VAR stat=103 points=2 STR_VAR cre=~JAN15~ END
+
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=1 memorizable=2 STR_VAR cre=~JAN8~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=2 memorizable=1 STR_VAR cre=~JAN8~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=1 memorizable=2 STR_VAR cre=~JAN10~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=2 memorizable=1 STR_VAR cre=~JAN10~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=1 memorizable=2 STR_VAR cre=~JAN11~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=2 memorizable=1 STR_VAR cre=~JAN11~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=1 memorizable=2 STR_VAR cre=~JAN12~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=2 memorizable=1 STR_VAR cre=~JAN12~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=1 memorizable=2 STR_VAR cre=~JAN15~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=2 memorizable=1 STR_VAR cre=~JAN15~ END
+
+		LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~JAN~ kit=~MAGESCHOOL_ILLUSIONIST~ END
+		LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~JAN25~ kit=~MAGESCHOOL_ILLUSIONIST~ END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：KIT.IDS 无 MAGESCHOOL_ILLUSIONIST 符号，跳过姚恩配置~
+	END
+
+	// 阿诺门（Anomen）：转职 战士 7 → 牧师 1（dual-class）。
+	// 组合职业 FIGHTER_CLERIC（CLASS.IDS 8）：0x234=fighter 7、0x235=cleric 1、0x236=1；
+	// 0x10 原职业位 Fighter（bit3）。第一职业熟练写 original 位，第二职业写 active 位。
+	// 数值：HP 70、力量 18/00、敏捷 18、体质 18；其余六维（INT 10 / WIS 12 / CHA 13）与阵营 18 保留原值。
+	// 熟练：第一职业（战士/original）连枷 4 星（stat 100）、双武器 2 星（stat 114）；
+	//      第二职业（牧师/active）手杖 1 星（stat 102）、战锤 1 星（stat 97）。
+	// 法术：清空后按牧师 1 级标准写已知 11 个 1 级法术（SPPR101/102/103/104/106/107/108/109/110/111/113），
+	//      记忆槽按 mxsplprs.2da 1 级写牧师基础 1 格（WIS 12 无额外槽）。
+	// 宗派：LATHANDER_X（BG2EE 原版宗派；KITLIST 第 38 行与 LATHANDER 共用 KITIDS 0x4015，
+	//      KIT.IDS 符号为 GODLATHANDER 0x4015；不做存在性判断）。
+	// 入队 XP 对齐扣掉第一职业 Fighter 7 的门槛 XP（xplevel.2da FIGHTER 7 = 64000）。
+	// 变体 ANOMEN6/7/8/9/10 共用 override 脚本 ANOMEN.BCS；ToB 变体 ANOMEN12 用 ANOM25.BCS。
+	LAF gs_npc_xp_for_level INT_VAR class_row=2 level=7 RET gs_npc_anomen_xp_deduct=xp END
+	ACTION_FOR_EACH gs_npc_anomen_cre IN ~ANOMEN6~ ~ANOMEN7~ ~ANOMEN8~ ~ANOMEN9~ ~ANOMEN10~ ~ANOMEN12~ BEGIN
+		LAF gs_npc_rebuild_cre INT_VAR hp=70 xp=0 level1=7 level2=1 attr_str=18 attr_str_bonus=100 attr_dex=18 attr_con=18 STR_VAR cre=~%gs_npc_anomen_cre%~ cls=~FIGHTER_CLERIC~ old_class=~FIGHTER~ kit=~GODLATHANDER~ END
+
+		LAF gs_npc_add_prof INT_VAR stat=100 points=0 original=4 STR_VAR cre=~%gs_npc_anomen_cre%~ END
+		LAF gs_npc_add_prof INT_VAR stat=114 points=0 original=2 STR_VAR cre=~%gs_npc_anomen_cre%~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~%gs_npc_anomen_cre%~ END
+		LAF gs_npc_add_prof INT_VAR stat=97 points=1 STR_VAR cre=~%gs_npc_anomen_cre%~ END
+
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_anomen_cre%~ spl=~SPPR101~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_anomen_cre%~ spl=~SPPR102~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_anomen_cre%~ spl=~SPPR103~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_anomen_cre%~ spl=~SPPR104~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_anomen_cre%~ spl=~SPPR106~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_anomen_cre%~ spl=~SPPR107~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_anomen_cre%~ spl=~SPPR108~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_anomen_cre%~ spl=~SPPR109~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_anomen_cre%~ spl=~SPPR110~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_anomen_cre%~ spl=~SPPR111~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_anomen_cre%~ spl=~SPPR113~ spell_type=~priest~ END
+
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=0 memorizable=1 STR_VAR cre=~%gs_npc_anomen_cre%~ END
+	END
+	LAF gs_npc_install_join_block INT_VAR safe_join=1 xp_deduct=gs_npc_anomen_xp_deduct STR_VAR script=~ANOMEN~ kit=~GODLATHANDER~ END
+	LAF gs_npc_install_join_block INT_VAR safe_join=1 xp_deduct=gs_npc_anomen_xp_deduct STR_VAR script=~ANOM25~ kit=~GODLATHANDER~ END
+
+	// 娜里亚（Nalia）：转职 狂战士（战士）9 → 法师 1（dual-class）。
+	// 组合职业 FIGHTER_MAGE（CLASS.IDS 7）：0x234=fighter 9、0x235=mage 1、0x236=1；
+	// 0x10 原职业位 Fighter（bit3）。宗派 BERSERKER（KIT.IDS 0x4001，原版战士宗派）。
+	// 数值：HP 90、力量 18/00、敏捷 18、体质 18、智慧 18；
+	//      其余（INT 17 / CHA 13）与阵营 49 保留原值。
+	// 熟练：第一职业（狂战士/original）连枷 5 星（stat 100）、双武器 2 星（stat 114）；
+	//      第二职业（法师/active）手杖 1 星（stat 102）。
+	// 法术：已知法术不动（keep_known=1，保留原各变体 wizard 已知法术，27/39 条）；记忆法术清空；
+	//      记忆槽按 mxsplwiz.2da 1 级写法师基础 1 格。
+	// 入队 XP 对齐扣掉第一职业 Fighter 9 的门槛 XP（xplevel.2da FIGHTER 9 = 250000）。
+	// 变体 NALIA8/10/11/13/15 共用 override 脚本 NALIA.BCS；ToB 变体 NALIA18 用 NALI25.BCS。
+	LAF gs_npc_xp_for_level INT_VAR class_row=2 level=9 RET gs_npc_nalia_xp_deduct=xp END
+	ACTION_FOR_EACH gs_npc_nalia_cre IN ~NALIA8~ ~NALIA10~ ~NALIA11~ ~NALIA13~ ~NALIA15~ ~NALIA18~ BEGIN
+		LAF gs_npc_rebuild_cre INT_VAR hp=90 xp=0 level1=9 level2=1 attr_str=18 attr_str_bonus=100 attr_dex=18 attr_con=18 attr_wis=18 keep_known=1 STR_VAR cre=~%gs_npc_nalia_cre%~ cls=~FIGHTER_MAGE~ old_class=~FIGHTER~ kit=~BERSERKER~ END
+
+		LAF gs_npc_add_prof INT_VAR stat=100 points=0 original=5 STR_VAR cre=~%gs_npc_nalia_cre%~ END
+		LAF gs_npc_add_prof INT_VAR stat=114 points=0 original=2 STR_VAR cre=~%gs_npc_nalia_cre%~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~%gs_npc_nalia_cre%~ END
+
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=1 memorizable=1 STR_VAR cre=~%gs_npc_nalia_cre%~ END
+	END
+	LAF gs_npc_install_join_block INT_VAR safe_join=1 xp_deduct=gs_npc_nalia_xp_deduct STR_VAR script=~NALIA~ kit=~BERSERKER~ END
+	LAF gs_npc_install_join_block INT_VAR safe_join=1 xp_deduct=gs_npc_nalia_xp_deduct STR_VAR script=~NALI25~ kit=~BERSERKER~ END
+
+	// 维康妮亚（Viconia）：转职 法师 10 → 牧师 1（dual-class）。
+	// 组合职业 CLERIC_MAGE（CLASS.IDS 14，内部名顺序 cleric/mage）：
+	//      0x234=cleric 1、0x235=mage 10、0x236=1；0x10 原职业位 Mage（bit4）。
+	// 宗派 OHTEMPUS（KIT.IDS 0x4029，BG2EE 原版宗派；不做存在性判断）。
+	// 数值：HP 40；力量 17、体质 16；阵营改绝对中立（ALIGNMEN.IDS NEUTRAL=34）；其余属性保留原值
+	//      （INT 16 / WIS 18 / DEX 19 / CHA 14）。
+	// 魔抗：keep_mr=1，保留 0x5d 的卓尔天生 65，不随其它抗性清零。
+	// 熟练：第一职业（法师/original）手杖 1 星（stat 102）、投石索 1 星（stat 107）；
+	//      第二职业（牧师/active）硬头锤 1 星（stat 101）、棍棒 1 星（stat 115）。
+	// 法术：清空后写：
+	//      - 法师已知 25 条（1 级 SPWI102/108/110/112/113/114；2 级 SPWI201/203/209/212/215；
+	//        3 级 SPWI305/319/320/321；4 级 SPWI408/414/417/420/413/424；
+	//        5 级 SPWI517/512/522/513）；法师记忆槽按 mxsplwiz.2da 10 级写 4/4/3/2/2（1-5 级）。
+	//      - 牧师已知标准 1 级 11 条（SPPR101/102/103/104/106/107/108/109/110/111/113）；
+	//        牧师记忆槽按 mxsplprs.2da 1 级写基础 1 格。
+	// 入队 XP 对齐扣掉第一职业 Mage 10 的门槛 XP（xplevel.2da MAGE 10 = 250000）。
+	// 变体 VICONI6/8/9/11/13 共用 override 脚本 VICONIA.BCS；ToB 变体 VICONI16 用 VICO25.BCS。
+	LAF gs_npc_xp_for_level INT_VAR class_row=1 level=10 RET gs_npc_viconia_xp_deduct=xp END
+	ACTION_FOR_EACH gs_npc_viconia_cre IN ~VICONI6~ ~VICONI8~ ~VICONI9~ ~VICONI11~ ~VICONI13~ ~VICONI16~ BEGIN
+		LAF gs_npc_rebuild_cre INT_VAR hp=40 xp=0 level1=1 level2=10 attr_str=17 attr_con=16 attr_align=34 keep_mr=1 STR_VAR cre=~%gs_npc_viconia_cre%~ cls=~CLERIC_MAGE~ old_class=~MAGE~ kit=~OHTEMPUS~ END
+
+		LAF gs_npc_add_prof INT_VAR stat=102 points=0 original=1 STR_VAR cre=~%gs_npc_viconia_cre%~ END
+		LAF gs_npc_add_prof INT_VAR stat=107 points=0 original=1 STR_VAR cre=~%gs_npc_viconia_cre%~ END
+		LAF gs_npc_add_prof INT_VAR stat=101 points=1 STR_VAR cre=~%gs_npc_viconia_cre%~ END
+		LAF gs_npc_add_prof INT_VAR stat=115 points=1 STR_VAR cre=~%gs_npc_viconia_cre%~ END
+
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI102~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI108~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI110~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI112~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI113~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI114~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=2 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI201~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=2 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI203~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=2 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI209~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=2 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI212~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=2 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI215~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=3 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI305~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=3 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI319~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=3 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI320~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=3 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI321~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=4 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI408~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=4 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI414~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=4 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI417~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=4 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI420~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=4 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI413~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=4 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI424~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=5 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI517~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=5 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI512~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=5 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI522~ spell_type=~wizard~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=5 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPWI513~ spell_type=~wizard~ END
+
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPPR101~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPPR102~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPPR103~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPPR104~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPPR106~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPPR107~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPPR108~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPPR109~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPPR110~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPPR111~ spell_type=~priest~ END
+		LAF gs_npc_add_known_spell INT_VAR spell_level=1 STR_VAR cre=~%gs_npc_viconia_cre%~ spl=~SPPR113~ spell_type=~priest~ END
+
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=0 memorizable=1 STR_VAR cre=~%gs_npc_viconia_cre%~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=1 memorizable=4 STR_VAR cre=~%gs_npc_viconia_cre%~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=2 spell_type=1 memorizable=4 STR_VAR cre=~%gs_npc_viconia_cre%~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=3 spell_type=1 memorizable=3 STR_VAR cre=~%gs_npc_viconia_cre%~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=4 spell_type=1 memorizable=2 STR_VAR cre=~%gs_npc_viconia_cre%~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=5 spell_type=1 memorizable=2 STR_VAR cre=~%gs_npc_viconia_cre%~ END
+	END
+	LAF gs_npc_install_join_block INT_VAR safe_join=1 xp_deduct=gs_npc_viconia_xp_deduct STR_VAR script=~VICONIA~ kit=~OHTEMPUS~ END
+	LAF gs_npc_install_join_block INT_VAR safe_join=1 xp_deduct=gs_npc_viconia_xp_deduct STR_VAR script=~VICO25~ kit=~OHTEMPUS~ END
+
+	// 艾德温（Edwin）：法师（专精 Conjurer）→ 术士（SORCERER，CLASS.IDS 19）/ 宗派清空为 TRUECLASS。
+	// 专精法师身份只由 CRE 0x244 Kit 字段（MAGESCHOOL_CONJURER=0x80）表示；改成 SORCERER 时
+	// 0x10 的原职业位（Mage bit4）会随 cls 不在 0x10 映射而清零，不需要额外专精 flag
+	// （实测 PC 术士 SOR.chr：class=SORCERER、kit=TRUECLASS=0x4000、flags 仅 Export allowed）。
+	// 数值：1 级 HP 4（术士 d4）；力量 17、敏捷 18、体质 16、智慧 18；
+	//      其余（INT 18 / CHA 10、阵营 19）保留原值。
+	// 熟练：手杖 1 星（stat 102）；其余清空。
+	// 法术：清空原法师已知/记忆/记忆槽；已知法术改为 SPWI112、SPWI119；
+	//      记忆槽按 mxsplsrc.2da 1 级 = 3 格（wizard 行 memorizable=3）；
+	//      术士的 memorized spells 表要把每个已知法术按每日法术位重复写入
+	//      （实测 PC 术士 CHR：5 已知 × 6 槽 = 30 条），故每个法术各加 3 条，再用
+	//      gs_npc_set_spell_slots 写 3/3。
+	// 变体 EDWIN7/9/11/12/13 共用 override 脚本 EDWIN.BCS；ToB 变体 EDWIN15 用 EDWI25.BCS
+	// （其对话 EDWIN25A.DLG 未被 IA 注入 S!xp；EDWIN.DLG 的 S!xp 由下方清理块移除）。
+	ACTION_FOR_EACH gs_npc_edwin_cre IN ~EDWIN7~ ~EDWIN9~ ~EDWIN11~ ~EDWIN12~ ~EDWIN13~ ~EDWIN15~ BEGIN
+		LAF gs_npc_rebuild_cre INT_VAR hp=4 xp=0 attr_str=17 attr_dex=18 attr_con=16 attr_wis=18 STR_VAR cre=~%gs_npc_edwin_cre%~ cls=~SORCERER~ kit=~TRUECLASS~ END
+
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~%gs_npc_edwin_cre%~ END
+
+		LAF gs_npc_add_memorized_spell INT_VAR spell_level=1 times=3 STR_VAR cre=~%gs_npc_edwin_cre%~ spl=~SPWI112~ spell_type=~wizard~ END
+		LAF gs_npc_add_memorized_spell INT_VAR spell_level=1 times=3 STR_VAR cre=~%gs_npc_edwin_cre%~ spl=~SPWI119~ spell_type=~wizard~ END
+		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=1 memorizable=3 STR_VAR cre=~%gs_npc_edwin_cre%~ END
+	END
+	LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~EDWIN~ kit=~TRUECLASS~ END
+	LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~EDWI25~ kit=~TRUECLASS~ END
+
+	// 有 EEex 时移除 IA 在这些入队对话里注入的 S!xp（动态补经验），避免覆盖我们的入队 XP 同步。
+	// 无 EEex 时保留 IA 的动态补经验（我们此时只回退原版 BD_JOINXP 档位）。
+	ACTION_IF FILE_CONTAINS_EVALUATED (~ACTION.IDS~ ~EEex_LuaAction~) BEGIN
+		ACTION_FOR_EACH gs_npc_ia_xp_dlg IN ~aerie.dlg~ ~anomen.dlg~ ~cernd.dlg~ ~dorn.dlg~ ~edwin.dlg~ ~haerda.dlg~
+			~jaheira.dlg~ ~jan.dlg~ ~keldor.dlg~ ~korgana.dlg~ ~mazzy.dlg~ ~minsca.dlg~
+			~nalia.dlg~ ~neera.dlg~ ~rasaad.dlg~ ~valygar.dlg~ ~viconi.dlg~ BEGIN
+			LAF gs_npc_remove_ia_join_xp STR_VAR dlg=~%gs_npc_ia_xp_dlg%~ END
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：无 EEex_LuaAction，保留 IA 的 S!xp 动态补经验~
 	END
 
 	PRINT ~[gsConfigIA] base/c_npcs：配置完成~
