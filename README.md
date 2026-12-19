@@ -1,5 +1,7 @@
 # gsConfigIA
 
+当前版本：**v0.8.0**
+
 在 Improved Anvil 环境上叠加的自定义修改，采用「基础 + 增量升级」两层结构：
 
 - **基础修改**：前置 mod（Improved Anvil、gsCombatStats）装好后一次性铺底。
@@ -20,11 +22,13 @@ WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
 ## 内容
 
 - **基础修改**（组件 1）：**c NPC** 已实装原版 NPC 定制化（已配置 18 名，含阿诺门 / 娜里亚 / 维康妮亚转职、艾德温改术士，
-  安装期静态重建 1 级 CRE + 入队脚本兜底，细节见 [docs/npc-customization.md](docs/npc-customization.md)）；
+  安装期静态重建 1 级 CRE + 入队脚本兜底；五类豁免按 `save*.2da` 标准值写入、克拉拉开锁 50、明斯克双手剑 2 星 / 双手武器风格 1 星 / 手杖 1 星、姚恩智慧 18，
+  细节见 [docs/npc-customization.md](docs/npc-customization.md)）；
   a 游戏系统仍是占位；
   **b 关卡**已实装 b1「任务线解禁」
   （拆掉吉普赛 / 利马克 / 微光 / 善恶丑的职业门槛，含掉落与锻造，见下）；**d 法术物品职业**已实装
-  六本属性书重量改 1 与 SibelNPC 超模物品削弱（15 件改数值 + 22 件剥手写可用性段，没装 SibelNPC 时整段跳过）；
+  六本属性书重量改 1、SibelNPC 超模物品削弱（15 件改数值 + 22 件剥手写可用性段，没装 SibelNPC 时整段跳过），
+  以及 SPWII41 附加 2 条 321 移除 + 3 条 206 法术免疫（q6xds2 / q6xds2b / c4ef001，两个资源都在时才处理）；
   **e 是怪物图鉴数据**——按 `gsConfigIA/data/ia_bestiary.csv`（当前 **358 条**）在安装期读取
   游戏里实际生效的 CRE，往 InfinityUI 的 `override/M_RGBST1.lua` 追加 `rgBeasts2` 行。
   表里用 `source` 列分三类：`ia_new`（169 条，IA 自建怪，自带分类/描述/图帧）、

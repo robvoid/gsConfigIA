@@ -6,6 +6,7 @@
 // 旧档迁移：原兜底块会把非法师的 Iarotaforge 永久写成 2，单靠 exit 改 1 不会回溯。
 IF
   !Class(Player1,MAGE_ALL)
+  Global("GS_B_MIRROR","GLOBAL",0)
   Global("Iarotaforge","AR0411",2)
 THEN
   RESPONSE #100

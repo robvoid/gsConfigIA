@@ -136,7 +136,7 @@ DEFINE_ACTION_FUNCTION c_npcs BEGIN
 	// kit 未安装时整段跳过，避免只改了一半（CRE 重建了但 kit/AddKit 不可用）。
 	// 数值：力量 18/00（0x238=18、0x239=100）、HP 10（战士 1 级职业基础 d10；CON 加成由引擎入队时处理），
 	//     其余六维保留原值（MINSC14 的 CON 另写 19）。
-	// 熟练：长剑 2 星（stat 90）、双武器风格 2 星（stat 114），original 0。
+	// 熟练：双手剑 2 星（stat 93）、双手武器风格 1 星（stat 111）、手杖 1 星（stat 102），original 0。
 	// 变体 MINSC7/8/9/10/12 共用 override 脚本 MINSC.BCS；
 	// ToB 变体 MINSC14 的 override 脚本是 MINS25.BCS（原 class RANGER，这里统一改 FIGHTER 以匹配 kit）。两个脚本都要挂入队块。
 	OUTER_SET gs_npc_minsc_kit = IDS_OF_SYMBOL (~kit~ ~qin06hu~)
@@ -148,18 +148,24 @@ DEFINE_ACTION_FUNCTION c_npcs BEGIN
 		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 STR_VAR cre=~MINSC12~ cls=~FIGHTER~ kit=~qin06hu~ END
 		LAF gs_npc_rebuild_cre INT_VAR hp=10 xp=0 attr_str=18 attr_str_bonus=100 attr_con=19 STR_VAR cre=~MINSC14~ cls=~FIGHTER~ kit=~qin06hu~ END
 
-		LAF gs_npc_add_prof INT_VAR stat=90 points=2 STR_VAR cre=~MINSC7~ END
-		LAF gs_npc_add_prof INT_VAR stat=114 points=2 STR_VAR cre=~MINSC7~ END
-		LAF gs_npc_add_prof INT_VAR stat=90 points=2 STR_VAR cre=~MINSC8~ END
-		LAF gs_npc_add_prof INT_VAR stat=114 points=2 STR_VAR cre=~MINSC8~ END
-		LAF gs_npc_add_prof INT_VAR stat=90 points=2 STR_VAR cre=~MINSC9~ END
-		LAF gs_npc_add_prof INT_VAR stat=114 points=2 STR_VAR cre=~MINSC9~ END
-		LAF gs_npc_add_prof INT_VAR stat=90 points=2 STR_VAR cre=~MINSC10~ END
-		LAF gs_npc_add_prof INT_VAR stat=114 points=2 STR_VAR cre=~MINSC10~ END
-		LAF gs_npc_add_prof INT_VAR stat=90 points=2 STR_VAR cre=~MINSC12~ END
-		LAF gs_npc_add_prof INT_VAR stat=114 points=2 STR_VAR cre=~MINSC12~ END
-		LAF gs_npc_add_prof INT_VAR stat=90 points=2 STR_VAR cre=~MINSC14~ END
-		LAF gs_npc_add_prof INT_VAR stat=114 points=2 STR_VAR cre=~MINSC14~ END
+		LAF gs_npc_add_prof INT_VAR stat=93 points=2 STR_VAR cre=~MINSC7~ END
+		LAF gs_npc_add_prof INT_VAR stat=111 points=1 STR_VAR cre=~MINSC7~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~MINSC7~ END
+		LAF gs_npc_add_prof INT_VAR stat=93 points=2 STR_VAR cre=~MINSC8~ END
+		LAF gs_npc_add_prof INT_VAR stat=111 points=1 STR_VAR cre=~MINSC8~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~MINSC8~ END
+		LAF gs_npc_add_prof INT_VAR stat=93 points=2 STR_VAR cre=~MINSC9~ END
+		LAF gs_npc_add_prof INT_VAR stat=111 points=1 STR_VAR cre=~MINSC9~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~MINSC9~ END
+		LAF gs_npc_add_prof INT_VAR stat=93 points=2 STR_VAR cre=~MINSC10~ END
+		LAF gs_npc_add_prof INT_VAR stat=111 points=1 STR_VAR cre=~MINSC10~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~MINSC10~ END
+		LAF gs_npc_add_prof INT_VAR stat=93 points=2 STR_VAR cre=~MINSC12~ END
+		LAF gs_npc_add_prof INT_VAR stat=111 points=1 STR_VAR cre=~MINSC12~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~MINSC12~ END
+		LAF gs_npc_add_prof INT_VAR stat=93 points=2 STR_VAR cre=~MINSC14~ END
+		LAF gs_npc_add_prof INT_VAR stat=111 points=1 STR_VAR cre=~MINSC14~ END
+		LAF gs_npc_add_prof INT_VAR stat=102 points=1 STR_VAR cre=~MINSC14~ END
 
 		LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~MINSC~ kit=~qin06hu~ END
 		LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~MINS25~ kit=~qin06hu~ END
@@ -562,6 +568,7 @@ DEFINE_ACTION_FUNCTION c_npcs BEGIN
 	// 数值：HP 6（盗贼 1 级职业基础 d6；CON 加成由引擎入队时处理）、力量 17（力量百分位 0x239 清 0）、
 	//      敏捷 18、体质 16；其余（INT 12 / WIS 10 / CHA 14、阵营 19）保留原值。
 	// 熟练：武士刀 1 星（stat 94）、短剑 1 星（stat 91），original 0。
+	// 盗贼技能：1 级默认开锁 50，其余保持 0。
 	// 效果：原 CRE 有 opcode 360（Ignore reputation breaking point，Self/permanent），
 	//      rebuild 清效果后按原参数补回这一条。
 	// 变体只一个，override 脚本 YF_CLARA.BCS。
@@ -569,7 +576,7 @@ DEFINE_ACTION_FUNCTION c_npcs BEGIN
 		OUTER_SET gs_npc_clara_kit = IDS_OF_SYMBOL (~kit~ ~qin06dz~)
 		OUTER_SET gs_npc_clara_missing = 0 - 1
 		ACTION_IF (gs_npc_clara_kit != gs_npc_clara_missing) BEGIN
-			LAF gs_npc_rebuild_cre INT_VAR hp=6 xp=0 attr_str=17 attr_str_bonus=0 attr_dex=18 attr_con=16 STR_VAR cre=~YF_clara~ cls=~THIEF~ kit=~qin06dz~ END
+			LAF gs_npc_rebuild_cre INT_VAR hp=6 xp=0 attr_str=17 attr_str_bonus=0 attr_dex=18 attr_con=16 open_locks=50 STR_VAR cre=~YF_clara~ cls=~THIEF~ kit=~qin06dz~ END
 
 			LAF gs_npc_add_prof INT_VAR stat=94 points=1 STR_VAR cre=~YF_clara~ END
 			LAF gs_npc_add_prof INT_VAR stat=91 points=1 STR_VAR cre=~YF_clara~ END

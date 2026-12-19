@@ -2,7 +2,8 @@
 // 基础 D：法术 / 物品 / 职业修改
 // ----------------------------------------------------------------------------
 // 内容：
-//   1) 法术数据调整 —— 连锁意外 8 小时；投愿 / RVE 的战前 buff 选项
+//   1) 法术数据调整 —— 连锁意外 8 小时；投愿 / RVE 的战前 buff 选项；
+//      SPWII41 附加 321 移除 / 206 法术免疫（q6xds2 / q6xds2b / c4ef001）
 //   2) 物品数据调整 —— 六本属性书 (BOOK03..BOOK08) 重量 25 -> 1；
 //      SibelNPC 超模物品削弱 + 手写「使用者」段剥离
 //      （方案与逐件对照见仓库根 SibelNPC-物品削弱代码方案.md）
@@ -374,6 +375,30 @@ DEFINE_ACTION_FUNCTION d_spells_items_kits BEGIN
 	//连锁意外8小时
 	COPY_EXISTING spwi908.spl override
 		LPF ALTER_EFFECT INT_VAR match_duration=4700 duration=2350 END
+
+	//SPWII41（IA 进阶隐形）：qin06xd 与永恒原力都在时才附加。
+	// 2 条 321「按资源移除效果」放最前（先清掉自身已有 q6xds2 / q6xds2b 效果），
+	// 随后 3 条 206「免疫指定法术」：q6xds2、q6xds2b、c4ef001。
+	// 用递增 insert_point（0..4）保证最终顺序就是 321、321、206、206、206。
+	ACTION_IF (FILE_EXISTS_IN_GAME ~spwii41.spl~) BEGIN
+		ACTION_IF (FILE_EXISTS_IN_GAME ~q6xds2.spl~) BEGIN
+			ACTION_IF (FILE_EXISTS_IN_GAME ~c4ef001.spl~) BEGIN
+				COPY_EXISTING ~spwii41.spl~ ~override~
+					LPF ADD_SPELL_EFFECT INT_VAR opcode=321 target=1 timing=0 duration=0 probability1=100 parameter2=0 insert_point=0 STR_VAR resource=~q6xds2~ END
+					LPF ADD_SPELL_EFFECT INT_VAR opcode=321 target=1 timing=0 duration=0 probability1=100 parameter2=0 insert_point=1 STR_VAR resource=~q6xds2b~ END
+					LPF ADD_SPELL_EFFECT INT_VAR opcode=206 target=2 power=6 timing=0 resist_dispel=3 duration=102 probability1=100 parameter1=0 insert_point=2 STR_VAR resource=~q6xds2~ END
+					LPF ADD_SPELL_EFFECT INT_VAR opcode=206 target=2 power=6 timing=0 resist_dispel=3 duration=102 probability1=100 parameter1=0 insert_point=3 STR_VAR resource=~q6xds2b~ END
+					LPF ADD_SPELL_EFFECT INT_VAR opcode=206 target=2 power=6 timing=0 resist_dispel=3 duration=102 probability1=100 parameter1=0 insert_point=4 STR_VAR resource=~c4ef001~ END
+					PATCH_PRINT ~[gsConfigIA] %SOURCE_FILE%：已附加 2 条 321 移除 + 3 条 206 法术免疫~
+			END ELSE BEGIN
+				PRINT ~[gsConfigIA] 找不到 c4ef001.spl，跳过 SPWII41 的 321/206 附加~
+			END
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] 找不到 q6xds2.spl，跳过 SPWII41 的 321/206 附加~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 找不到 spwii41.spl，跳过 SPWII41 的 321/206 附加~
+	END
 
 	//六本属性书重量 25 -> 1
 	LAF d_tome_weight END

@@ -158,12 +158,18 @@ DEFINE_PATCH_FUNCTION gs_cre_clear_proficiencies BEGIN
 END
 
 // 按 1 级重置明显的动态派生字段。
-// 骨架阶段：先把旧高等级留下的派生值压到基线；豁免按最差值 20 占位，
-// 后续逐 NPC 实装时按 class/kit 的 1 级表校正（THAC0 各职业 1 级均为 20）。
+// 豁免由上层按 savewar/saveprs/saverog/savewiz/savemonk.2da 的标准值传入
+// （非多职业/双职业按本职业当前等级；多职业两/三张表逐项取最小，即 BG2 的「取最优豁免」）。
+// THAC0 各职业 1 级均为 20。
 // keep_mr=1 时保留 0x5d 的魔法抗性（如维康妮亚的卓尔天生魔抗），其余抗性照常清零。
 DEFINE_PATCH_FUNCTION gs_cre_reset_derived_stats
 	INT_VAR
 		keep_mr = 0
+		save_death = 20
+		save_wands = 20
+		save_poly = 20
+		save_breath = 20
+		save_spell = 20
 BEGIN
 	// AC：无甲自然/有效 10，各类 AC 修正 0
 	WRITE_SHORT 0x46 10
@@ -175,10 +181,12 @@ BEGIN
 	// THAC0 20、攻击次数 1
 	WRITE_BYTE 0x52 20
 	WRITE_BYTE 0x53 1
-	// 五类豁免占位（1 级基线待按职业表补）
-	FOR (gs_npc_i = 0x54; gs_npc_i <= 0x58; gs_npc_i += 1) BEGIN
-		WRITE_BYTE gs_npc_i 20
-	END
+	// 五类豁免（0x54..0x58）
+	WRITE_BYTE 0x54 save_death
+	WRITE_BYTE 0x55 save_wands
+	WRITE_BYTE 0x56 save_poly
+	WRITE_BYTE 0x57 save_breath
+	WRITE_BYTE 0x58 save_spell
 	// 抗性清零（keep_mr=1 时跳过 0x5d 魔法抗性）
 	FOR (gs_npc_i = 0x59; gs_npc_i <= 0x63; gs_npc_i += 1) BEGIN
 		PATCH_IF (keep_mr = 0) OR (gs_npc_i != 0x5d) BEGIN
@@ -232,6 +240,171 @@ BEGIN
 	WRITE_BYTE 0x236 level3
 END
 
+// 读一张豁免 2DA（savewar/saveprs/saverog/savewiz/savemonk）在指定职业等级的标准豁免。
+// 行号：DEATH=1、WANDS=2、POLY=3、BREATH=4、SPELL=5（第 0 行是列标题）；
+// 列号=职业等级（第 1 列 = 1 级）。找不到表或等级非法时返回 99（上层兜底用）。
+DEFINE_ACTION_FUNCTION gs_npc_read_save_table
+	INT_VAR
+		level = 1
+	STR_VAR
+		table = ~~
+	RET r_death r_wands r_poly r_breath r_spell
+BEGIN
+	OUTER_SET r_death = 99
+	OUTER_SET r_wands = 99
+	OUTER_SET r_poly = 99
+	OUTER_SET r_breath = 99
+	OUTER_SET r_spell = 99
+	ACTION_IF (level > 0) AND (FILE_EXISTS_IN_GAME ~%table%.2da~) BEGIN
+		COPY_EXISTING ~%table%.2da~ ~override~
+			READ_2DA_ENTRY 1 level 40 r_death
+			READ_2DA_ENTRY 2 level 40 r_wands
+			READ_2DA_ENTRY 3 level 40 r_poly
+			READ_2DA_ENTRY 4 level 40 r_breath
+			READ_2DA_ENTRY 5 level 40 r_spell
+			BUT_ONLY_IF_IT_CHANGES
+	END
+END
+
+// 把一张豁免表按指定等级读出来，与已有五个值逐项取最小（BG2 多职业/双职业规则）。
+DEFINE_ACTION_FUNCTION gs_npc_merge_save_table
+	INT_VAR
+		level = 1
+		cur_sd = 99
+		cur_sw = 99
+		cur_sp = 99
+		cur_sb = 99
+		cur_ss = 99
+	STR_VAR
+		table = ~~
+	RET m_death m_wands m_poly m_breath m_spell
+BEGIN
+	LAF gs_npc_read_save_table INT_VAR level = level STR_VAR table = ~%table%~ RET got_sd = r_death got_sw = r_wands got_sp = r_poly got_sb = r_breath got_ss = r_spell END
+	OUTER_SET m_death = got_sd
+	OUTER_SET m_wands = got_sw
+	OUTER_SET m_poly = got_sp
+	OUTER_SET m_breath = got_sb
+	OUTER_SET m_spell = got_ss
+	ACTION_IF (cur_sd < m_death) BEGIN OUTER_SET m_death = cur_sd END
+	ACTION_IF (cur_sw < m_wands) BEGIN OUTER_SET m_wands = cur_sw END
+	ACTION_IF (cur_sp < m_poly) BEGIN OUTER_SET m_poly = cur_sp END
+	ACTION_IF (cur_sb < m_breath) BEGIN OUTER_SET m_breath = cur_sb END
+	ACTION_IF (cur_ss < m_spell) BEGIN OUTER_SET m_spell = cur_ss END
+END
+
+// 按 class（组合职业名）与其等级，从 2DA 算出标准五类豁免（逐项取各职业最小）：
+//   savewar = Fighter/Paladin/Ranger；saveprs = Cleric/Druid；saverog = Thief/Bard；
+//   savewiz = Mage/Sorcerer；savemonk = Monk。
+// 组合职业等级按名字顺序对应 level1/level2/level3（与 gs_cre_set_class_kit 相同）。
+// 全部表都读不到时（未知职业名）返回 20 占位并打印警告。
+DEFINE_ACTION_FUNCTION gs_npc_saves_from_2da
+	INT_VAR
+		level1 = 1
+		level2 = 1
+		level3 = 1
+	STR_VAR
+		cls = ~~
+	RET save_death save_wands save_poly save_breath save_spell
+BEGIN
+	OUTER_SET save_death = 99
+	OUTER_SET save_wands = 99
+	OUTER_SET save_poly = 99
+	OUTER_SET save_breath = 99
+	OUTER_SET save_spell = 99
+
+	OUTER_SET use_war = 0
+	OUTER_SET use_prs = 0
+	OUTER_SET use_rog = 0
+	OUTER_SET use_wiz = 0
+	OUTER_SET use_mon = 0
+	OUTER_SET lvl_war = level1
+	OUTER_SET lvl_prs = level1
+	OUTER_SET lvl_rog = level1
+	OUTER_SET lvl_wiz = level1
+	OUTER_SET lvl_mon = level1
+
+	// 单职业
+	ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~FIGHTER~) BEGIN OUTER_SET use_war = 1 END
+	ELSE ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~PALADIN~) BEGIN OUTER_SET use_war = 1 END
+	ELSE ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~RANGER~) BEGIN OUTER_SET use_war = 1 END
+	ELSE ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~MAGE~) BEGIN OUTER_SET use_wiz = 1 END
+	ELSE ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~SORCERER~) BEGIN OUTER_SET use_wiz = 1 END
+	ELSE ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~CLERIC~) BEGIN OUTER_SET use_prs = 1 END
+	ELSE ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~DRUID~) BEGIN OUTER_SET use_prs = 1 END
+	ELSE ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~SHAMAN~) BEGIN OUTER_SET use_prs = 1 END
+	ELSE ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~THIEF~) BEGIN OUTER_SET use_rog = 1 END
+	ELSE ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~BARD~) BEGIN OUTER_SET use_rog = 1 END
+	ELSE ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~MONK~) BEGIN OUTER_SET use_mon = 1 END
+	// 双职业 / 兼职组合（名字顺序 = level1/level2/level3）
+	ELSE ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~FIGHTER_MAGE~) BEGIN
+		OUTER_SET use_war = 1 OUTER_SET lvl_war = level1
+		OUTER_SET use_wiz = 1 OUTER_SET lvl_wiz = level2
+	END
+	ELSE ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~FIGHTER_CLERIC~) BEGIN
+		OUTER_SET use_war = 1 OUTER_SET lvl_war = level1
+		OUTER_SET use_prs = 1 OUTER_SET lvl_prs = level2
+	END
+	ELSE ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~FIGHTER_THIEF~) BEGIN
+		OUTER_SET use_war = 1 OUTER_SET lvl_war = level1
+		OUTER_SET use_rog = 1 OUTER_SET lvl_rog = level2
+	END
+	ELSE ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~FIGHTER_MAGE_THIEF~) BEGIN
+		OUTER_SET use_war = 1 OUTER_SET lvl_war = level1
+		OUTER_SET use_wiz = 1 OUTER_SET lvl_wiz = level2
+		OUTER_SET use_rog = 1 OUTER_SET lvl_rog = level3
+	END
+	ELSE ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~FIGHTER_DRUID~) BEGIN
+		OUTER_SET use_war = 1 OUTER_SET lvl_war = level1
+		OUTER_SET use_prs = 1 OUTER_SET lvl_prs = level2
+	END
+	ELSE ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~FIGHTER_MAGE_CLERIC~) BEGIN
+		OUTER_SET use_war = 1 OUTER_SET lvl_war = level1
+		OUTER_SET use_wiz = 1 OUTER_SET lvl_wiz = level2
+		OUTER_SET use_prs = 1 OUTER_SET lvl_prs = level3
+	END
+	ELSE ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~MAGE_THIEF~) BEGIN
+		OUTER_SET use_wiz = 1 OUTER_SET lvl_wiz = level1
+		OUTER_SET use_rog = 1 OUTER_SET lvl_rog = level2
+	END
+	ELSE ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~CLERIC_MAGE~) BEGIN
+		OUTER_SET use_prs = 1 OUTER_SET lvl_prs = level1
+		OUTER_SET use_wiz = 1 OUTER_SET lvl_wiz = level2
+	END
+	ELSE ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~CLERIC_THIEF~) BEGIN
+		OUTER_SET use_prs = 1 OUTER_SET lvl_prs = level1
+		OUTER_SET use_rog = 1 OUTER_SET lvl_rog = level2
+	END
+	ELSE ACTION_IF (~%cls%~ STRING_EQUAL_CASE ~CLERIC_RANGER~) BEGIN
+		OUTER_SET use_prs = 1 OUTER_SET lvl_prs = level1
+		OUTER_SET use_war = 1 OUTER_SET lvl_war = level2
+	END
+
+	ACTION_IF (use_war = 1) BEGIN
+		LAF gs_npc_merge_save_table INT_VAR level = lvl_war cur_sd = save_death cur_sw = save_wands cur_sp = save_poly cur_sb = save_breath cur_ss = save_spell STR_VAR table = ~savewar~ RET save_death = m_death save_wands = m_wands save_poly = m_poly save_breath = m_breath save_spell = m_spell END
+	END
+	ACTION_IF (use_prs = 1) BEGIN
+		LAF gs_npc_merge_save_table INT_VAR level = lvl_prs cur_sd = save_death cur_sw = save_wands cur_sp = save_poly cur_sb = save_breath cur_ss = save_spell STR_VAR table = ~saveprs~ RET save_death = m_death save_wands = m_wands save_poly = m_poly save_breath = m_breath save_spell = m_spell END
+	END
+	ACTION_IF (use_rog = 1) BEGIN
+		LAF gs_npc_merge_save_table INT_VAR level = lvl_rog cur_sd = save_death cur_sw = save_wands cur_sp = save_poly cur_sb = save_breath cur_ss = save_spell STR_VAR table = ~saverog~ RET save_death = m_death save_wands = m_wands save_poly = m_poly save_breath = m_breath save_spell = m_spell END
+	END
+	ACTION_IF (use_wiz = 1) BEGIN
+		LAF gs_npc_merge_save_table INT_VAR level = lvl_wiz cur_sd = save_death cur_sw = save_wands cur_sp = save_poly cur_sb = save_breath cur_ss = save_spell STR_VAR table = ~savewiz~ RET save_death = m_death save_wands = m_wands save_poly = m_poly save_breath = m_breath save_spell = m_spell END
+	END
+	ACTION_IF (use_mon = 1) BEGIN
+		LAF gs_npc_merge_save_table INT_VAR level = lvl_mon cur_sd = save_death cur_sw = save_wands cur_sp = save_poly cur_sb = save_breath cur_ss = save_spell STR_VAR table = ~savemonk~ RET save_death = m_death save_wands = m_wands save_poly = m_poly save_breath = m_breath save_spell = m_spell END
+	END
+
+	ACTION_IF (save_death > 90) BEGIN
+		PRINT ~[gsConfigIA] base/c_npcs：豁免计算失败（class=%cls% 无对应 2DA），暂用 20 占位~
+		OUTER_SET save_death = 20
+		OUTER_SET save_wands = 20
+		OUTER_SET save_poly = 20
+		OUTER_SET save_breath = 20
+		OUTER_SET save_spell = 20
+	END
+END
+
 // 主入口：把一个 CRE 重建为 1 级。每个等级变体 CRE 各调用一次。
 //   hp 必填（1 级职业基础 HD 满值，只填职业骰，不含 CON 修正；实测引擎入队时会再加一次
 //   CON 加成，静态若预先加 CON 会变成双份）
@@ -262,6 +435,7 @@ DEFINE_ACTION_FUNCTION gs_npc_rebuild_cre
 		attr_align = 0
 		keep_known = 0
 		keep_mr = 0
+		open_locks = 0
 	STR_VAR
 		cre = ~~
 		cls = ~~
@@ -332,6 +506,7 @@ BEGIN
 	END ELSE ACTION_IF (hp <= 0) BEGIN
 		PRINT ~[gsConfigIA] base/c_npcs：%cre%.cre 未给 hp（<=0），跳过；请传入 1 级职业基础 HD（不含 CON 修正）~
 	END ELSE BEGIN
+		LAF gs_npc_saves_from_2da INT_VAR level1 = level1 level2 = level2 level3 = level3 STR_VAR cls = ~%cls%~ RET gs_npc_save_death = save_death gs_npc_save_wands = save_wands gs_npc_save_poly = save_poly gs_npc_save_breath = save_breath gs_npc_save_spell = save_spell END
 		COPY_EXISTING ~%cre%.cre~ ~override~
 			LPF gs_cre_clear_effects END
 			PATCH_IF (keep_known > 0) BEGIN
@@ -344,7 +519,9 @@ BEGIN
 			END
 			LPF gs_cre_clear_proficiencies END
 			LPF gs_cre_set_class_kit INT_VAR class_id = gs_npc_cls_id kit_id = gs_npc_kit_id orig_bit = gs_npc_orig_bit level1 = level1 level2 = level2 level3 = level3 END
-			LPF gs_cre_reset_derived_stats INT_VAR keep_mr = keep_mr END
+			LPF gs_cre_reset_derived_stats INT_VAR keep_mr = keep_mr save_death = gs_npc_save_death save_wands = gs_npc_save_wands save_poly = gs_npc_save_poly save_breath = gs_npc_save_breath save_spell = gs_npc_save_spell END
+			// 盗贼技能（默认全 0；需要个别技能时显式传入，如克拉拉开锁 50）
+			PATCH_IF (open_locks > 0) BEGIN WRITE_BYTE 0x67 open_locks END
 
 			// 1 级 HP：Current = Max（只写职业基础 HD；CON 加成由 JoinParty 入队时另加）
 			WRITE_SHORT 0x24 hp
@@ -369,7 +546,7 @@ BEGIN
 			PATCH_IF (attr_align > 0) BEGIN WRITE_BYTE 0x27b attr_align END
 
 			// 写回时更新头部派生字段后打印
-			PATCH_PRINT ~[gsConfigIA] base/c_npcs：%cre%.cre -> 1 级 class=%cls% kit=%kit% hp=%hp% xp=%xp%~
+			PATCH_PRINT ~[gsConfigIA] base/c_npcs：%cre%.cre -> 1 级 class=%cls% kit=%kit% hp=%hp% xp=%xp% saves=%gs_npc_save_death%/%gs_npc_save_wands%/%gs_npc_save_poly%/%gs_npc_save_breath%/%gs_npc_save_spell%~
 		OUTER_SET ok = 1
 	END
 END

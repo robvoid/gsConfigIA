@@ -79,7 +79,7 @@
 **首次**
 
 1. 装好全部前置：IA、gsCombatStats 以及其它玩家自己的 mod（gsConfigIA 要排在最后）。
-2. 运行 `Setup-gsConfigIA.exe`，选「基础修改」→ 四个子文件依次执行，最后写 `base.mrk`。
+2. 运行 `Setup-gsConfigIA.exe`，选「基础修改」→ 五个子文件依次执行，最后写 `base.mrk`。
 3. 同一轮里可以顺手选「增量升级」，把当前版本已有的升级单元也装上。
 
 **以后每个版本**
@@ -212,6 +212,22 @@ CSV 最后两列是 `note,source`。`source` 决定生成器怎么拼 `table.ins
 所以改用 `RGG_BOSS` 不丢信息；`@25110083` 现已无人引用。
 桑德文有 11 个同名形态（`q6mc_l`、`q6mc_l1..l9`、`q6mc_la`），CSV 里把 `q6mc_la`（最终战形态，
 29659 HP）放在 `variants` 首位当代表，否则会按「第一个存在的变体」取到只有 312 HP 的投影形态。
+
+**SPWII41 附加移除/免疫（d_spells_items_kits）**
+
+`SPWII41`（IA 的进阶隐形，2 个扩展头各 26 条效果）在 `q6xds2.spl` 与 `c4ef001.spl` **都在**时才处理
+（嵌套 `FILE_EXISTS_IN_GAME`；再套一层 `spwii41.spl` 存在判断）。用 `ADD_SPELL_EFFECT` 给每个扩展头
+插入 5 条效果，`insert_point` 递增 0..4 保证顺序：
+
+1. `321`（Remove effects by resource，target=1 self、timing=0、duration=0、parameter2=0）resource `q6xds2`
+2. `321` 同上，resource `q6xds2b`
+3. `206`（Protection from spell，target=2、power=6、timing=0、resist_dispel=3、duration=102、parameter1=0）
+   resource `q6xds2`
+4. `206` 同上，resource `q6xds2b`
+5. `206` 同上，resource `c4ef001`
+
+两条 `321` 必须排最前（IESDP：否则会叠加）；`206` 的其余字段照抄 `SPWII41` 原有的 206 保护条目。
+沙箱实测两个扩展头均变为 31 条、前 5 条顺序正确。
 
 **物品削弱（d_spells_items_kits → d_sibel_item_nerf）**
 
@@ -355,6 +371,9 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   换成术士时 `0x10` 的 Mage 原职业位一并清掉即可，无额外专精 flag。术士的 memorized spells 表需把
   每个已知法术按每日法术位重复写入（`gs_npc_add_memorized_spell`，用 WeiDU `ADD_MEMORIZED_SPELL`），
   记忆槽数取 `mxsplsrc.2da` 1 级（3 格）。
+- 1 级豁免不再占位：安装期读 `savewar/saveprs/saverog/savewiz/savemonk.2da`（`gs_npc_saves_from_2da`），
+  按 class 与各职业等级取标准值，多职业/双职业逐项取各表最小；盗贼技能默认清 0，`open_locks` 参数可写开锁
+  （克拉拉 `open_locks=50`）。
 - 文件落点：`components/base/c_npcs.tpa`（逐 NPC 配置）+ `lib/c_npcs.tph`（工具函数，含
   `gs_npc_add_memorized_spell` / `gs_npc_xp_for_level` / `xp_deduct` / `gs_npc_remove_ia_join_xp`）
   + `baf/c_npc_join.baf` + `lua/M_GSNPC.lua`。
@@ -431,6 +450,9 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   新块在 `TakeImportItems` 执行前判断一次（全局 `GS_BALDUR_HELM_SHELF` 守卫）：队伍没有 `HELM07`
   就 `ActionOverride("Shelf1",CreateItem("HELM07",0,0,0))` 放一个；队伍有则不动，交给原块挪入，
   保证任何开局 `Shelf1` 都恰有一顶且不重复。
+- 三处 `EXTEND_TOP` 都带「已存在就跳过」守卫（`FILE_CONTAINS_EVALUATED`）：`AR0411` 镜像块用
+  `b_mage_stronghold.baf` 首个迁移块里的 `GS_B_MIRROR`，`AR0602` 的 SoD 块查 `BD_SOD_IMPORT_01`、
+  博德安块查 `GS_BALDUR_HELM_SHELF`，避免基线异常时把块叠成两份。
 
 b1、b1.5 与据点法袍都在 base 里（`b_areas.tpa` 的 `b_iatweaks_quests`、`b_iatweaks_jd_druid`、
 `b_mage_stronghold`），重装「基础修改」即生效。当前还在本版本发布前：新内容都写进 base 的各子文件；
