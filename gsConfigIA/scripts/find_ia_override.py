@@ -7,8 +7,9 @@
   2) IA 改数据的方式是把改过的 CRE 拷进 override（IA 自建怪一律 S! 前缀）。
      所以「override 里的非 S! CRE」∩「原版图鉴 CRE」≈ IA 改过数据的原版图鉴生物。
   3) 输出 CSV 行：name=CRE、rep_resref=CRE、grp/desc/pic 留空、note/source=ia_override。
-     留空是有意的——生成器对 ia_override 不写这三列，让同名条目覆盖时保留 InfinityUI 原版的
-     分类/描述/图帧（详见 docs/architecture.md 的「两类条目」一节）。
+     留空是有意的——生成器对 ia_override 不写这三列，而是在原版同名行上原地更新数值，
+     分类/描述/图帧沿用 InfinityUI 原版（详见 docs/architecture.md 的「条目来源」一节）。
+     只扫 rgBeasts2（BG2EE 实际用的表），不把 rgBeasts1（IWD 表）里的同名条目算进来。
 
 用法（两个路径按本机实际给，脚本内不写死任何机器路径）：
     python gsConfigIA/scripts/find_ia_override.py \
@@ -39,9 +40,11 @@ def locate_rgbst1(path):
 
 
 def bestiary_cres(lua_path):
-    """从图鉴 Lua 抽 cre='XXXX' 里的 resref。"""
+    """从图鉴 Lua 的 rgBeasts2 表抽 cre='XXXX' 里的 resref。"""
     txt = io.open(lua_path, encoding="utf-8", errors="replace").read()
-    return set(m.group(1).upper() for m in re.finditer(r"cre\s*=\s*['\"]([A-Za-z0-9_]+)['\"]", txt))
+    m = re.search(r"rgBeasts2\s*=\s*\{(.*?)\n\}", txt, re.S)
+    seg = m.group(1) if m else txt
+    return set(x.group(1).upper() for x in re.finditer(r"cre\s*=\s*['\"]([A-Za-z0-9_]+)['\"]", seg))
 
 
 def ia_vanilla_cres(game_dir):

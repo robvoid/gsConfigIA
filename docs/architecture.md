@@ -155,13 +155,15 @@ B 的行为在 2026-12-12 用探针 tp2 在 bak 副本实测过：
 
 ```
 data/ia_bestiary.csv  --gen-->  lib/ia_bestiary.tph  --安装期-->  override/M_RGBST1.lua
-（resref/分类/描述/图帧）        （358 段读 CRE + 追加）          （rgBeasts2 末尾 358 行）
+（resref/分类/描述/图帧）        （366 段读 CRE + 写 Lua）        （rgBeasts2：新增 205 行、原地更新 161 行）
 ```
 
 - `python gsConfigIA/scripts/gen_ia_bestiary_tph.py` 重新生成 `.tph`（产物提交）；
   `python gsConfigIA/scripts/audit_ia_bestiary.py <游戏目录>` 自检字段、重名、与生成物是否同步。
-- 安装期只读 CRE（`READ_LONG 0x08` 名字、`0x14` XP、`0x26` HP、`0x48` AC…），
+- 安装期读 CRE（`READ_LONG 0x08` 名字、`0x14` XP、`0x26` HP、`0x48` AC…），
   分类/描述走 `RESOLVE_STR_REF (@tra)`，**不写死任何 strref**。
+  CSV 的 `name_ref` 非空时还会先写对应变体 CRE 的 `0x08` 名字 strref（拆条显示名），再读名字生成条目；
+  这一步对 `ia_new` / `qin06mc` 生效，`ia_override` 不允许设 `name_ref`（原版名字不动）。
 - 同名多形态按 XP 最大者取代表 CRE（IA 的脚本刷怪常带 0 XP）。
 - `grp` / `desc` 一定是带引号的字符串，UI 那边先做 `string.find(grp, "RGG")`。
 - `pic` 是共享图集 `override/RGDBST2.BAM`（259 帧，0–258）的帧号，`img` 恒为 `RGDBST2`。
@@ -176,32 +178,61 @@ data/ia_bestiary.csv  --gen-->  lib/ia_bestiary.tph  --安装期-->  override/M_
   原表没有对应类型时（半兽人、矮人、猫、魔法眼…）才借最接近的帧。
 - 卸载靠 WeiDU 对 `M_RGBST1.lua` 的备份还原；`-- GSIA-BEGIN/END` 只是重复安装的守卫与标记。
 
-**三类条目：`ia_new` / `ia_override` / `qin06mc`（CSV 的 `source` 列）**
+**四类条目：`ia_new` / `ia_override` / `ia_override_skip` / `qin06mc`（CSV 的 `source` 列）**
 
-CSV 最后两列是 `note,source`。`source` 决定生成器怎么拼 `table.insert` 行：
+CSV 最后三列是 `note,source,name_ref`。`source` 决定生成器输出的 Lua 行：
 
 | source | 行数 | 生成器写入 | 用途 |
 |---|---|---|---|
-| `ia_new` | 169 | 全部字段（含 `desc` / `grp` / `pic`） | IA 自建怪，图鉴里原本没有，要自带分类/描述/图帧 |
-| `ia_override` | 170 | 只写数值，**不写 `desc` / `grp` / `pic`** | IA 改过数据的原版怪，图鉴里已有条目，只需刷新数值 |
-| `qin06mc` | 19 | 同 `ia_new`，整段包 `FILE_EXISTS_IN_GAME ~<代表 CRE>.cre~` | 《淬炼：火神宫》的怪，图鉴里原本没有；可选前置，没装就静默跳过 |
+| `ia_new` | 185 | `table.insert(rgBeasts2,{...})`，全部字段（含 `desc` / `grp` / `pic`） | IA 自建/补全怪，图鉴里原本没有，要自带分类/描述/图帧 |
+| `ia_override` | 161 | `for _gsia_i=1,gsia_orig_n ...`，**原地更新原版同名行的数值**（不写 `desc` / `grp` / `pic`，不追加行） | IA 改过数据的原版怪，图鉴里已有条目，只需刷新数值 |
+| `ia_override_skip` | 4 | 不输出 | 与 `ia_new` 显示名撞车、保留 `ia_new` 的重复行 |
+| `qin06mc` | 20 | 同 `ia_new`，整段包 `FILE_EXISTS_IN_GAME ~<代表 CRE>.cre~` | 《淬炼：火神宫》的怪，图鉴里原本没有；可选前置，没装就静默跳过 |
 
-`ia_override` 这 170 条对应 InfinityUI 原版图鉴里存在、但 IA 改了 CRE 数据的怪（如 `DEMOGOR2` 狄摩高根、
-`DRAGBLAC` 黑龙、`SENDAI` 塞丹妮、`GOLMAG01` 魔法魔像）。处理方式：
+**为什么 `ia_override` 必须原地更新而不是 `table.insert` 同名行**：InfinityUI 的
+`rgGetBestiaryStatistics`（`UI.MENU`）按显示名字符串遍历 `rgBeasts` 里**所有**匹配行（不 break），
+`rgGetBestiaryPicture` 取最后匹配行，`rgGetBestiaryCategory` 取第一匹配行。同名多行时，缺字段行会把
+`nil` 传给 `rgGetBestiaryDesc` 抛 Lua 错（点条目后标题换了、数值与立绘停在上一条），两条都完整则会把
+两份 11 行统计拼成 22 行而面板只读前 11 行。因此每个显示名在表里只留一行：
 
-- 生成器只在 CRE 阶段读数值，`table.insert` 里**不写** `desc`/`grp`/`pic`——于是 Lua 表里保留的是
-  InfinityUI 原版的字符串键（`RGG_DEMO`、`RGB_LICH`、tlk `15999` 等），运行期照走 `BestiaryStrings`，
-  描述/分类/图和原版逐字一致，**不会因为 IA 改数值而换掉文案**。
-- 图鉴按显示名字符串匹配，同名条目**后插入的覆盖先插入的**：原版行在前（InfinityUI 装时写入），
-  我们的 override 行在后（gsConfigIA 最后装时追加），所以数值以 IA 为准、其余沿用原版。
-- CSV 里 `ia_override` 行的 `name` 列填的是 **CRE resref**（如 `DEMOGOR2`），只是给人读的标签；
-  实际匹配靠安装期从 CRE `0x08` 读出的显示名 strref，所以与 InfinityUI 原版条目对得上。
-  `audit_ia_bestiary.py` 对 `ia_override` 行跳过 `pic`/`grp_ref`/`desc_ref` 非空校验。
+- `e_bestiary.tpa` 在 `-- GSIA-BEGIN` 后先写 `local gsia_orig_n = #rgBeasts2`；`ia_override` 的更新循环
+  只遍历 `1..gsia_orig_n`（原版 InfinityUI 的行），不会碰后面 `table.insert` 的新行。
+- 匹配键按顺序：先 `name == 安装期从 CRE 0x08 读出的名字 strref`，找不到再回退 `cre == CSV 代表 resref`；
+  同译文但 strref 不同/改名对不上的，在 CSV 的 `note` 里写 `target=XXXX` 追加指定原版行 cre
+  （目前 `S!ICEGO1 → GOLICE01`）。`audit_ia_bestiary.py` 会检查每条
+  `ia_override` 都能在原版 `rgBeasts2` 找到匹配、且不与 `ia_new` 撞显示名。
+- CRE 的 XP 为 0（本机 46 条，如 `MEPICE01`）时**保留原版 XP**：更新行是
+  `if %gsia_best_xp% > 0 then b.xp=... end`，避免把原版 420 覆盖成 0；其它数值照 IA CRE 更新。
+- 分类/描述/图继续沿用 InfinityUI 原版（`RGG_*` / `RGB_*` / tlk `15999` 等），运行期照走 `BestiaryStrings`。
 
-> 注意：这与「原版已有的怪不能重复加行」不矛盾——那条规则针对的是 **`ia_new`**（自带 `grp`/`desc`，
-> 重名会把原版文案顶掉）。要改原版怪的数据就用 `ia_override`，它故意不写那三列。
+**同名变体拆条（2026-12-20）**：按「35 组同名且等级差 >8」的普查结果落地：
 
-`qin06mc` 这 19 条（11 个首领 + 8 个仆从）与 `ia_new` 写法一致，区别只在来源与**安装期守卫**：
+- 35 组里含 S! 的 18 组共 29 个 S! CRE，拆成 **20 条 `IA` 后缀条目**（费罗·甘、巴洛炎魔各拆成 2 条：
+  `费罗·甘IA`/`高阶费罗·甘IA`、`巴洛炎魔IA`/`高阶巴洛炎魔IA`）。其中 10 组此前没有 CSV 行 → 新增 11 条
+  `ia_new` 行（巴洛炎魔 L20/L30 各一条）；费罗·甘另从已有 `ia_new` 行拆出 `高阶费罗·甘IA` 1 条，
+  合计新增 12 条。已有 10 条行改名或改独立：`法师/刺客/圣者/狂战士/精灵/叛军/费罗·甘` 7 条 `ia_new` 改名
+  + `S!SUPGOL` 由此前的 `ia_override` 转为独立 `至尊魔像IA` + 两条 qin06mc（见下）。
+- `Q6MC_TE` 从 `ia_override` 独立为 `qin06mc` 条目 **火蜥蜴贵族mc**（不再覆盖原版 `SALGRFIR` 行），
+  `Q6MC_L1A` 改名为 **贵族风巨灵mc**；原版条目一律不动。
+- 22 条 `name_ref` 在 `game.tra` 占 `@25110119..@25110140`（20 个 IA 名 + 2 个 mc 名）。生成器在行处理前
+  对相关变体逐个 `COPY_EXISTING` 并写 CRE `0x08` name strref，所以击杀日志与图鉴统计都会落到新显示名；
+  没有 `name_ref` 的 `ia_override` 仍沿用原版名字。
+- 拆条后 `S!SUPGOL/GOW`（至尊魔像IA）和 `Q6MC_TE`（火蜥蜴贵族mc）不再更新原版行；`S!FERELE`（高阶费罗·甘IA）
+  从 `费罗·甘IA` 拆出，`S!BALOR2/F`（高阶巴洛炎魔IA，L30）与 `S!BALOR/H`（巴洛炎魔IA，L20）分列。
+  原版 `至尊魔像`、`火蜥蜴贵族`、`巴洛炎魔` 等行保持 InfinityUI/原版数值。
+
+**撞显示名的 4 组**（`ia_new` 与 `ia_override` 同名，保留 `ia_new`，override 标 `ia_override_skip`）：
+痛苦的巫妖（`S!GLCHRA` / `GRVLCH01`）、次阶幽灵蜘蛛（`S!SPIDE3` / `SPIDGI01`）、
+巨魔贵族（`S!NTROL2` / `TROLDE01`）、幽灵蜘蛛（`S!SPID2H` / `SPIDPH01`）——这 4 条 override 的数值
+与对应 `ia_new` 一致（或 XP 为 0），去掉不会丢信息。
+
+**3 条改判为 `ia_new` 的条目**（原 `find_ia_override.py` 把整份 `M_RGBST1.lua` 连 `rgBeasts1`/IWD 表一起扫，
+误判成原版已有同名行；现脚本只扫 `rgBeasts2`）：`CESKEL01` 崔米镇创始人（沿用原版同 cre 骷髅战士
+`desc=15999` / `grp=RGG_UNDS` / `pic=190`）、`OGREGRSU` 食人魔狂战士（`15998` / `6313` / `121`）、
+`FINMEL01` 梅丽珊（自写 `@25110118`、`grp=RGG_BOSS`、`pic=235` 借人类女性首领帧）。
+`audit_ia_bestiary.py` 对 `ia_override` / `ia_override_skip` 仍要求三列为空。
+
+`qin06mc` 这 20 条（11 个首领 + 8 个仆从 + 独立的 `Q6MC_TE`）与 `ia_new` 写法一致，区别只在来源与**安装期守卫**：
 整条 `table.insert` 块被 `ACTION_IF FILE_EXISTS_IN_GAME ~q6mc_xx.cre~` 包住，没装
 《淬炼：火神宫》或该 CRE 缺失时整条静默跳过（不打印「跳过」噪音，也不 FATAL）。
 分类：**首领 11 条必须写成 InfinityUI 的 `RGG_BOSS`**，仆从 8 条用 `@25110084`「火神宫·仆从」。
@@ -288,25 +319,28 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   要求 `Global` 紧邻）；后来由同文件的 `b_mage_stronghold` 以「出口改 1 + 无职业镜像块」
   落地（见下面「据点法袍」）。
 
-**图鉴条目与文案（2026-12-15 现状）**
+**图鉴条目与文案（2026-12-20 现状）**
 
-**规模**：`data/ia_bestiary.csv` **358 行** = **169 条 `ia_new`** + **170 条 `ia_override`**
-+ **19 条 `qin06mc`**。安装期往 `rgBeasts2` 追加 358 行（`qin06mc` 那 19 条只在装了
-《淬炼：火神宫》时写入）：`ia_new` / `qin06mc` 自带分类/描述/图帧，`ia_override` 只刷新数值、
-其余字段沿用 InfinityUI 原版（见上一节）。
+**规模**：`data/ia_bestiary.csv` **370 行** = **185 条 `ia_new`** + **161 条 `ia_override`**
++ **4 条 `ia_override_skip`** + **20 条 `qin06mc`**。安装期往 `rgBeasts2` 写 **205 行新条目**
+（`ia_new` 185 + `qin06mc` 20；`qin06mc` 只在装了《淬炼：火神宫》时写入）并**原地更新 161 行**原版条目
+（4 条 `ia_override_skip` 不输出）：`ia_new` / `qin06mc` 自带分类/描述/图帧，`ia_override` 只刷新
+原版同名行的数值、其余字段沿用 InfinityUI 原版（见上一节）。其中 22 条带 `name_ref`（20 个 S! 拆条 +
+2 个 qin06mc 独立名），TRA 名字占 `@25110119..@25110140`。
 
-**描述来源**（`ia_new` 169 行）：
+**描述来源**（`ia_new` 185 行）：
 
 | 来源 | 行数 | 说明 |
 |---|---|---|
-| 自写 tra | ~65 行 / ~52 段 | `@25110040` 高阶魔像共用 ×9、`@25110041` 龙巫妖 ×2、`@25110043..63` 人类一带、`@25110064..82` 单类魔像与 boss；b29ed8b 新增 @72–82（11 段），27d2184 新增 6 条但复用已有 tra，2026-12-16 新增 11 个高 XP 首领 + 2 个杂兵（`@25110105..117`，13 段） |
-| 原版 tlk | 11 行 | `15999` 骷髅、`16000` 巨蜘蛛（UI 对 15000<strref<16100 会自动去掉首行名字） |
-| 复用 `RGB_*` | 80 行 | InfinityUI 的 `BestiaryStrings`，含精灵的 `RGB_ELVE`；其中 2 行（大主教卡祖尔、终结者）用的 `RGB_BOSS` 各语言都是空串，首领页无描述 |
+| 自写 tra | 68 行 / 55 段 | `@25110040` 高阶魔像共用 ×9、`@25110041` 龙巫妖 ×2、`@25110043..63` 人类一带、`@25110064..82` 单类魔像与 boss；b29ed8b 新增 @72–82（11 段），27d2184 新增 6 条但复用已有 tra，2026-12-16 新增 11 个高 XP 首领 + 2 个杂兵（`@25110105..117`，13 段），2026-12-20 梅丽珊 `@25110118` |
+| 原版 tlk | 14 行 | `15999` 骷髅、`16000` 巨蜘蛛（UI 对 15000<strref<16100 会自动去掉首行名字）；含改判补全的崔米镇创始人 `15999`、食人魔狂战士 `15998` |
+| 复用 `RGB_*` | 103 行 | InfinityUI 的 `BestiaryStrings`，含精灵的 `RGB_ELVE`；新增拆条 12 条 + `至尊魔像IA`（`RGB_GOLJ`）也复用原版描述；其中 2 行（大主教卡祖尔、终结者）用的 `RGB_BOSS` 各语言都是空串，首领页无描述 |
 
-`ia_override` 164 行**不新增 tra、不改描述**——它们的 `grp`/`desc`/`pic` 全部留空，由 InfinityUI
-原版条目提供（`RGB_*` / `RGG_*` / tlk strref）。所以新增自写文案的活只落在 `ia_new` 与 `qin06mc` 上。
+`ia_override` 161 条**不新增 tra、不改描述**——它们的 `grp`/`desc`/`pic` 全部留空，由 InfinityUI
+原版条目提供（`RGB_*` / `RGG_*` / tlk strref）；另 4 条 `ia_override_skip` 因与 `ia_new` 撞显示名
+不输出。所以新增自写文案的活只落在 `ia_new` 与 `qin06mc` 上。
 
-`qin06mc` 19 行**全部自写 tra**（`@25110085..103`），文案取《淬炼：火神宫》的对话与物品故事后精简到
+`qin06mc` 20 行中 19 行**全部自写 tra**（`@25110085..103`；`Q6MC_TE` 那条复用 `RGB_SALA`），文案取《淬炼：火神宫》的对话与物品故事后精简到
 45–60 字：首领段写来历与打法特征（如埃克瑟科「只要还有仆从活着，他就杀不死」、加尔贡的死亡联动），
 仆从段只写一两句。图帧同样按动画 ID 对：火蜥蜴 `0xE900` → 140、冰蜥蜴 `0xE910` → 39、
 双头巨人 `0xE010` → 63、土元素 `0x7300/0x7301` → 56、火元素 `0x7310/0x7311` → 57、
@@ -332,24 +366,28 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   所以两只「图书管理员」不冲突：`S!bolich` = 图书管理员（巫妖，strref 103724）、
   `s!libmag` = 图书馆管理员（人类，103763），各成一条。
 - **要给原版已有的怪改数据，用 `ia_override` 而不是 `ia_new`**：`ia_new` 自带 `grp`/`desc`/`pic`，
-  重名会把原版文案顶掉；`ia_override` 故意不写这三列，只刷新数值，文案照旧。
-  原版图鉴里已有、IA 又改了数据的怪共 **164 个**，全部按 `ia_override` 补了行。
-  名单可随时用 `scripts/find_ia_override.py` 重扫（IA 改版后跑一遍，看有没有新增）：
+  重名会让 InfinityUI 按显示名匹配到多行；`ia_override` 不写这三列，生成器会在原版同名行上原地刷新数值，
+  文案照旧。原版图鉴里已有、IA 又改了数据的怪现为 **161 条生效 + 4 条撞名跳过**（名单可随时用
+  `scripts/find_ia_override.py` 重扫；脚本只扫 `rgBeasts2`，IA 改版后跑一遍看有没有新增）：
 
   ```
   python gsConfigIA/scripts/find_ia_override.py --infinityui <InfinityUI 目录> --game <游戏目录>
   ```
 
-  识别口径是「override 里的非 `S!` CRE」∩「原版图鉴 `cre='…'`」，IA 自建怪一律 `S!` 前缀，故不混入。
+  识别口径是「override 里的非 `S!` CRE」∩「原版 `rgBeasts2` 图鉴 `cre='…'`」，IA 自建怪一律 `S!` 前缀，
+  故不混入；与 `ia_new` 撞显示名的（4 组）标 `ia_override_skip`。注意跨 mod 的非 `S!` CRE
+  （如 qin06mc 的 `Q6MC_TE`/`Q6MC_L1A`）会绕过这个假设，重扫后要人工排除或改归 `qin06mc`。
 - **IA 的 boss 常常两边表都没有**：奥库斯（`S!orcus`）原本既不在原表也不在 CSV，
   所以图鉴里根本没有它（击杀不产生日志），2026-12-14 才补行。补 boss 前先按名字把两边都查一遍；
   IA 的 boss 在 CRE 里 EA 常写 128 NEUTRAL、脚本刷的怪 XP=0，按 EA/XP 单条筛会漏。
 
 **分类**：`grp` 用 `@25110001..@25110042` 的伪层级标签（「魔像·琥珀」这类）加 2026-12-14 新增的
 `@25110074`「魔像·皮革」；`qin06mc` 首领 11 条用 `RGG_BOSS`（首领页只认这一个键，见上文
-「三类条目」那节）、仆从 8 条用 `@25110084`「火神宫·仆从」；
+「四类条目」那节）、仆从 8 条用 `@25110084`「火神宫·仆从」；
 其余复用 InfinityUI 的 `RGG_*`。2026-12-16 新增 `@25110104`「精灵」（奴隶工头用，`pic` 61）与
-`@25110116` 的「混乱」（直接复用 `RGG_MIST`，雾状）。新增自写描述从 **`@25110118`** 起排。
+`@25110116` 的「混乱」（直接复用 `RGG_MIST`，雾状）；2026-12-20 新增 `@25110118`（梅丽珊）。
+`@25110118` 是梅丽珊描述；`@25110119..@25110140` 已用于 22 个拆条显示名（`name_ref`），
+新增自写描述从 **`@25110141`** 起排。
 
 ## 原版 NPC 定制化（c_npcs，已实装）
 
@@ -473,7 +511,7 @@ IA 用 `ADD_KIT` 动态取 kit 号，本机 IA 脚本里一部分浪人门指向
 - IA 判定用 `MOD_IS_INSTALLED ~ImprovedAnvil\Setup-ImprovedAnvil.tp2~ 0`，依赖 tp2 的相对路径；
   如果 IA 换了目录名/安装器名，需要同步改 `gsConfigIA.tp2`。
 - gsCombatStats 判定用 `FILE_EXISTS_IN_GAME ~M_GSCS.lua~`（override 里的核心 Lua）。
-- 图鉴里的 `qin06mc` 19 条依赖《淬炼：火神宫》（可选前置）：没装时生成物里的
+- 图鉴里的 `qin06mc` 20 条依赖《淬炼：火神宫》（可选前置）：没装时生成物里的
   `FILE_EXISTS_IN_GAME` 守卫会静默跳过；装了它，gsConfigIA 仍要在它之后安装。
 - WeiDU 退出码不可信：验证看 `SETUP-GSCONFIGIA.DEBUG` 里的 `[gsConfigIA]` 行与
   `_gsmods_external/gsConfigIA_markers/` 产物，必要时再用 `ni` 校验资源。

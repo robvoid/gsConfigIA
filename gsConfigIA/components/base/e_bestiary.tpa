@@ -4,13 +4,16 @@
 // InfinityUI 的图鉴表在 override/M_RGBST1.lua（rgBeasts1/2/3），BG2EE 走
 // rgBeasts2。原版表只收原版怪，IA 新增的 591 个 S!*.cre 有 499 个不在表内。
 // 这里按 data/ia_bestiary.csv 的清单，安装期从 CRE 读名字 strref 与各项数值，
-// 往 M_RGBST1.lua 末尾追加 table.insert(rgBeasts2, {...})。
+// 往 M_RGBST1.lua 末尾追加 GSIA 块：ia_new / qin06mc 用 table.insert 追加新行；
+// ia_override 原地更新原版表里已有行的数值字段（不再追加同名重复行）。
+// CSV 的 name_ref 非空时（S! 变体拆条 / qin06mc 独立），生成物会先把对应 CRE 的
+// name strref（0x08）改成 TRA 里的新显示名（IA / mc 后缀），再按新名字追加条目。
 //
 // 为什么要安装期读：图鉴是按「显示名文本」匹配战斗日志的，名字 strref 由 IA
 // 安装时写进 tlk，跨机器/跨安装顺序都会变号；数值也会随 IA 改版漂移。写死任何
 // 一个都会让整合版稍有变化就整批错位。
 //
-// 只追加、不改 UI.MENU：分类与描述用安装期 RESOLVE_STR_REF 得到的 tlk 数字
+// 只改 M_RGBST1.lua 的 rgBeasts2、不改 UI.MENU：分类与描述用安装期 RESOLVE_STR_REF 得到的 tlk 数字
 // strref，rgGetBestiaryCategory / rgGetBestiaryDesc 本来就支持数字（IWD 表与
 // 原版 15988/15999 都是先例）。现存 RGG_* 键照用（「首领」页靠文本相等判定）。
 //
@@ -30,6 +33,8 @@ DEFINE_ACTION_FUNCTION e_bestiary BEGIN
 			PRINT ~[gsConfigIA] M_RGBST1.lua 里已有 GSIA 块，跳过图鉴追加~
 		END ELSE BEGIN
 			APPEND ~M_RGBST1.lua~ ~-- GSIA-BEGIN (gsConfigIA 生成，勿手改；重装会整块重建)~ KEEP_CRLF
+			// 记下原版表行数，ia_override 的原地更新只改这些行，不碰后面追加的新条目
+			APPEND ~M_RGBST1.lua~ ~local gsia_orig_n = #rgBeasts2~ KEEP_CRLF
 			LAF gsia_bestiary_rows END
 			APPEND ~M_RGBST1.lua~ ~-- GSIA-END~ KEEP_CRLF
 		END

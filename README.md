@@ -29,13 +29,15 @@ WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
   （拆掉吉普赛 / 利马克 / 微光 / 善恶丑的职业门槛，含掉落与锻造，见下）；**d 法术物品职业**已实装
   六本属性书重量改 1、SibelNPC 超模物品削弱（15 件改数值 + 22 件剥手写可用性段，没装 SibelNPC 时整段跳过），
   以及 SPWII41 附加 2 条 321 移除 + 3 条 206 法术免疫（q6xds2 / q6xds2b / c4ef001，两个资源都在时才处理）；
-  **e 是怪物图鉴数据**——按 `gsConfigIA/data/ia_bestiary.csv`（当前 **358 条**）在安装期读取
-  游戏里实际生效的 CRE，往 InfinityUI 的 `override/M_RGBST1.lua` 追加 `rgBeasts2` 行。
-  表里用 `source` 列分三类：`ia_new`（169 条，IA 自建怪，自带分类/描述/图帧）、
-  `ia_override`（170 条，IA 改过数据的原版怪，只更新数值，分类/描述/图沿用 InfinityUI 原版——
-  同名条目后插入覆盖先插入的）、`qin06mc`（19 条，《淬炼：火神宫》的 11 个首领 + 8 个仆从；
-  没装这个 mod 时逐条静默跳过）。数值都跟着实际资源和当前语言走，不写死 strref；
-  改内容只改 CSV 再跑 `scripts/gen_ia_bestiary_tph.py`。
+  **e 是怪物图鉴数据**——按 `gsConfigIA/data/ia_bestiary.csv`（当前 **370 条**）在安装期读取
+  游戏里实际生效的 CRE，往 InfinityUI 的 `override/M_RGBST1.lua` 的 GSIA 块写 `rgBeasts2` 数据。
+  表里用 `source` 列分四类：`ia_new`（185 条，IA 自建/补全条目，追加新行，自带分类/描述/图帧）、
+  `ia_override`（161 条，IA 改过数据的原版怪，**原地更新原版同名行**的数值，分类/描述/图沿用 InfinityUI 原版）、
+  `ia_override_skip`（4 条，与 `ia_new` 撞显示名，跳过不输出）、
+  `qin06mc`（20 条，《淬炼：火神宫》的 11 个首领 + 8 个仆从 + 独立出来的 `Q6MC_TE`；没装这个 mod 时逐条静默跳过）。
+  其中 22 条带 `name_ref`：20 个 S! 变体拆出后显示名加 `IA` 后缀（费罗·甘与巴洛炎魔各再拆 1 条高阶），
+  2 个 qin06mc 条目独立为「火蜥蜴贵族mc」「贵族风巨灵mc」；安装期同时改对应 CRE 的 name strref，原版条目不动。
+  数值都跟着实际资源和当前语言走，不写死 strref；改内容只改 CSV 再跑 `scripts/gen_ia_bestiary_tph.py`。
 - **增量升级**（组件 2）：目前只有占位单元 `u001_placeholder`（留给本版本发布后按玩家反馈做增量升级；
   当前开发阶段的新内容都写进基础修改的各个子文件）。
 

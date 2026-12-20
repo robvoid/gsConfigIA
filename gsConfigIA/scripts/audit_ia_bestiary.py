@@ -53,7 +53,7 @@ def load_tra():
 def load_csv():
     import csv
     rows = list(csv.DictReader(io.open(CSV_PATH, encoding="utf-8")))
-    cols = ["name", "rep_resref", "grp_ref", "grp", "desc_ref", "pic", "variants", "note", "source"]
+    cols = ["name", "rep_resref", "grp_ref", "grp", "desc_ref", "pic", "variants", "note", "source", "name_ref"]
     if rows and list(rows[0].keys()) != cols:
         err("CSV 列不对：%r" % list(rows[0].keys()))
     return rows
@@ -65,7 +65,8 @@ def check_csv(rows, tra):
         n = r["name"].strip()
         rr = r["rep_resref"].strip()
         source = r.get("source", "ia_new").strip()
-        is_override = (source == "ia_override")
+        is_override = source in ("ia_override", "ia_override_skip")
+        nr = r.get("name_ref", "").strip()
         if not n or not rr:
             err("第 %d 行名字或 resref 为空" % i)
             continue
@@ -78,10 +79,21 @@ def check_csv(rows, tra):
         if n in DROP_NAMES:
             err("不该出现的名字（与原版表重名）：%s" % n)
 
-        # ia_override 行：grp_ref/desc_ref/pic 留空（保留 InfinityUI 原版值），跳过校验
+        if nr:
+            if is_override:
+                err("%s 是 %s，不应设置 name_ref" % (n, source))
+            elif not re.match(r"^@25\d{6}$", nr):
+                err("%s 的 name_ref 编号不对：%s" % (n, nr))
+            elif int(nr[1:]) not in tra:
+                err("%s 的 name_ref 在 game.tra 里找不到：%s" % (n, nr))
+            elif tra[int(nr[1:])] != n:
+                err("%s 的 name_ref 文案与 name 不一致：%r != %r"
+                    % (n, tra[int(nr[1:])], n))
+
+        # ia_override / ia_override_skip 行：grp_ref/desc_ref/pic 留空（沿用原版值），跳过校验
         if is_override:
             if r["grp_ref"].strip() or r["desc_ref"].strip() or r["pic"].strip():
-                warn("%s 是 ia_override 但 grp_ref/desc_ref/pic 非空（应留空）" % n)
+                warn("%s 是 %s 但 grp_ref/desc_ref/pic 非空（应留空）" % (n, source))
         else:
             pic = r["pic"].strip()
             if not pic.isdigit() or not (0 <= int(pic) <= PIC_MAX):
@@ -138,11 +150,14 @@ def check_tph_sync():
 
 
 def check_game(game):
-    """有游戏目录时：resref 是否存在、是否与原版图鉴表重名。"""
+    """有游戏目录时：resref 是否存在、与原版/追加条目是否撞显示名。"""
     ov = os.path.join(game, "override")
+    langroot = os.path.join(game, "lang")
     tlk_path = None
-    for lang in os.listdir(os.path.join(game, "lang")):
-        p = os.path.join(game, "lang", lang, "dialog.tlk")
+    langs = os.listdir(langroot) if os.path.isdir(langroot) else []
+    order = [l for l in ("zh_CN", "en_US") if l in langs] + [l for l in langs if l not in ("zh_CN", "en_US")]
+    for lang in order:
+        p = os.path.join(langroot, lang, "dialog.tlk")
         if os.path.exists(p):
             tlk_path = p
             break
@@ -158,19 +173,42 @@ def check_game(game):
             return "<oob>"
         so = struct.unpack_from("<I", data, 18 + s * 26 + 0x12)[0]
         sl = struct.unpack_from("<I", data, 18 + s * 26 + 0x16)[0]
-        return data[sbase + so:sbase + so + sl].decode("utf-8", "replace")
+        return data[sbase + so:sbase + so + sl].split(b"\x00")[0].decode("utf-8", "replace")
 
     lua = io.open(os.path.join(ov, "M_RGBST1.lua"), encoding="utf-8", errors="replace").read()
+    # 只取原版段（-- GSIA-BEGIN 之前），且只取 rgBeasts2（BG2EE 用表，不含 rgBeasts1）
+    orig_lua = lua.split("-- GSIA-BEGIN", 1)[0]
+    m2 = re.search(r"rgBeasts2\s*=\s*\{(.*?)\n\}", orig_lua, re.S)
+    seg2 = m2.group(1) if m2 else orig_lua
     vanilla = set()
-    for m in re.finditer(r"\{name=(\d+)", lua):
+    for m in re.finditer(r"\{name=(\d+)", seg2):
         vanilla.add(fetch(int(m.group(1))))
 
-    have = set()
+    have = {}
     for f in os.listdir(ov):
         if f.lower().endswith(".cre"):
-            have.add(f[:-4].upper())
+            have[f[:-4].upper()] = f
+
+    def cre_name(resref):
+        fn = have.get(resref.upper())
+        if not fn:
+            return None
+        head = open(os.path.join(ov, fn), "rb").read(12)
+        if len(head) < 12:
+            return None
+        return fetch(struct.unpack_from("<I", head, 8)[0])
 
     rows = load_csv()
+    tra = load_tra()
+
+    def expected_name(r):
+        nr = r.get("name_ref", "").strip()
+        if nr and nr.startswith("@") and nr[1:].isdigit():
+            txt = tra.get(int(nr[1:]))
+            if txt is not None:
+                return txt
+        return cre_name(r["rep_resref"])
+
     q6_missing = [r["name"] for r in rows
                   if r.get("source", "").strip() == "qin06mc"
                   and r["rep_resref"].upper() not in have]
@@ -184,9 +222,40 @@ def check_game(game):
     if missing:
         # 只报代表 resref；变体缺失是允许的（生成时会 FILE_EXISTS_IN_GAME 跳过）
         err("代表 resref 不在 override：%s" % ", ".join(missing))
-    clash = [r["name"] for r in rows if r["name"] in vanilla]
-    if clash:
-        err("与原版图鉴表重名（会被静默覆盖）：%s" % ", ".join(clash))
+
+    # 追加新行（ia_new / qin06mc）的显示名：不能与原版重名，彼此也不能撞名
+    new_names = {}
+    for r in rows:
+        source = r.get("source", "ia_new").strip()
+        if source not in ("ia_new", "qin06mc"):
+            continue
+        nm = expected_name(r)
+        if nm is None:
+            continue  # qin06mc 缺失或上面已报 missing
+        if nm in vanilla:
+            err("ia_new 与原版 rgBeasts2 重名：%s（%s）" % (r["name"], nm))
+        if nm in new_names:
+            err("追加条目撞显示名：%s（%s 与 %s）" % (nm, new_names[nm], r["rep_resref"]))
+        else:
+            new_names[nm] = r["rep_resref"]
+
+    # ia_override 必须能找到原版同名行、且不能和 ia_new 撞显示名
+    for r in rows:
+        source = r.get("source", "ia_new").strip()
+        if source not in ("ia_override", "ia_override_skip"):
+            continue
+        nm = expected_name(r)
+        if nm is None:
+            continue
+        collision = nm in new_names
+        if source == "ia_override":
+            if nm not in vanilla:
+                err("ia_override 在原版 rgBeasts2 找不到同名条目：%s（%s）" % (r["rep_resref"], nm))
+            if collision:
+                err("ia_override 与 ia_new 撞显示名，应改 ia_override_skip：%s（%s）" % (r["rep_resref"], nm))
+        else:
+            if not collision:
+                warn("ia_override_skip 但当前不与任何 ia_new 撞显示名：%s（%s）" % (r["rep_resref"], nm))
 
 
 def main():
