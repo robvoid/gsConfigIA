@@ -2,19 +2,25 @@
 // 升级单元模板
 // ----------------------------------------------------------------------------
 // 用法：
-//   1) 复制本文件为 uNNN_<短名字>.tpa（NNN 递增，文件名决定清单可读性）
-//   2) 把下面的函数名改成与文件名一致
-//   3) 在 components/upgrade.tpa 的 INCLUDE 和 ACTION_FOR_EACH 清单里各加一行
+//   1) 复制本文件为 uNNN_YYYYMMDD.tpa（NNN 递增，YYYYMMDD 为本批日期）
+//   2) 把下面的主函数名改为 uNNN_YYYYMMDD（与文件名一致）
+//   3) 同一批次的每个修复项写成 uNNN_YYYYMMDD_<短名> 子函数，由主函数依次 LAF；
+//      同批次后续追加的内容继续写进同一个文件，不要另建 uNNN 文件
+//   4) 在 components/upgrade.tpa 的 INCLUDE 和 ACTION_FOR_EACH 清单里各加一行
 //
 // 规则：
-//   * 升级单元只用于本版本发布后、根据玩家反馈做的增量升级；发布前的新内容写进
-//     components/base/ 里，不要往这里堆。
-//   * 单元是只追加的批次。发布后不要改已发布单元的内容——标记已存在，不会重跑。
-//   * 需要重做旧内容时，新建一个单元做「补偿/覆盖」，不要删标记重装。
+//   * 升级单元只用于本版本发布后、根据玩家反馈做的增量升级；base 已冻结不再改。
+//   * 单元按日期批次命名并只追加。发布后不要改已发布单元的内容——标记已存在，
+//     不会重跑；需要重做旧内容时新建新的日期单元做「补偿/覆盖」，不要删标记重装。
 //   * 单元内尽量做定点修改（COPY_EXISTING + LPF ALTER_EFFECT 等），
 //     避免整文件替换，减少与其它 mod 的冲突。
 // ============================================================================
 
-DEFINE_ACTION_FUNCTION uNNN_template BEGIN
-	PRINT ~[gsConfigIA] upgrade/uNNN_template：模板（未做实际改动）~
+DEFINE_ACTION_FUNCTION uNNN_YYYYMMDD_item_a BEGIN
+	PRINT ~[gsConfigIA] uNNN_YYYYMMDD/item_a：模板示例（未做实际改动）~
+END
+
+DEFINE_ACTION_FUNCTION uNNN_YYYYMMDD BEGIN
+	LAF uNNN_YYYYMMDD_item_a END
+	// 同批次后续修复项在此继续追加 LAF
 END

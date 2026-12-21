@@ -1,21 +1,24 @@
 // ============================================================================
 // 增量升级组件编排
 // ----------------------------------------------------------------------------
-// 升级单元是「只追加」的批次：每个文件一个标记（upgrade.<unit>.mrk），
+// 升级单元是「只追加」的日期批次：每个文件一个标记（upgrade.<unit>.mrk），
 // 装过的跳过，没装过的执行。新增一批内容 =
-//   1) 复制 _TEMPLATE.tpa 为 uNNN_<名字>.tpa 并写内容
+//   1) 复制 _TEMPLATE.tpa 为 uNNN_YYYYMMDD.tpa（日期为本批日期）并写内容；
+//      同一批次后续追加的多项内容都写进同一个文件，由同名主函数依次调用子函数
 //   2) 在下面 INCLUDE 和清单各加一行（顺序即执行顺序）
 // 旧批次永远不要改内容 —— 改了也不会重跑（标记已存在）。
 //
-// 注意：这些单元留给本版本发布后、根据玩家反馈做的增量升级；发布前的新内容都写进
-// components/base/（基础修改），不要往这里堆。
+// 注意：这些单元留给本版本发布后、根据玩家反馈做的增量升级；base 已随 v0.8.0
+// 发布冻结，后续修复/新内容都按日期批次写进这里。
 // ============================================================================
 
 DEFINE_ACTION_FUNCTION gs_upgrade_install BEGIN
 	INCLUDE ~%mod_root%/components/upgrade/u001_placeholder.tpa~
+	INCLUDE ~%mod_root%/components/upgrade/u002_20261221.tpa~
 
 	ACTION_FOR_EACH unit IN
 		~u001_placeholder~
+		~u002_20261221~
 	BEGIN
 		LAF gs_apply_unit STR_VAR group = ~upgrade~ unit = ~%unit%~ END
 	END

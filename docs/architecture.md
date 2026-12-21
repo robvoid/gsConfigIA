@@ -46,7 +46,8 @@
     │   ├── upgrade.tpa     # 升级编排：按清单跑 upgrade/ 下的单元
     │   └── upgrade/
     │       ├── _TEMPLATE.tpa   # 新单元模板（不在清单里，不会被安装）
-    │       └── u001_placeholder.tpa
+    │       ├── u001_placeholder.tpa
+    │       └── u002_20261221.tpa   # 2026-12-21 批次（含 AR0602 读档卡死修复等）
     ├── data/ia_bestiary.csv    # 图鉴条目清单（人工维护的唯一数据源）
     ├── scripts/
     │   ├── gen_ia_bestiary_tph.py   # CSV -> lib/ia_bestiary.tph
@@ -63,7 +64,8 @@
 ```
 <游戏目录>/_gsmods_external/gsConfigIA_markers/
 ├── base.mrk                 # 基础部分整块完成（升级组件的安装条件）
-└── upgrade.u001_placeholder.mrk   # 每个升级单元一个（留给发布后的增量升级）
+├── upgrade.u001_placeholder.mrk
+└── upgrade.u002_20261221.mrk       # 每个日期批次一个（发布后的增量升级）
 ```
 
 - 基础部分只有一个标记：a/b/c/d 只是源码分块，装的时候整块执行、整块记一个 `base.mrk`。
@@ -437,7 +439,7 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
 
 只有在还没发布、标记尚未产生时才改 `components/base/*.tpa`。基础部分一旦发布就视为冻结；
 后续所有演化都走升级单元。**当前本版本尚未发布：新内容（包括据点法袍）都直接写进 base**；
-`components/upgrade/` 留给发布后收集玩家反馈的增量升级（目前只有占位 `u001_placeholder`）。
+`components/upgrade/` 留给发布后收集玩家反馈的增量升级（按日期批次命名 `uNNN_YYYYMMDD.tpa`，同批次多项内容放同一文件；当前有 `u001_placeholder` 与 `u002_20261221`）。
 
 ## 计划：b 关卡（IATweaks 任务线解禁）
 
@@ -494,7 +496,7 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
 
 b1、b1.5 与据点法袍都在 base 里（`b_areas.tpa` 的 `b_iatweaks_quests`、`b_iatweaks_jd_druid`、
 `b_mage_stronghold`），重装「基础修改」即生效。当前还在本版本发布前：新内容都写进 base 的各子文件；
-`components/upgrade/uNNN_*.tpa` 留给发布后收集玩家反馈的增量升级（目前只有占位 `u001_placeholder`）。
+`components/upgrade/uNNN_YYYYMMDD.tpa` 留给发布后收集玩家反馈的增量升级（同批次多项内容放同一文件；当前有占位 `u001_placeholder` 与 `u002_20261221`）。
 
 顺带记一条 IA 自身的坑（细节见上一节「任务线解禁」与 [iatweaks-port.md](iatweaks-port.md) §6）：
 IA 用 `ADD_KIT` 动态取 kit 号，本机 IA 脚本里一部分浪人门指向 16431（现在的 `c4JediA`）、
@@ -503,9 +505,11 @@ IA 用 `ADD_KIT` 动态取 kit 号，本机 IA 脚本里一部分浪人门指向
 
 ## 已知边界
 
-- 基础单元 a/b/c/d/e 已陆续填入正式内容；升级单元目前只有占位 `u001_placeholder`（只打印一行）。
-  发布前的改动都直接进 base；发布后的反馈才新建 `upgrade/uNNN_*.tpa`。
-  继续往基础里填内容时直接重装即可：重装会先卸载回滚并清掉标记，不会因为「占位时写下的标记」被跳过。
+- 基础单元 a/b/c/d/e 已随 v0.8.0 发布、冻结不再改；升级单元有 `u001_placeholder`（流程占位）与
+  `u002_20261221`（2026-12-21 批次，含 base 的 AR0602 读档卡死修复，见 `ar0602-load-freeze.md`）。
+  发布后的修复/反馈按日期批次新建 `upgrade/uNNN_YYYYMMDD.tpa`，同批次多项内容都追加在同一文件里
+  （文件内主函数 `uNNN_YYYYMMDD` 依次调用 `uNNN_YYYYMMDD_<短名>` 子函数）；重装会先卸载回滚并清掉
+  标记，所以升级单元不需要幂等。
 - gsConfigIA 要排在 mod 列表最后：更新时 WeiDU 需要能卸载它。之后又装了别的 mod 时，
   更新前要先卸掉那些。
 - IA 判定用 `MOD_IS_INSTALLED ~ImprovedAnvil\Setup-ImprovedAnvil.tp2~ 0`，依赖 tp2 的相对路径；

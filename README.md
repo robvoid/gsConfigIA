@@ -38,8 +38,11 @@ WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
   其中 22 条带 `name_ref`：20 个 S! 变体拆出后显示名加 `IA` 后缀（费罗·甘与巴洛炎魔各再拆 1 条高阶），
   2 个 qin06mc 条目独立为「火蜥蜴贵族mc」「贵族风巨灵mc」；安装期同时改对应 CRE 的 name strref，原版条目不动。
   数值都跟着实际资源和当前语言走，不写死 strref；改内容只改 CSV 再跑 `scripts/gen_ia_bestiary_tph.py`。
-- **增量升级**（组件 2）：目前只有占位单元 `u001_placeholder`（留给本版本发布后按玩家反馈做增量升级；
-  当前开发阶段的新内容都写进基础修改的各个子文件）。
+- **增量升级**（组件 2）：按日期批次命名单元（`uNNN_YYYYMMDD.tpa`，同批次多项内容放同一文件）。
+  `u002_20261221` 修复 v0.8.0 base 的 `AR0602.BCS` 读档黑屏卡死
+  （给 base 挂到顶部的三个块补 `Continue()`，并给原版 `OnCreation` 块加 `TakeImportItems=0` 以兼容
+  已产生的旧档，详见 [docs/ar0602-load-freeze.md](docs/ar0602-load-freeze.md)）；另保留流程占位
+  `u001_placeholder`。发布后的新内容按日期批次新建升级单元。
 
 **b 关卡 = b1 任务线解禁（已实装，2026-12-15）**：把 IA Rebalance（IATweaks）里「任务线对任意主角开放」
 的那部分重做进 b——任何主角都能推进吉普赛、微光的秘密、善恶丑三条线，并拿到对应掉落与锻造

@@ -1,6 +1,6 @@
 # AR0602 读档卡死（无界面 / 像过场模式）
 
-> 记录日期：2026-12-21　状态：**待修**（本文只记录问题与方案，未改代码）
+> 记录日期：2026-12-21　状态：**已修**（升级单元 `upgrade/u002_20261221.tpa`，不改 base）
 > 影响：v0.8.0 打包版（2026-12-16 加入 AR0602 三处补丁之后）新开的档
 
 ## 1. 现象
@@ -93,7 +93,7 @@ SetGlobal("NewGame","AR0602",1)` **从来没执行过**。
 - `AR0602.BCS` 里其它改动（`b_bg1_pantaloons` 的 `True()`、IATweaks 306 容器块、IA 的底部扩展）
   都只做 `SetGlobal` / `ActionOverride ... CreateItem`，没有任何 `StartCutScene*` / `HideGUI`。
 
-## 4. 修复方案
+## 4. 修复方案（已实装为 `upgrade/u002_20261221`）
 
 ### 4.1 根治（新开的档不再坏）
 
@@ -136,6 +136,23 @@ Global("TakeImportItems","AR0602",0)
    `AR0602.are` 变量表 `NEWGAME=1`）。
 3. 在 AR0602 存档 → 读档：正常回到游戏，界面与画面正常。
 4. 用本版旧的序章存档（`NEWGAME=0`）读档进 AR0602：不再黑屏卡住。
+
+### 4.4 实装记录（2026-12-21）
+
+base 已发布，**不改** `b_areas.tpa`、`baf/b_baldur_helm.baf`、`baf/b_sod_import.baf`，而是新增
+升级单元 `gsConfigIA/components/upgrade/u002_20261221.tpa`（子函数 `u002_20261221_ar0602_fix`，
+由主函数 `u002_20261221` 调用；登记在 `components/upgrade.tpa` 清单中）。
+
+- 对 base 生成的 `AR0602.BCS` 做 `COPY_EXISTING ... DECOMPILE_AND_PATCH`：
+  - 按各块唯一末动作匹配，给顶部三块（helm 两块 + SoD 一块）的 `RESPONSE` 末尾补 `Continue()`；
+  - 给原版 `OnCreation() + Global("NewGame","AR0602",0)` 块补
+    `Global("TakeImportItems","AR0602",0)` 条件（4.2 的旧档兼容方案）。
+- 每处改完用 `COUNT_REGEXP_INSTANCES` 自检（预期 1 处），不匹配时 `PATCH_WARN` 让安装日志可见。
+- 静态验证（2026-12-21，bgt 游戏目录，安装级、未进游戏）：安装升级组件后
+  `ni decompile AR0602.BCS` 确认顶部三块动作末尾各有 `Continue()`、原版 `OnCreation` 块条件含
+  `Global("TakeImportItems","AR0602",0)`；再次安装升级组件（先卸载回滚再由 u002 重打）结果一致；
+  `upgrade.u002_20261221.mrk` 生成且安装日志无 `PATCH_WARN`。
+- 仍需进游戏确认：新开局序章存档的 `NewGame` 变为 1；AR0602 新档/旧档（`NewGame=0`）读档都不再黑屏卡死。
 
 ## 5. 相关文件
 

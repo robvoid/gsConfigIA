@@ -1,0 +1,69 @@
+// ============================================================================
+// 升级单元 u002（批次日期 2026-12-21）
+// ----------------------------------------------------------------------------
+// 命名：发布后的增量升级按日期批次命名 uNNN_YYYYMMDD.tpa（NNN 递增，YYYYMMDD 为
+// 本批日期）。同一批次后续还有多项内容时，全部追加在本文件里：每项写成一个
+// u002_20261221_<短名> 子函数，再由文件末尾的同名主函数 u002_20261221 依次 LAF；
+// 不要为同批次的单项内容另建 uNNN 文件。
+//
+// 本批内容：
+//   - u002_20261221_ar0602_fix：修复 AR0602.BCS 读档卡死（v0.8.0 base 回归）
+//     背景：base 用 EXTEND_TOP 挂到 AR0602.BCS 顶部的三块（b_baldur_helm 两块 +
+//     b_sod_import 一块）都没有 Continue()，触发后提前结束本轮评估，吃掉了原版
+//     OnCreation() 的首次为真，导致 NewGame 始终为 0；读取已生成的新档时，原版
+//     OnCreation 块又会 HideGUI + 黑屏却无人收尾。
+//     base 已发布不再改动，本项在 base 产物上定点修复：
+//       1) 给顶部三个 RESPONSE 的末尾补 Continue()，让同一轮能走到原版 OnCreation 块；
+//       2) 给原版 OnCreation() + Global("NewGame","AR0602",0) 块补
+//          Global("TakeImportItems","AR0602",0)，让旧版已经产生的 NewGame=0、
+//          TakeImportItems=1 存档读档时不再进入黑屏过场。
+//     不改 EXTEND_TOP 的插入位置：helm 条件依赖 TakeImportItems=0，放底部会永不触发。
+// ============================================================================
+
+DEFINE_ACTION_FUNCTION u002_20261221_ar0602_fix BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~AR0602.bcs~ BEGIN
+		PRINT ~[gsConfigIA] u002_20261221/ar0602：修复 AR0602.BCS 顶部入队块与 OnCreation 条件~
+
+		COPY_EXISTING ~AR0602.bcs~ ~override~
+			DECOMPILE_AND_PATCH BEGIN
+				// 1) 博德安之盔第一块（队伍已有 HELM07）：RESPONSE 末尾补 Continue()
+				REPLACE_TEXTUALLY ~SetGlobal("GS_BALDUR_HELM_SHELF","GLOBAL",1)[ %TAB%%LNL%%MNL%%WNL%]+END~ ~SetGlobal("GS_BALDUR_HELM_SHELF","GLOBAL",1)%WNL%    Continue()%WNL%END~
+
+				// 2) 博德安之盔第二块（队伍无 HELM07，往 Shelf1 放一个）：RESPONSE 末尾补 Continue()
+				REPLACE_TEXTUALLY ~CreateItem("HELM07",0,0,0)[^%LNL%%MNL%%WNL%]*[%LNL%%MNL%%WNL%]+END~ ~CreateItem("HELM07",0,0,0)%WNL%    Continue()%WNL%END~
+
+				// 3) SoD 导入标记块：RESPONSE 末尾补 Continue()
+				REPLACE_TEXTUALLY ~SetGlobal("BD_SOD_IMPORT_11","GLOBAL",1)[ %TAB%%LNL%%MNL%%WNL%]+END~ ~SetGlobal("BD_SOD_IMPORT_11","GLOBAL",1)%WNL%    Continue()%WNL%END~
+
+				// 4) 原版 OnCreation 块：加 TakeImportItems=0 条件（兼容已经产生的旧版序章档）
+				REPLACE_TEXTUALLY ~OnCreation()[ %TAB%%LNL%%MNL%%WNL%]+Global("NewGame","AR0602",0)[ %TAB%%LNL%%MNL%%WNL%]+THEN~ ~OnCreation()%WNL%  Global("NewGame","AR0602",0)%WNL%  Global("TakeImportItems","AR0602",0)%WNL%THEN~
+
+				COUNT_REGEXP_INSTANCES ~SetGlobal("GS_BALDUR_HELM_SHELF","GLOBAL",1)[ %TAB%%LNL%%MNL%%WNL%]+Continue()~ gs_u002_helm1
+				PATCH_IF (gs_u002_helm1 != 1) BEGIN
+					PATCH_WARN ~[gsConfigIA] u002_20261221/ar0602：博德安之盔块 1 的 Continue() 计数 %gs_u002_helm1%（预期 1）~
+				END
+
+				COUNT_REGEXP_INSTANCES ~CreateItem("HELM07",0,0,0)[^%LNL%%MNL%%WNL%]*[ %TAB%%LNL%%MNL%%WNL%]+Continue()~ gs_u002_helm2
+				PATCH_IF (gs_u002_helm2 != 1) BEGIN
+					PATCH_WARN ~[gsConfigIA] u002_20261221/ar0602：博德安之盔块 2 的 Continue() 计数 %gs_u002_helm2%（预期 1）~
+				END
+
+				COUNT_REGEXP_INSTANCES ~SetGlobal("BD_SOD_IMPORT_11","GLOBAL",1)[ %TAB%%LNL%%MNL%%WNL%]+Continue()~ gs_u002_sod
+				PATCH_IF (gs_u002_sod != 1) BEGIN
+					PATCH_WARN ~[gsConfigIA] u002_20261221/ar0602：SoD 导入块的 Continue() 计数 %gs_u002_sod%（预期 1）~
+				END
+
+				COUNT_REGEXP_INSTANCES ~OnCreation()[ %TAB%%LNL%%MNL%%WNL%]+Global("NewGame","AR0602",0)[ %TAB%%LNL%%MNL%%WNL%]+Global("TakeImportItems","AR0602",0)[ %TAB%%LNL%%MNL%%WNL%]+THEN~ gs_u002_creation
+				PATCH_IF (gs_u002_creation != 1) BEGIN
+					PATCH_WARN ~[gsConfigIA] u002_20261221/ar0602：OnCreation 块的 TakeImportItems=0 条件计数 %gs_u002_creation%（预期 1）~
+				END
+			END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 找不到 AR0602.bcs，跳过 u002_20261221/ar0602~
+	END
+END
+
+// 2026-12-21 批次主函数：后续同批次修复项写好子函数后，在这里按顺序追加 LAF。
+DEFINE_ACTION_FUNCTION u002_20261221 BEGIN
+	LAF u002_20261221_ar0602_fix END
+END
