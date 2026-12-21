@@ -162,3 +162,10 @@ base 已发布，**不改** `b_areas.tpa`、`baf/b_baldur_helm.baf`、`baf/b_sod
 | `gsConfigIA/baf/b_sod_import.baf` | 置 `BD_HAVE_SOD` 与 `BD_SOD_IMPORT_01..11` 的块（无 `Continue()`） |
 | `gsConfigIA/baf/b_baldur_helm.baf` | 两个往 `Shelf1` 放 `HELM07` 的块（无 `Continue()`） |
 | `override/AR0602.BCS`（游戏目录） | 反编译后块 4 即原版 `OnCreation + NewGame=0` 块（第 37–49 行） |
+
+## 6. 后续性能反馈
+
+2026-12-21 有反馈：修复后 AR0602 新开局全图卡顿、换层后恢复。已核对 u002 只改上述 4 处（3 个
+`Continue()` + 1 个 `TakeImportItems=0` 条件），无新增循环或 `Ia*` 变量；相关排查（AR0602.BCS
+的 150 个 `Global()` trigger、IA 随机器、`CVariableHash` 只在 100% 满时扩容、InfinityUI/SadoEE
+热点与 A/B 方法）见 [stutter-troubleshooting.md](stutter-troubleshooting.md)。

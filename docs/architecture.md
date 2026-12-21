@@ -505,6 +505,8 @@ IA 用 `ADD_KIT` 动态取 kit 号，本机 IA 脚本里一部分浪人门指向
 
 ## 已知边界
 
+- 卡顿 / 帧率相关排查记录（EEex AI Speed、InfinityUI 每帧热点、SadoEE、AR0602.BCS 与全局变量哈希表）
+  见 [stutter-troubleshooting.md](stutter-troubleshooting.md)。
 - 基础单元 a/b/c/d/e 已随 v0.8.0 发布、冻结不再改；升级单元有 `u001_placeholder`（流程占位）与
   `u002_20261221`（2026-12-21 批次，含 base 的 AR0602 读档卡死修复，见 `ar0602-load-freeze.md`）。
   发布后的修复/反馈按日期批次新建 `upgrade/uNNN_YYYYMMDD.tpa`，同批次多项内容都追加在同一文件里

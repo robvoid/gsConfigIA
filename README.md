@@ -79,6 +79,9 @@ BOOK08 3 本；只给 IDENTIFIED、可掉落，用 `INV` + `NOMOVE` 不覆盖原
 图鉴的描述策略（哪些沿用原版、哪些自写、弱点怎么核）与物品削弱的实现细节见
 [docs/architecture.md](docs/architecture.md) 的对应小节。
 
+卡顿 / 帧率问题（EEex AI Speed 与 Uncap FPS、InfinityUI 每帧热点、AR0602.BCS 与全局变量哈希表）
+的排查记录见 [docs/stutter-troubleshooting.md](docs/stutter-troubleshooting.md)。
+
 ## 注意
 
 - **gsConfigIA 要排在 mod 列表最后**：更新时 WeiDU 需要能卸载它，它会先回滚上一次的改动、
