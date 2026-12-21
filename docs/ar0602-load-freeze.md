@@ -1,0 +1,147 @@
+# AR0602 读档卡死（无界面 / 像过场模式）
+
+> 记录日期：2026-12-21　状态：**待修**（本文只记录问题与方案，未改代码）
+> 影响：v0.8.0 打包版（2026-12-16 加入 AR0602 三处补丁之后）新开的档
+
+## 1. 现象
+
+- 在序章地图 **AR0602** 里读档：没有操作界面、像进了过场模式、画面不动（全黑 / 无 HUD），只能强退。
+- 出了序章之后的地图（AR0603 及以后）读档一切正常。
+- 新开一局进序章本身能玩（能正常看过场、走出序章）。
+
+## 2. 根因
+
+`b_areas.tpa` 里三个针对 `AR0602.BCS` 的补丁用 `EXTEND_TOP` 挂块，**挂上去的块都没有 `Continue()`**，被排到了原版块的前面。原版 `AR0602.BCS` 的最前面是这样一块：
+
+```
+IF
+  OnCreation()
+  Global("NewGame","AR0602",0)
+THEN
+  RESPONSE #100
+    StartCutSceneMode()
+    HideGUI()
+    FadeToColor([1.0],0)              // 全黑
+    SetGlobal("NewGame","AR0602",1)
+    Continue()
+END
+```
+
+后面 `Global("TakeImportItems","AR0602",0)` 块的最后是 `StartCutScene("NewGame")`；该过场
+（`NEWGAME.BCS`）结束时才 `UnhideGUI()` / `EndCutSceneMode()`。
+
+关键语义（IESDP，BGEE 触发器 `0x0036 OnCreation()`）：**脚本在本局中第一次被处理时为真**
+（区域脚本：进区域 / 读档重建后第一次处理）。
+
+IE 脚本一轮评估里，某块条件成立并执行后，**没有 `Continue()` 就停止本轮的后续块评估**。
+所以：
+
+### 新开局
+
+现在 `AR0602.BCS` 顶部的块顺序是（`ni decompile override/AR0602.BCS`，行号为反编译后行号）：
+
+| 顺序 | 块 | 行 | 条件（新开局） | 有无 `Continue()` |
+|---|---|---|---|---|
+| 1 | `b_baldur_helm` 块 1 | 1–8 | `PartyHasItem("HELM07")` 假 → 不触发 | 无 |
+| 2 | `b_baldur_helm` 块 2 | 10–18 | `!PartyHasItem("HELM07")` 真 → **触发** | **无** |
+| 3 | `b_sod_import` 块 | 20–34 | `BD_HAVE_SOD=0` → 触发 | **无** |
+| 4 | **原版 `OnCreation` 块** | 37–49 | — | 有 |
+| 5 | 原版 `BG1Pantaloons`（已改 `True()`） | 51–58 | — | 有 |
+| 6 | 原版 `BG1DrizztItem` | 60–70 | — | 有 |
+| 7 | 原版 `TakeImportItems` → `StartCutScene("NewGame")` | 72–95 | — | — |
+
+（`b_baldur_helm` 是最后调用的，两次 `EXTEND_TOP` 都插到最前面，所以 helm 两块排在最顶部。）
+
+第 1 轮：块 2 触发 → 本轮到此结束；**`OnCreation()` 的「第一次」被这一轮用掉了**。
+此后各轮 `OnCreation()` 永远为假 → 块 4 的 `StartCutSceneMode / HideGUI / 黑屏淡化 /
+SetGlobal("NewGame","AR0602",1)` **从来没执行过**。
+
+- 新开局还能玩：块 7 照常执行，`StartCutScene("NewGame")` 自己会把画面/界面演完并
+  `UnhideGUI() / EndCutSceneMode()`，看起来只是开场少了黑屏淡入 / 没进 `StartCutSceneMode`。
+- **副作用**：`Global("NewGame","AR0602")` 始终是 0（原版 `AR0602.ARE` 本身没有变量表，
+  没有预设值，只能靠块 4 写）。
+- 本版新开的档里，`TakeImportItems` 仍是 1（块 7 会正常执行并写入）。
+
+### 读 AR0602 的存档
+
+新会话里区域脚本第一次被处理，`OnCreation()` 再次为真；而存档里 `NewGame` 还是 0：
+
+1. 块 1 / 2 的前置 `Global("TakeImportItems","AR0602",0)` 已是 1 → 跳过；
+2. 块 3 的 `Global("BD_HAVE_SOD","GLOBAL",0)` 已是 1 → 跳过；
+3. 块 4 条件 `OnCreation() && Global("NewGame","AR0602",0)` **成立** →
+   `StartCutSceneMode()`、`HideGUI()`、`FadeToColor([1.0],0)` 全黑、内存里 `NewGame=1`、`Continue()`；
+4. 之后各块全为假（`BG1Pantaloons=1`、`TakeImportItems=1`，`BG1DrizztItem` 的 OR 条件不满足）→
+   **没有任何动作再调 `UnhideGUI()` / `EndCutSceneMode()`**。
+
+于是停在「过场模式 + 界面隐藏 + 全黑」——与现象一致。别的区域没有这块，所以只有 AR0602 读档中招；
+任何 `NewGame=0` 的档以后若再次进入 AR0602，同样会中招（正常流程不会回去）。
+
+### 证据（静态核对，未进游戏复测）
+
+- 反编译 `override/AR0602.BCS` 的块顺序与行号如上；`NewGame` 的 `SetGlobal` 全文件只在块 4 里
+  （第 46 行），`OnCreation()` 全文件只在第 39 行。
+- 原始 `override/AR0602.ARE`（48192 字节）没有变量段，`NEWGAME` 不是预设变量。
+- 本机 2026-11-30 的旧序章自动存档 `000000000-Auto-Save` 里的 `AR0602.are`（解 `BALDUR.SAV`）：
+  变量表 `NEWGAME=1`、`TAKEIMPORTITEMS=1`、`MOVESCREEN=1`，区域脚本字段为 `AR0602`
+  —— 说明旧版（还没加这三块时）原版流程正常把 `NewGame` 写成了 1，这是加块之后的回归。
+
+## 3. 已排除
+
+- **gsCombatStats 读档路径**：销毁回调只清 Lua 内存；初始化回调只在自家 `gscsui` 面板在菜单栈上时
+  `Infinity_PopMenu`；GAM 数据惰性补读（全在 `pcall` 里）。不碰过场 / 界面 / 区域脚本，
+  不随地图区分；`gsCombatStats.log`（2026-12-20 23:06 那次）启动与 `会话数据 schema=4` 读回都正常。
+- `AR0602.BCS` 里其它改动（`b_bg1_pantaloons` 的 `True()`、IATweaks 306 容器块、IA 的底部扩展）
+  都只做 `SetGlobal` / `ActionOverride ... CreateItem`，没有任何 `StartCutScene*` / `HideGUI`。
+
+## 4. 修复方案
+
+### 4.1 根治（新开的档不再坏）
+
+给挂在 `OnCreation` 块前面的块都补 `Continue()`，让第一轮评估能走到原版 `OnCreation` 块：
+
+- `gsConfigIA/baf/b_baldur_helm.baf`：两个 `IF ... END` 的 `RESPONSE #100` 末尾各加 `Continue()`；
+- `gsConfigIA/baf/b_sod_import.baf`：唯一的 `RESPONSE #100` 末尾加 `Continue()`。
+
+注意：**不能改 `EXTEND_BOTTOM`**。`b_baldur_helm` 的条件是 `Global("TakeImportItems","AR0602",0)`，
+原版 `TakeImportItems` 块一执行就把它置 1，放到底部就永远不触发。
+
+`b_areas.tpa` 里已有两处 `COUNT_REGEXP_INSTANCES` 自检计数（`SetGlobal("BD_SOD_IMPORT_` 11 处、
+`CreateItem("HELM07"` 1 处）不受影响；可顺手加一条检查：`OnCreation()` 块之前的块都要带 `Continue()`，
+或至少确认 `OnCreation()` 仍只在原版块出现一次。
+
+### 4.2 旧档兼容（已经产生的 `NewGame=0` 存档）
+
+4.1 只保证**以后新开的档** `NewGame` 正常写成 1；本版已经生成的序章存档 `NewGame` 仍是 0，
+只改块顺序的话读它进 AR0602 还是会掉进 4 号块的黑屏过场。
+
+在 `b_areas.tpa` 的 AR0602 部分给原版 `OnCreation` 块的条件补一条
+（`REPLACE_TEXTUALLY`，或挂块时一并改）：
+
+```
+Global("TakeImportItems","AR0602",0)
+```
+
+即只有真正的新开局（`TakeImportItems=0`）才会走到 `StartCutSceneMode/HideGUI/黑屏`；
+`TakeImportItems=1` 的旧档读档时该块直接不成立。`NewGame` 对这类旧档保持 0 也无副作用。
+
+（备选：在顶部加一个不带 `Continue()` 的迁移块
+`IF Global("NewGame","AR0602",0) Global("TakeImportItems","AR0602",1) THEN SetGlobal("NewGame","AR0602",1) END`，
+首轮就把 `NewGame` 改成 1 并结束本轮。两种二选一即可。）
+
+### 4.3 验证
+
+1. 重装后 `ni decompile override/AR0602.BCS`：顶部 helm 两块与 sod 块的动作末尾应有 `Continue()`；
+   `OnCreation` 块条件含 `Global("TakeImportItems","AR0602",0)`。
+2. 新开局进序章后，控制台 `C:GetGlobal("NewGame","AR0602")` 应为 **1**（或看序章存档的
+   `AR0602.are` 变量表 `NEWGAME=1`）。
+3. 在 AR0602 存档 → 读档：正常回到游戏，界面与画面正常。
+4. 用本版旧的序章存档（`NEWGAME=0`）读档进 AR0602：不再黑屏卡住。
+
+## 5. 相关文件
+
+| 文件 | 内容 |
+|---|---|
+| `gsConfigIA/components/base/b_areas.tpa` | `b_sod_import_flags`（≈ L634）、`b_bg1_pantaloons`（≈ L664）、`b_baldur_helm`（≈ L687）；`b_areas` 里的调用顺序 ≈ L738–L744（`b_sod_import_flags` → `b_bg1_pantaloons` → `b_baldur_helm`） |
+| `gsConfigIA/baf/b_sod_import.baf` | 置 `BD_HAVE_SOD` 与 `BD_SOD_IMPORT_01..11` 的块（无 `Continue()`） |
+| `gsConfigIA/baf/b_baldur_helm.baf` | 两个往 `Shelf1` 放 `HELM07` 的块（无 `Continue()`） |
+| `override/AR0602.BCS`（游戏目录） | 反编译后块 4 即原版 `OnCreation + NewGame=0` 块（第 37–49 行） |
