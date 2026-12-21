@@ -18,6 +18,15 @@
 //          Global("TakeImportItems","AR0602",0)，让旧版已经产生的 NewGame=0、
 //          TakeImportItems=1 存档读档时不再进入黑屏过场。
 //     不改 EXTEND_TOP 的插入位置：helm 条件依赖 TakeImportItems=0，放底部会永不触发。
+//   - u002_20261221_c4ef_observer_fix：修复 c4EternalForce 的 c4efOBV1..6 观察者鸟
+//     在区域里无限增殖（每张图都会，AR0602 只是最早暴露的；越玩越卡、换图恢复的根因）
+//     背景：create_observer 的生成块没有 !Exists 守卫（源码里被注释），鸟自己的脚本
+//     又不会 DestroySelf；每 3 秒计时器到期时的竞态会再生成一只，同一张图里能涨到
+//     几百只（导致 InfinityUI RgRadarShowPcEffects 的每帧全区域扫描变卡）。
+//     本项在已安装的 baldur*.bcs / c4efOBV1..6.bcs 上打补丁：
+//       1) 生成块补 Global("c4efOBV_purge","GLOBAL",0) 与 !Exists("c4efOBVn")；
+//       2) c4efOBV1..6.bcs 顶部挂 purge 自毁块（baf/u002_c4ef_obv_purge.baf）；
+//       3) baldur*.bcs 顶部挂旧档清理控制块（baf/u002_c4ef_obv_purge_ctl.baf，按区域各清一次）。
 // ============================================================================
 
 DEFINE_ACTION_FUNCTION u002_20261221_ar0602_fix BEGIN
@@ -63,7 +72,87 @@ DEFINE_ACTION_FUNCTION u002_20261221_ar0602_fix BEGIN
 	END
 END
 
+// ----------------------------------------------------------------------------
+// u002_20261221_c4ef_observer_fix：修 c4efOBV 观察者鸟在区域内无限增殖
+// ----------------------------------------------------------------------------
+// 背景：c4EternalForce v5.1 的 create_observer 在 baldur.bcs / baldur25.bcs 里挂的
+// 生成块条件只有 InPartyAllowDead(PlayerN) + True() +
+// !GlobalTimerNotExpired("c4efOBVn_Exists_Timer","Global")（源码里原本的
+// !Exists("c4efOBVn") 守卫被注释掉了）。鸟自己的 c4efOBVn.bcs 头两块是
+// !TimerNotExpired → SetGlobalTimer(...,3) 在前、!TimerNotExpired → DestroySelf()
+// 在后，前块又没有 Continue()，于是 DestroySelf 永不执行；每 3 秒计时器到期时
+// 生成块与续期块竞态，前者先跑就在同一区域再生成一只。同一张图待得越久越多
+// （实测 AR0602 存档 345 个 actor 里 282 只是 c4efOBV1..6，AR0603 本体只有 39 个
+// actor），换 area 才恢复；InfinityUI 的 RgRadarShowPcEffects 每帧按区域 actor 表
+// 扫描，区域里 actor 一多就卡。
+//
+// 本项不重装 c4EternalForce，只改它已在 override 的产物：
+//   1) baldur*.bcs 的 6 个生成块补 Global("c4efOBV_purge","GLOBAL",0) 与
+//      !Exists("c4efOBVn")：区域里已有该槽的鸟就不再生成；
+//   2) c4efOBV1..6.bcs 顶部各挂一块（baf/u002_c4ef_obv_purge.baf）：
+//      c4efOBV_purge=1 时 DestroySelf()；
+//   3) baldur*.bcs 顶部挂两个清理控制块（baf/u002_c4ef_obv_purge_ctl.baf）：
+//      进入区域后第一次评估置 c4efOBV_purge=1 并起 2 秒计时器清掉旧鸟，到期置回 0，
+//      再由 1) 的生成块按槽各补回一只；c4efOBV_purge_done 是 MYAREA 区域变量，
+//      每个区域各清一次（鸟每张图都会涨，旧档 BALDUR.SAV 里存着多个到访区域的 ARE）。
+// 不动鸟自己的 41 段原版脚本（原 DestroySelf 块仍不执行，但已无影响）。
+DEFINE_ACTION_FUNCTION u002_20261221_c4ef_observer_fix BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~c4efOBV1.bcs~ BEGIN
+		PRINT ~[gsConfigIA] u002_20261221/c4ef观察者：修复 c4efOBV1..6 观察者鸟无限增殖~
+
+		ACTION_FOR_EACH gs_u002_baldur IN ~baldur.bcs~ ~baldur25.bcs~ ~bdbaldur.bcs~ BEGIN
+			ACTION_IF FILE_EXISTS_IN_GAME ~%gs_u002_baldur%~ BEGIN
+				// 1) 生成块补清理开关与 !Exists 守卫
+				COPY_EXISTING ~%gs_u002_baldur%~ ~override~
+					DECOMPILE_AND_PATCH BEGIN
+						REPLACE_TEXTUALLY ~!GlobalTimerNotExpired("c4efOBV\([1-6]\)_Exists_Timer","Global")[ %TAB%%LNL%%MNL%%WNL%]+THEN~ ~!GlobalTimerNotExpired("c4efOBV\1_Exists_Timer","Global")%WNL%  Global("c4efOBV_purge","GLOBAL",0)%WNL%  !Exists("c4efOBV\1")%WNL%THEN~
+
+						COUNT_REGEXP_INSTANCES ~!Exists("c4efOBV[1-6]")~ gs_u002_obv_exists
+						PATCH_IF (gs_u002_obv_exists != 6) BEGIN
+							PATCH_WARN ~[gsConfigIA] u002_20261221/c4ef观察者：%gs_u002_baldur% 的 !Exists 守卫 %gs_u002_obv_exists% 处（预期 6）~
+						END
+					END
+
+				// 2) 顶部挂一次性清理控制块（已挂过则跳过）
+				ACTION_IF NOT FILE_CONTAINS_EVALUATED (~%gs_u002_baldur%~ ~c4efOBV_purge_done~) BEGIN
+					EXTEND_TOP ~%gs_u002_baldur%~ ~%mod_root%/baf/u002_c4ef_obv_purge_ctl.baf~
+				END
+				COPY_EXISTING ~%gs_u002_baldur%~ ~override~
+					DECOMPILE_AND_PATCH BEGIN
+						COUNT_REGEXP_INSTANCES ~c4efOBV_purge_done~ gs_u002_obv_ctl
+						PATCH_IF (gs_u002_obv_ctl != 2) BEGIN
+							PATCH_WARN ~[gsConfigIA] u002_20261221/c4ef观察者：%gs_u002_baldur% 的清理控制块计数 %gs_u002_obv_ctl%（预期 2）~
+						END
+						COUNT_REGEXP_INSTANCES ~Global("c4efOBV_purge","GLOBAL",0)~ gs_u002_obv_purge0
+						PATCH_IF (gs_u002_obv_purge0 != 8) BEGIN
+							PATCH_WARN ~[gsConfigIA] u002_20261221/c4ef观察者：%gs_u002_baldur% 的 purge 开关 %gs_u002_obv_purge0% 处（预期 8 = 6 生成块 + 控制块 2）~
+						END
+					END
+			END
+		END
+
+		// 3) 观察者鸟脚本顶部挂 purge 自毁块
+		ACTION_FOR_EACH gs_u002_obv IN ~c4efOBV1.bcs~ ~c4efOBV2.bcs~ ~c4efOBV3.bcs~ ~c4efOBV4.bcs~ ~c4efOBV5.bcs~ ~c4efOBV6.bcs~ BEGIN
+			ACTION_IF FILE_EXISTS_IN_GAME ~%gs_u002_obv%~ BEGIN
+				ACTION_IF NOT FILE_CONTAINS_EVALUATED (~%gs_u002_obv%~ ~c4efOBV_purge~) BEGIN
+					EXTEND_TOP ~%gs_u002_obv%~ ~%mod_root%/baf/u002_c4ef_obv_purge.baf~
+				END
+				COPY_EXISTING ~%gs_u002_obv%~ ~override~
+					DECOMPILE_AND_PATCH BEGIN
+						COUNT_REGEXP_INSTANCES ~Global("c4efOBV_purge","GLOBAL",1)~ gs_u002_obv_purge1
+						PATCH_IF (gs_u002_obv_purge1 != 1) BEGIN
+							PATCH_WARN ~[gsConfigIA] u002_20261221/c4ef观察者：%gs_u002_obv% 的 purge 自毁块 %gs_u002_obv_purge1% 处（预期 1）~
+						END
+					END
+			END
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u002_20261221/c4ef观察者：未安装 c4EternalForce（找不到 c4efOBV1.bcs），跳过~
+	END
+END
+
 // 2026-12-21 批次主函数：后续同批次修复项写好子函数后，在这里按顺序追加 LAF。
 DEFINE_ACTION_FUNCTION u002_20261221 BEGIN
 	LAF u002_20261221_ar0602_fix END
+	LAF u002_20261221_c4ef_observer_fix END
 END

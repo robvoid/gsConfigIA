@@ -41,8 +41,10 @@ WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
 - **增量升级**（组件 2）：按日期批次命名单元（`uNNN_YYYYMMDD.tpa`，同批次多项内容放同一文件）。
   `u002_20261221` 修复 v0.8.0 base 的 `AR0602.BCS` 读档黑屏卡死
   （给 base 挂到顶部的三个块补 `Continue()`，并给原版 `OnCreation` 块加 `TakeImportItems=0` 以兼容
-  已产生的旧档，详见 [docs/ar0602-load-freeze.md](docs/ar0602-load-freeze.md)）；另保留流程占位
-  `u001_placeholder`。发布后的新内容按日期批次新建升级单元。
+  已产生的旧档，详见 [docs/ar0602-load-freeze.md](docs/ar0602-load-freeze.md)）；
+  并修 c4EternalForce 的 `c4efOBV1..6` 观察者鸟无限增殖（每张图都会涨，AR0602 最先暴露的越玩越卡、换图恢复根因：
+  生成块补 `!Exists` 守卫 + 旧档按区域清理，详见 [docs/stutter-troubleshooting.md](docs/stutter-troubleshooting.md)）；
+  另保留流程占位 `u001_placeholder`。发布后的新内容按日期批次新建升级单元。
 
 **b 关卡 = b1 任务线解禁（已实装，2026-12-15）**：把 IA Rebalance（IATweaks）里「任务线对任意主角开放」
 的那部分重做进 b——任何主角都能推进吉普赛、微光的秘密、善恶丑三条线，并拿到对应掉落与锻造

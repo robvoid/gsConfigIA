@@ -169,3 +169,5 @@ base 已发布，**不改** `b_areas.tpa`、`baf/b_baldur_helm.baf`、`baf/b_sod
 `Continue()` + 1 个 `TakeImportItems=0` 条件），无新增循环或 `Ia*` 变量；相关排查（AR0602.BCS
 的 150 个 `Global()` trigger、IA 随机器、`CVariableHash` 只在 100% 满时扩容、InfinityUI/SadoEE
 热点与 A/B 方法）见 [stutter-troubleshooting.md](stutter-troubleshooting.md)。
+
+**2026-12-21 晚追记**：卡顿根因已确认——c4EternalForce 的 `c4efOBV1..6` 观察者鸟在同一区域无限增殖（旧档 AR0602 的 345 个 actor 里 282 只是鸟；**每张图都会增殖，不是 AR0602 专属**，旧档里到过的 AR0603/AR0700 等也各有几十上百只），与本项 AR0602 修复无关；已在同批 u002 追加 `u002_20261221_c4ef_observer_fix`（生成块 `!Exists` 守卫 + 按区域的旧鸟清理），细节见 [stutter-troubleshooting.md](stutter-troubleshooting.md) §6。

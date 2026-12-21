@@ -1,0 +1,9 @@
+// u002_20261221：c4efOBV 观察者鸟自毁块（EXTEND_TOP 挂到各 c4efOBV1..6.bcs 顶部）
+// 旧档里已经增殖出几十上百只；载入后 baldur*.bcs 顶部的控制块会临时置 c4efOBV_purge=1，
+// 本块先于原版 41 段评估，命中即 DestroySelf()，把旧鸟清掉（之后生成块按槽各补回一只）。
+IF
+	Global("c4efOBV_purge","GLOBAL",1)
+THEN
+	RESPONSE #100
+		DestroySelf()
+END

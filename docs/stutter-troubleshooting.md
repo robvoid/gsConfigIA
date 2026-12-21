@@ -1,6 +1,7 @@
 # 卡顿 / 帧率排查笔记（2026-12-21）
 
 > 状态：**静态核对 + 玩家反馈整理，未在本机进游戏做 A/B**。  
+> **2026-12-21 晚更新**：AR0602 越玩越卡的根因已确认（c4efOBV 观察者鸟增殖），见文末 §6。  
 > 适用范围：Improved Anvil + EEex + InfinityUI + SadoEE 环境下的战斗掉帧 / AR0602 区域卡顿。  
 > 关联文档：[ar0602-load-freeze.md](ar0602-load-freeze.md)。
 
@@ -85,3 +86,46 @@
 3. 同存档：`RgRadarShowPcEffects=0`、SadoEE「地面物品栏中显示箱子」关/开、Attack Move 关/开分别对照。
 4. 若仅 AR0602 且新开局/旧档均有：检查门重开块是否有 `DoorXXOpened=1` 而门保持关闭不动的异常（正常情况下只应触发一次）。
 5. 若低端机战斗中掉到 30 以下：优先按 §2 的 InfinityUI PC 效果 + §1 的渲染 Limit=60 做 A/B。
+---
+
+## 6. 根因确认（2026-12-21 晚：c4efOBV 观察者鸟增殖）
+
+**现象**：读旧档进 AR0602 后卡、关 `RgRadarShowPcEffects` 就不卡；换图后（进一张刚重新加载的干净区域）恢复。
+
+**每张图都会增殖，不是 AR0602 专属**。生成块在 `baldur.bcs` / `baldur25.bcs`（玩家全局脚本）里，与区域脚本无关，同一张图里待得越久越多。`BALDUR.SAV` 保存的是**所有到访过的区域**（多个 `ARxxxx.are` 条目，每项是该区域离开时的快照，含 actor 表）；逐个 ARE 解出来的鸟数：
+
+| 存档（时间 / 队伍所在区） | 该档存的区域 | 该区 actor 数 | c4efOBV 鸟数 |
+|---|---|---:|---:|
+| `001-Quick-Save-3`（12-20 16:50 / AR0603） | AR0602 | 398 | **335** |
+| | AR0603 | 65 | **26** |
+| | AR0601 | 9 | 0 |
+| `001-Quick-Save`（12-20 17:12 / AR0311） | AR0602 | 398 | **335** |
+| | AR0603 | 175 | **163** |
+| | AR0700 | 113 | **56** |
+| | AR0311 | 12 | **11** |
+| | AR0400 | 98 | 0 |
+| | AR0601 / AR0069 / SQCAMP | 9 / 8 / 3 | 0 / 0 / 0 |
+| 12-13 ToB 老档 | AR4000 | 264–328 | **89–239** |
+| `debug_lag1`（12-21 21:19） | AR0602 | 345 | **282** |
+
+- 读法提醒：**`BALDUR.SAV` 的第一项 ARE 不一定是队伍当前所在区域**（当前区以 `BALDUR.GAM` 头 `0x58` 的 current area 为准；例：`001-Quick-Save-3` 第一项是 AR0601，人其实在 AR0603）。早先只读第一项得出的「AR0601/AR0069 是 0 只、只有 AR0602 有」结论是错的。
+- `AR0601` / `AR0069` / `SQCAMP` 这类只路过的过渡小图是 0；大图待久了就是几十上百只。`AR0603.are` 本体（静态文件）只有 39 个 actor，同批存档里它已经涨到 26 → 163。
+- **为什么换图就恢复**：换图时进的是游戏目录 ARE 重新加载的干净区域（不带鸟）；旧图的鸟留在存档里该区的 ARE 快照中，回到旧图时还在（但不会再涨，见下）。
+- 序章 `debug_lag1`：AR0602 的 345 个 actor 里 282 只是 `c4efOBV1..6`（c4EternalForce 的观察者鸟，正常每槽 1 只 = 6 只）；同批序章存档一路涨 4 → 90 → 262 → 282。
+
+**机制**（`EternalForce/c4EternalForce/lib/_functions.tpa` 的 `create_observer`）：
+- `baldur.bcs` / `baldur25.bcs` 的生成块条件是 `InPartyAllowDead(PlayerN)` + `True()` + `!GlobalTimerNotExpired("c4efOBVn_Exists_Timer","Global")` —— 源码里原本的 `!Exists("c4efOBVn")` 守卫被注释掉了；
+- 鸟自己的 `c4efOBVn.bcs` 头两块：`!TimerNotExpired("c4efOBVn_Exists_Timer")` → `SetGlobalTimer(...,3)` 在前，`!TimerNotExpired(...)` → `DestroySelf()` 在后；前块没有 `Continue()`，所以自毁块永不执行；
+- 每 3 秒计时器到期那一刻，生成块与续期块竞态，生成块先跑就在原区域再生成一只 → 同区域无限增殖。
+
+**为什么和雷达选项挂钩**：InfinityUI 的 `RG_RADAR_PC` 菜单（`RgRadarShowPcEffects=1` 才 `Infinity_PushMenu`）里零面积按钮的 `text lua` 每帧调 `rgRadarSearchSpritesPc()` → `my_screen_radar_Search_sprites()`；后者对**每个队员**调 `EEex_Sprite_GetAllOfTypeStringInRange(toon,"[ANYONE]",448,false)`（按区域 actor 表逐只判类型/距离），并对命中 sprite 调 `Sprite_Items()` 与 `Sprite_Timed_Effects()`（资源 Demand + 字符串取值，每个 sprite 都算，哪怕不进显示表）。区域 actor 40 → 345，每帧扫描量 ×9；6 人队又比新开局 1–2 人再多几倍调用。关掉该选项 = 不再跑这段每帧扫描。
+
+**修法**（已实装：`components/upgrade/u002_20261221.tpa` 的 `u002_20261221_c4ef_observer_fix`，不动 c4EternalForce 本体、不用重装它）：
+
+1. `baldur*.bcs` 的 6 个生成块补 `Global("c4efOBV_purge","GLOBAL",0)` 与 `!Exists("c4efOBVn")`（该槽的鸟还在就不再生成）；
+2. `c4efOBV1..6.bcs` 顶部各挂 `Global("c4efOBV_purge","GLOBAL",1)` → `DestroySelf()`（`baf/u002_c4ef_obv_purge.baf`）；
+3. `baldur*.bcs` 顶部挂清理控制块（`baf/u002_c4ef_obv_purge_ctl.baf`）：进入区域后第一次评估置 `c4efOBV_purge=1` 并起 2 秒计时器清掉旧鸟，到期置回 0，由 1) 的生成块按槽各补回一只；`c4efOBV_purge_done` 是 **MYAREA 区域变量**，**每个区域各清一次**（鸟每张图都会涨、旧档 `BALDUR.SAV` 里存着多个到访区域的 ARE；用 GLOBAL 只能清当前图，所以按区域记）。
+
+**验证**（WeiDU 25100 沙箱，拷主目录 override 的 `BALDUR.BCS` / `BALDUR25.BCS` / `c4efOBV1..6.bcs`）：装完 `ni decompile` 确认 6 个生成块均带 `Global("c4efOBV_purge","GLOBAL",0)` + `!Exists("c4efOBVn")`、顶部有控制块两段（`Global("c4efOBV_purge_done","MYAREA",0)`）、`c4efOBV1.bcs` 顶端有 purge 自毁块；卸载后文件与原版逐字节一致；同一函数连跑两次结果一致（幂等）。**未进游戏实测**（读旧档清鸟后 AR0602 actor 数应回落到 60 左右、关/开雷达都不卡；再走到旧档里污染过的 AR0603/AR0700，各再清一次）。
+
+> 前面 §1–§5 的排查（AI Speed、InfinityUI 热点、哈希表等）保留作参考；本案中 `CVariableHash` 假说已被离线数据排除（`debug_lag1` GLOBAL 350/512 = 68%，且 12-20 的旧档同为 343 条、`GSDMG_*` 253 条，与本次卡顿无时间一致的相关性）。
