@@ -1,15 +1,17 @@
 // ============================================================================
 // gsConfigIA —— 在 Improved Anvil 环境上叠加的自定义修改
 // ----------------------------------------------------------------------------
-// 结构：两个组件
+// 结构：基础组件 + 每个升级补丁批次一个追加组件
 //   1. 基础修改：所有前置 mod 装好后一次性铺底（IA + gsCombatStats）
-//   2. 增量升级：后续版本追加的新内容，一个单元（unit）一个 .tpa
+//   2. 增量升级（旧补丁批次）：后续版本追加的新内容，一个单元（unit）一个 .tpa
+//   3+. 后续补丁组件：每次升级补丁在末尾追加一个新 BEGIN（编号只增不减），
+//       每个组件都调用同一个 gs_upgrade_install，内部靠 marker 跳过已完成的单元，
+//       只跑新增单元。这样新补丁不会重装旧组件、不会牵动玩家后装的其它 mod。
 //
 // 安装状态记在 _gsmods_external/gsConfigIA_markers/ 的标记文件里。
 // 组件照常进 weidu.log：重装时 WeiDU 先卸载旧的（回滚上一次的改动；标记文件本身
 // 也是 COPY 产物，会被一起删掉），AT_UNINSTALL 再兜底清一遍，于是重装总是从
 // 干净基线全量重跑。这样单元不必自己保证幂等（"加装备"类改动不会一次叠一套）。
-// 为什么不用 NO_LOG_RECORD、以及候选的其它方案，见 docs/architecture.md。
 // ============================================================================
 
 // 备份也放到 mod 目录之外：玩家覆盖 mod 文件夹升级时不会连历史备份一起带进来
@@ -66,4 +68,16 @@ REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
 LAF gs_upgrade_install END
 
 // 同上：清掉全部 upgrade.*.mrk，重装后所有单元重新应用
+AT_UNINSTALL ~%MOD_FOLDER%\lib\markers_uninstall.bat upgrade~
+
+// ----------------------------------------------------------------------------
+// 组件 3（#2）：增量升级补丁组件（u003_20261222 批次，2026-12-23 追加）
+// 以后每个升级补丁继续在末尾追加同形状的 BEGIN；build_patch.py 取最后一个
+// BEGIN 的 0 基编号作为 --force-install-list 的目标。内部仍由 marker 控制。
+// ----------------------------------------------------------------------------
+BEGIN @3
+REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
+
+LAF gs_upgrade_install END
+
 AT_UNINSTALL ~%MOD_FOLDER%\lib\markers_uninstall.bat upgrade~

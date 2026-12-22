@@ -21,6 +21,26 @@
 //          到期置回 0，再由生成块按槽各补回一只；c4MonkP_purge_done 是 MYAREA
 //          区域变量，每个区域各清一次（旧档 BALDUR.SAV 里存着多个到访区域）。
 //     不动鸟自己的原版脚本（其原有 DestroySelf 块在 Kit 条件不满足时仍会执行）。
+//   - u003_20261222_infinityui_radar_throttle：InfinityUI 的 PC 效果组件
+//     （RG_RADAR_PC）与雷达菜单（RADAR）每帧回调节流为每 5 帧一次。
+//     背景：两个菜单各挂 3 个 0x0 按钮，每 UI 帧调用扫描/定位函数；其中
+//     my_screen_radar_Search_sprites() 每帧对半径内所有生物（不问敌我）重建
+//     Sprite_Items + Sprite_Timed_Effects，最后才挑 PC，大战时开销很大。
+//     本项不重装 InfinityUI，只在 override 层：
+//       1) 放入 M_GSRDR.lua（lua/M_GSRDR.lua）：两个 5 帧节流入口；
+//       2) 把 UI.MENU 两个菜单的 6 个每帧 text lua 触发合并为每菜单 1 个入口，
+//          另 2 个改为空操作 gsRadarNoop()（注释掉的原按钮行不匹配）。
+//     未装 InfinityUI（找不到 my__RDR.lua）时跳过；已打过补丁时跳过替换。
+//   - u003_20261222_bsme_slot_hotkeys：给 BSME（Bubb's Spell Menu Extended）
+//     加格子位置快捷键：法术菜单前 11 个可见法术格可绑定 F1~F11（按行优先、跳过
+//     等级表头/箭头/Abilities 行，次数为 0 的禁用格仍占位）；按下走 BSME 已有
+//     B3Spell_KeyPressedListener，经 B3Spell_CastSpellData 施放。Options 面板新增
+//     总开关（Slot Hotkeys）、标签显示开关（Show Slot Hotkeys）和「设置格子快捷键」
+//     绑定模式（悬停格子+按键、右键清除、Esc 退出）；键位存 Baldur.lua 的
+//     [Bubbs Spell Menu Extended]（Slot Hotkey 1..11，默认 F1~F11，None=未绑）。
+//     实装：覆盖 override 的 M_B3Spel.lua / B3SpelEx.lua（lua/bsme/），
+//     给 B3SplWei.lua 补 4 个提示字符串，给 B3Spell.menu 补 B3Spell_Menu_TEMPLATE_Hint
+//     模板（中文提示用 normal 样式，不用 MODESTOM）。未装 BSME 时跳过。
 // ============================================================================
 
 DEFINE_ACTION_FUNCTION u003_20261222_c4monk_observer_fix BEGIN
@@ -81,7 +101,68 @@ DEFINE_ACTION_FUNCTION u003_20261222_c4monk_observer_fix BEGIN
 	END
 END
 
+DEFINE_ACTION_FUNCTION u003_20261222_infinityui_radar_throttle BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~my__RDR.lua~ BEGIN
+		PRINT ~[gsConfigIA] u003_20261222/InfinityUI雷达节流：安装 M_GSRDR.lua 并把雷达/PC 效果组件每帧回调改为每 5 帧一次~
+		COPY ~%mod_root%/lua/M_GSRDR.lua~ ~override/M_GSRDR.lua~
+
+		ACTION_IF FILE_CONTAINS_EVALUATED (~UI.MENU~ ~gsRadarPcFrameTick~) BEGIN
+			PRINT ~[gsConfigIA] u003_20261222/InfinityUI雷达节流：UI.MENU 已含节流入口，跳过替换~
+		END ELSE BEGIN
+			COPY_EXISTING ~UI.MENU~ ~override~
+				// RG_RADAR_PC：保留 1 个触发入口（原 hotkey slot position 按钮），另 2 个每帧按钮改为空操作
+				// 行首 ^ + 缩进分组：不碰 RADAR 菜单里注释掉的两行同名按钮
+				REPLACE_TEXTUALLY ~^\([ %TAB%]*\)text lua "rgRadarUpdateHotkeySlotPosition(0)"~ ~\1text lua "gsRadarPcFrameTick()"~
+				REPLACE_TEXTUALLY ~^\([ %TAB%]*\)text lua "rgGetRadarPcOrder()"~ ~\1text lua "gsRadarNoop()"~
+				REPLACE_TEXTUALLY ~text lua "rgRadarSearchSpritesPc()"~ ~text lua "gsRadarNoop()"~
+				// RADAR：保留 1 个触发入口（原 scan 按钮），另 2 个每帧按钮改为空操作
+				REPLACE_TEXTUALLY ~text lua "my_screen_radar_Search_sprites()"~ ~text lua "gsRadarFrameTick()"~
+				REPLACE_TEXTUALLY ~text lua "rgRadarInspectSprite()"~ ~text lua "gsRadarNoop()"~
+				REPLACE_TEXTUALLY ~text lua "rgGetRadarEfectsArea()"~ ~text lua "gsRadarNoop()"~
+
+				COUNT_REGEXP_INSTANCES ~text lua "gsRadarPcFrameTick()"~ gs_u003_rdr_pc
+				COUNT_REGEXP_INSTANCES ~text lua "gsRadarFrameTick()"~ gs_u003_rdr_rd
+				COUNT_REGEXP_INSTANCES ~text lua "gsRadarNoop()"~ gs_u003_rdr_noop
+				PATCH_IF (gs_u003_rdr_pc != 1) OR (gs_u003_rdr_rd != 1) OR (gs_u003_rdr_noop != 4) BEGIN
+					PATCH_WARN ~[gsConfigIA] u003_20261222/InfinityUI雷达节流：UI.MENU 替换计数 PC=%gs_u003_rdr_pc%（预期 1） RADAR=%gs_u003_rdr_rd%（预期 1） noop=%gs_u003_rdr_noop%（预期 4）~
+				END
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u003_20261222/InfinityUI雷达节流：未安装 InfinityUI（找不到 my__RDR.lua），跳过~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u003_20261222_bsme_slot_hotkeys BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~B3SpelEx.lua~ BEGIN
+		PRINT ~[gsConfigIA] u003_20261222/BSME格子快捷键：安装 11 格快捷键（F1-F11 + 游戏内绑定模式）~
+		COPY ~%mod_root%/lua/bsme/M_B3Spel.lua~ ~override/M_B3Spel.lua~
+		COPY ~%mod_root%/lua/bsme/B3SpelEx.lua~ ~override/B3SpelEx.lua~
+
+		ACTION_IF NOT FILE_CONTAINS_EVALUATED (~B3SplWei.lua~ ~B3Spell_Tooltip_Slot_Hotkeys~) BEGIN
+			COPY_EXISTING ~B3SplWei.lua~ ~override~
+				REPLACE_TEXTUALLY ~-- WeiDU-defined Lua Constants --~ ~B3Spell_Tooltip_Slot_Hotkeys = "格子快捷键（F1-F11）："%LNL%B3Spell_Tooltip_Show_Slot_Hotkeys = "显示格子快捷键标签："%LNL%B3Spell_Tooltip_Edit_Slot_Hotkeys = "设置格子快捷键"%LNL%B3Spell_Tooltip_Slot_Hotkeys_Bind_Hint = "格子快捷键设置：鼠标移到法术格上按新键；右键格子清除；Esc 退出"%LNL%%LNL%---------------------------------%LNL%-- WeiDU-defined Lua Constants --~
+				COUNT_REGEXP_INSTANCES ~B3Spell_Tooltip_Slot_Hotkeys =~ gs_u003_bsme_wei
+				PATCH_IF (gs_u003_bsme_wei != 1) BEGIN
+					PATCH_WARN ~[gsConfigIA] u003_20261222/BSME格子快捷键：B3SplWei.lua 提示字符串计数 %gs_u003_bsme_wei%（预期 1）~
+				END
+		END
+
+		ACTION_IF NOT FILE_CONTAINS_EVALUATED (~B3Spell.menu~ ~B3Spell_Menu_TEMPLATE_Hint~) BEGIN
+			COPY_EXISTING ~B3Spell.menu~ ~override~
+				REPLACE_TEXTUALLY ~\(name "B3Spell_Menu_TEMPLATE_Text"[ %TAB%]*%LNL%[ %TAB%]*}\)~ ~\1%LNL%%LNL%    template%LNL%    {%LNL%        label%LNL%        {%LNL%            enabled true%LNL%            text lua "B3Spell_Menu_TEMPLATE_Hint_Text()"%LNL%            text style "normal"%LNL%            text color lua "B3Spell_Menu_TEMPLATE_Hint_Color()"%LNL%            text shadow 1%LNL%            text useFontZoom 0%LNL%        }%LNL%        name "B3Spell_Menu_TEMPLATE_Hint"%LNL%    }~
+				COUNT_REGEXP_INSTANCES ~B3Spell_Menu_TEMPLATE_Hint~ gs_u003_bsme_menu
+				PATCH_IF (gs_u003_bsme_menu != 3) BEGIN
+					PATCH_WARN ~[gsConfigIA] u003_20261222/BSME格子快捷键：B3Spell.menu Hint 模板计数 %gs_u003_bsme_menu%（预期 3 = name 行 + 文本/颜色函数名）~
+				END
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u003_20261222/BSME格子快捷键：未安装 BSME（找不到 B3SpelEx.lua），跳过~
+	END
+END
+
 // 2026-12-22 批次主函数：后续同批次修复项写好子函数后，在这里按顺序追加 LAF。
 DEFINE_ACTION_FUNCTION u003_20261222 BEGIN
 	LAF u003_20261222_c4monk_observer_fix END
+	LAF u003_20261222_infinityui_radar_throttle END
+	LAF u003_20261222_bsme_slot_hotkeys END
 END

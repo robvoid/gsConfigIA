@@ -116,21 +116,25 @@ C:\ProgramData\anaconda3\python.exe -X utf8 build_patch.py
    `gsConfigIA\gsConfigIA.tp2` 与 `_gsmods_external\gsConfigIA_markers\base.mrk`
    （缺则提示先装主整合包）。
 2. 覆盖 `<游戏目录>\gsConfigIA\`。
-3. 在游戏目录运行
-   `Setup-gsConfigIA.exe --no-exit-pause --use-lang zh_CN --force-install-list 1`
-   （WeiDU 组件编号 1 = 游戏里显示的组件 2「增量升级」）。
-4. 检查 `_gsmods_external\gsConfigIA_markers\upgrade.u002_20261221.mrk` 是否生成并提示结果
-   （当前脚本里写死的是 u002 标记；新增批次时要同步改 `CurStepChanged` 里的 Marker 路径）。
+3. `build_patch.py` 自动解析 `gsConfigIA.tp2` 里最后一个 `BEGIN` 的 0 基编号作为目标组件
+   （2026-12-23 起每次补丁在 tp2 末尾追加一个新组件，不再重装旧组件），在游戏目录运行
+   `Setup-gsConfigIA.exe --no-exit-pause --use-lang zh_CN --force-install-list <该编号>`；
+   **不要加 `--yes`**（实测带 `--yes` 会把 tp2 全部组件都装上）。新组件调同一个
+   `gs_upgrade_install`，靠 marker 跳过旧单元、只跑新增单元；玩家即使已在 gsConfigIA 之后
+   装了别的 mod，也不会触发卸载/domino。
+4. 安装前先查最新升级单元对应的 marker（`build_patch.py` 取 `components/upgrade/` 下文件名
+   排序最后一个 `uNNN_YYYYMMDD.tpa` → `upgrade.<unit>.mrk`）：已存在则直接提示「已应用过」并跳过
+   WeiDU；否则运行 WeiDU 后检查该 marker 是否生成并提示结果。
 5. 不创建卸载器（`Uninstallable=no`）：它覆盖的是原整合包的文件，避免误卸把 `gsConfigIA\`
-   删掉；WeiDU 自己仍有 `_gsmods_external/gsConfigIA_backup/1` 备份。
+   删掉；WeiDU 自己仍有 `_gsmods_external/gsConfigIA_backup/<组件编号>` 备份。
 
 选项：`--date`、`--output-basename`、`--compression`、`--mod-src`、`--game-dir`、`--inno-dir`、
 `--iss-name`、`--output-dir`、`--skip-compile`、`--iss-only`（`--privileges` 仍接收但固定按
 `lowest` 编译）。
 
-> 本补丁是「增量升级」组件的第一次安装（原整合包只有 base、没有升级组件），
-> `--force-install-list 1` 直接装、不会卸载别的。若以后玩家已装过升级组件，WeiDU 会先卸载重装，
-> 需按 `gsconfigia-patch-update-via-inno` 的 A/B 结论处理（或本补丁重跑）。
+> 历史说明：2026-12-21 的首个补丁走的是旧方案（`--force-install-list 1` 重装组件 2，已装的
+> 玩家会被 WeiDU 自动卸载/重装并重跑全部单元）；2026-12-23 起改为追加新组件编号方案。
+> 两种方式在 `WeiDU.log` 里都保持正常记录，但后者不碰玩家后装的 mod。
 
 ### 2.3 验证记录（2026-12-21，隔离迷你游戏目录）
 
