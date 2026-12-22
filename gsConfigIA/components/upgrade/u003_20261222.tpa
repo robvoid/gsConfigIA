@@ -155,6 +155,7 @@ DEFINE_ACTION_FUNCTION u003_20261222_bsme_slot_hotkeys BEGIN
 					PATCH_WARN ~[gsConfigIA] u003_20261222/BSME格子快捷键：B3Spell.menu Hint 模板计数 %gs_u003_bsme_menu%（预期 3 = name 行 + 文本/颜色函数名）~
 				END
 		END
+
 	END ELSE BEGIN
 		PRINT ~[gsConfigIA] u003_20261222/BSME格子快捷键：未安装 BSME（找不到 B3SpelEx.lua），跳过~
 	END

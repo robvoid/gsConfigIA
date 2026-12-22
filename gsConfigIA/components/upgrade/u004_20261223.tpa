@@ -1,0 +1,33 @@
+// ============================================================================
+// 升级单元 u004（批次日期 2026-12-23）
+// ----------------------------------------------------------------------------
+// 本批内容：
+//   - u004_20261223_bsme_click_fix：修复 BSME 格子快捷键标签压住法术按钮后
+//     鼠标点击没反应的问题（u003 已发布的菜单补丁缺少 ignoreEvents）。
+//     1) 覆盖 override/M_B3Spel.lua 为修复版（格子快捷键标签改在 Action 按钮之前创建）；
+//     2) 给 B3Spell.menu 的 Text / Hint 两个 label 模板补 ignoreEvents，
+//        让标签不接管鼠标事件；裁剪只匹配「text useFontZoom 0 后紧跟 }」的旧写法，
+//        已有 ignoreEvents 时不重复插入（幂等），LF / CRLF 均支持。
+//     旧补丁已装过 u003 的机器不需要删 marker：u003 跳过，只跑本单元即可补上修复。
+// ============================================================================
+
+DEFINE_ACTION_FUNCTION u004_20261223_bsme_click_fix BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~B3SpelEx.lua~ BEGIN
+		PRINT ~[gsConfigIA] u004_20261223/BSME点击修复：更新 M_B3Spel.lua 并给 Text/Hint 标签补 ignoreEvents~
+		COPY ~%mod_root%/lua/bsme/M_B3Spel.lua~ ~override/M_B3Spel.lua~
+
+		COPY_EXISTING ~B3Spell.menu~ ~override~
+			REPLACE_TEXTUALLY ~\(text useFontZoom 0\)\([%WNL%%LNL%%MNL%]+\)\([ %TAB%]*\}\)\([%WNL%%LNL%%MNL%]+\)\([ %TAB%]*\)\(name "B3Spell_Menu_TEMPLATE_Text"\)~ ~\1\2%TAB%%TAB%%TAB%ignoreEvents\2\3\4\5\6~
+			REPLACE_TEXTUALLY ~\(text useFontZoom 0\)\([%WNL%%LNL%%MNL%]+\)\([ %TAB%]*\}\)\([%WNL%%LNL%%MNL%]+\)\([ %TAB%]*\)\(name "B3Spell_Menu_TEMPLATE_Hint"\)~ ~\1\2%TAB%%TAB%%TAB%ignoreEvents\2\3\4\5\6~
+			COUNT_REGEXP_INSTANCES ~ignoreEvents~ gs_u004_bsme_ignore
+			PATCH_IF (gs_u004_bsme_ignore != 2) BEGIN
+				PATCH_WARN ~[gsConfigIA] u004_20261223/BSME点击修复：B3Spell.menu ignoreEvents 计数 %gs_u004_bsme_ignore%（预期 2 = Text + Hint）~
+			END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u004_20261223/BSME点击修复：未安装 BSME（找不到 B3SpelEx.lua），跳过~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u004_20261223 BEGIN
+	LAF u004_20261223_bsme_click_fix END
+END

@@ -81,3 +81,15 @@ REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
 LAF gs_upgrade_install END
 
 AT_UNINSTALL ~%MOD_FOLDER%\lib\markers_uninstall.bat upgrade~
+
+// ----------------------------------------------------------------------------
+// 组件 4（#3）：增量升级补丁组件（u004_20261223 批次，2026-12-23 追加）
+// u003 发布后补的 BSME 鼠标点击修复；装过旧补丁的机器跳过 u003、只跑 u004，
+// 不需要删 marker。build_patch.py 取最后一个 BEGIN 的 0 基编号作为目标编号。
+// ----------------------------------------------------------------------------
+BEGIN @4
+REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
+
+LAF gs_upgrade_install END
+
+AT_UNINSTALL ~%MOD_FOLDER%\lib\markers_uninstall.bat upgrade~

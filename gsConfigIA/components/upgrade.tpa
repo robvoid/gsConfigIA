@@ -16,11 +16,13 @@ DEFINE_ACTION_FUNCTION gs_upgrade_install BEGIN
 	INCLUDE ~%mod_root%/components/upgrade/u001_placeholder.tpa~
 	INCLUDE ~%mod_root%/components/upgrade/u002_20261221.tpa~
 	INCLUDE ~%mod_root%/components/upgrade/u003_20261222.tpa~
+	INCLUDE ~%mod_root%/components/upgrade/u004_20261223.tpa~
 
 	ACTION_FOR_EACH unit IN
 		~u001_placeholder~
 		~u002_20261221~
 		~u003_20261222~
+		~u004_20261223~
 	BEGIN
 		LAF gs_apply_unit STR_VAR group = ~upgrade~ unit = ~%unit%~ END
 	END
