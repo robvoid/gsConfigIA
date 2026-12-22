@@ -102,10 +102,15 @@ DEFINE_ACTION_FUNCTION u002_20261221_c4ef_observer_fix BEGIN
 
 		ACTION_FOR_EACH gs_u002_baldur IN ~baldur.bcs~ ~baldur25.bcs~ ~bdbaldur.bcs~ BEGIN
 			ACTION_IF FILE_EXISTS_IN_GAME ~%gs_u002_baldur%~ BEGIN
-				// 1) 生成块补清理开关与 !Exists 守卫
+				// 1) 生成块补清理开关；!Exists 守卫仅在尚未存在时补（已修复版 c4EternalForce 不再重复插入）
 				COPY_EXISTING ~%gs_u002_baldur%~ ~override~
 					DECOMPILE_AND_PATCH BEGIN
-						REPLACE_TEXTUALLY ~!GlobalTimerNotExpired("c4efOBV\([1-6]\)_Exists_Timer","Global")[ %TAB%%LNL%%MNL%%WNL%]+THEN~ ~!GlobalTimerNotExpired("c4efOBV\1_Exists_Timer","Global")%WNL%  Global("c4efOBV_purge","GLOBAL",0)%WNL%  !Exists("c4efOBV\1")%WNL%THEN~
+						COUNT_REGEXP_INSTANCES ~!Exists("c4efOBV[1-6]")~ gs_u002_obv_exists_before
+						PATCH_IF (gs_u002_obv_exists_before = 0) BEGIN
+							REPLACE_TEXTUALLY ~!GlobalTimerNotExpired("c4efOBV\([1-6]\)_Exists_Timer","Global")[ %TAB%%LNL%%MNL%%WNL%]+THEN~ ~!GlobalTimerNotExpired("c4efOBV\1_Exists_Timer","Global")%WNL%  Global("c4efOBV_purge","GLOBAL",0)%WNL%  !Exists("c4efOBV\1")%WNL%THEN~
+						END ELSE BEGIN
+							REPLACE_TEXTUALLY ~!GlobalTimerNotExpired("c4efOBV\([1-6]\)_Exists_Timer","Global")[ %TAB%%LNL%%MNL%%WNL%]+THEN~ ~!GlobalTimerNotExpired("c4efOBV\1_Exists_Timer","Global")%WNL%  Global("c4efOBV_purge","GLOBAL",0)%WNL%THEN~
+						END
 
 						COUNT_REGEXP_INSTANCES ~!Exists("c4efOBV[1-6]")~ gs_u002_obv_exists
 						PATCH_IF (gs_u002_obv_exists != 6) BEGIN

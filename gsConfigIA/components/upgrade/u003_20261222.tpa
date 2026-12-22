@@ -1,0 +1,87 @@
+// ============================================================================
+// 升级单元 u003（批次日期 2026-12-22）
+// ----------------------------------------------------------------------------
+// 本批内容：
+//   - u003_20261222_c4monk_observer_fix：修复混元武僧（c4Monk）的 c4MonkP1..6
+//     观察者鸟在区域内无限增殖的问题（与 u002 修复的 c4efOBV1..6 同源）。
+//     背景：c4Monk 的 create_observer 模板在 baldur*.bcs 挂的生成块原本把
+//     !Exists("%name%%slot%") 守卫注释掉了，只剩
+//     InPartyAllowDead(PlayerN) + Kit(PlayerN,c4Monk) +
+//     !GlobalTimerNotExpired("c4MonkPn_Exists_Timer","Global")；
+//     鸟自己的 c4MonkPn.bcs 每秒续期该 GlobalTimer，前块无 Continue() 时
+//     到期那一刻生成块与续期块竞态，生成块先跑就会在同一区域再生成一只。
+//     实测 bgt 已装 baldur.bcs 的 6 个 c4Monk 生成块均无 !Exists 守卫。
+//     本项不重装 c4Monk，只改它已在 override 的产物：
+//       1) baldur*.bcs 的 6 个生成块补 Global("c4MonkP_purge","GLOBAL",0) 与
+//          !Exists("c4MonkPn")（若已存在 !Exists 则不再重复插入）；
+//       2) c4MonkP1..6.bcs 顶部各挂一块（baf/u003_c4monk_obv_purge.baf）：
+//          c4MonkP_purge=1 时 DestroySelf()；
+//       3) baldur*.bcs 顶部挂清理控制块（baf/u003_c4monk_obv_purge_ctl.baf）：
+//          进入区域后第一次评估置 c4MonkP_purge=1 并起 2 秒计时器清掉旧鸟，
+//          到期置回 0，再由生成块按槽各补回一只；c4MonkP_purge_done 是 MYAREA
+//          区域变量，每个区域各清一次（旧档 BALDUR.SAV 里存着多个到访区域）。
+//     不动鸟自己的原版脚本（其原有 DestroySelf 块在 Kit 条件不满足时仍会执行）。
+// ============================================================================
+
+DEFINE_ACTION_FUNCTION u003_20261222_c4monk_observer_fix BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~c4MonkP1.bcs~ BEGIN
+		PRINT ~[gsConfigIA] u003_20261222/c4Monk观察者：修复 c4MonkP1..6 观察者鸟无限增殖~
+
+		ACTION_FOR_EACH gs_u003_baldur IN ~baldur.bcs~ ~baldur25.bcs~ ~bdbaldur.bcs~ BEGIN
+			ACTION_IF FILE_EXISTS_IN_GAME ~%gs_u003_baldur%~ BEGIN
+				COPY_EXISTING ~%gs_u003_baldur%~ ~override~
+					DECOMPILE_AND_PATCH BEGIN
+						// 1) 只给还没有 !Exists 守卫的生成块补 !Exists（新版 c4Monk 源码已恢复该守卫时不会重复插入）
+						REPLACE_TEXTUALLY ~Kit(Player\([1-6]\),c4Monk)[ %TAB%%LNL%%MNL%%WNL%]+!GlobalTimerNotExpired("c4MonkP\([1-6]\)_Exists_Timer","Global")~ ~Kit(Player\1,c4Monk)%WNL%  !Exists("c4MonkP\2")%WNL%  !GlobalTimerNotExpired("c4MonkP\2_Exists_Timer","Global")~
+
+						// 2) 生成块在计时器条件之后补清理开关（插在 THEN 之前）
+						REPLACE_TEXTUALLY ~!GlobalTimerNotExpired("c4MonkP\([1-6]\)_Exists_Timer","Global")[ %TAB%%LNL%%MNL%%WNL%]+THEN~ ~!GlobalTimerNotExpired("c4MonkP\1_Exists_Timer","Global")%WNL%  Global("c4MonkP_purge","GLOBAL",0)%WNL%THEN~
+
+						COUNT_REGEXP_INSTANCES ~!Exists("c4MonkP[1-6]")~ gs_u003_obv_exists
+						PATCH_IF (gs_u003_obv_exists != 6) BEGIN
+							PATCH_WARN ~[gsConfigIA] u003_20261222/c4Monk观察者：%gs_u003_baldur% 的 !Exists 守卫 %gs_u003_obv_exists% 处（预期 6）~
+						END
+					END
+
+				// 3) 顶部挂一次性清理控制块（已挂过则跳过）
+				ACTION_IF NOT FILE_CONTAINS_EVALUATED (~%gs_u003_baldur%~ ~c4MonkP_purge_done~) BEGIN
+					EXTEND_TOP ~%gs_u003_baldur%~ ~%mod_root%/baf/u003_c4monk_obv_purge_ctl.baf~
+				END
+				COPY_EXISTING ~%gs_u003_baldur%~ ~override~
+					DECOMPILE_AND_PATCH BEGIN
+						COUNT_REGEXP_INSTANCES ~c4MonkP_purge_done~ gs_u003_obv_ctl
+						PATCH_IF (gs_u003_obv_ctl != 2) BEGIN
+							PATCH_WARN ~[gsConfigIA] u003_20261222/c4Monk观察者：%gs_u003_baldur% 的清理控制块计数 %gs_u003_obv_ctl%（预期 2）~
+						END
+						COUNT_REGEXP_INSTANCES ~Global("c4MonkP_purge","GLOBAL",0)~ gs_u003_obv_purge0
+						PATCH_IF (gs_u003_obv_purge0 != 8) BEGIN
+							PATCH_WARN ~[gsConfigIA] u003_20261222/c4Monk观察者：%gs_u003_baldur% 的 purge 开关 %gs_u003_obv_purge0% 处（预期 8 = 6 生成块 + 控制块 2）~
+						END
+					END
+			END
+		END
+
+		// 4) 观察者鸟脚本顶部挂 purge 自毁块
+		ACTION_FOR_EACH gs_u003_obv IN ~c4MonkP1.bcs~ ~c4MonkP2.bcs~ ~c4MonkP3.bcs~ ~c4MonkP4.bcs~ ~c4MonkP5.bcs~ ~c4MonkP6.bcs~ BEGIN
+			ACTION_IF FILE_EXISTS_IN_GAME ~%gs_u003_obv%~ BEGIN
+				ACTION_IF NOT FILE_CONTAINS_EVALUATED (~%gs_u003_obv%~ ~c4MonkP_purge~) BEGIN
+					EXTEND_TOP ~%gs_u003_obv%~ ~%mod_root%/baf/u003_c4monk_obv_purge.baf~
+				END
+				COPY_EXISTING ~%gs_u003_obv%~ ~override~
+					DECOMPILE_AND_PATCH BEGIN
+						COUNT_REGEXP_INSTANCES ~Global("c4MonkP_purge","GLOBAL",1)~ gs_u003_obv_purge1
+						PATCH_IF (gs_u003_obv_purge1 != 1) BEGIN
+							PATCH_WARN ~[gsConfigIA] u003_20261222/c4Monk观察者：%gs_u003_obv% 的 purge 自毁块 %gs_u003_obv_purge1% 处（预期 1）~
+						END
+					END
+			END
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u003_20261222/c4Monk观察者：未安装 c4Monk（找不到 c4MonkP1.bcs），跳过~
+	END
+END
+
+// 2026-12-22 批次主函数：后续同批次修复项写好子函数后，在这里按顺序追加 LAF。
+DEFINE_ACTION_FUNCTION u003_20261222 BEGIN
+	LAF u003_20261222_c4monk_observer_fix END
+END

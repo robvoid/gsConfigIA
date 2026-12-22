@@ -44,6 +44,8 @@ WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
   已产生的旧档，详见 [docs/ar0602-load-freeze.md](docs/ar0602-load-freeze.md)）；
   并修 c4EternalForce 的 `c4efOBV1..6` 观察者鸟无限增殖（每张图都会涨，AR0602 最先暴露的越玩越卡、换图恢复根因：
   生成块补 `!Exists` 守卫 + 旧档按区域清理，详见 [docs/stutter-troubleshooting.md](docs/stutter-troubleshooting.md)）；
+  `u003_20261222` 修 c4Monk 的 `c4MonkP1..6` 观察者鸟同源增殖（生成块补 `!Exists` 与 purge 开关，
+  旧档按区域清理一次；未装 c4Monk 时跳过）；
   另保留流程占位 `u001_placeholder`。发布后的新内容按日期批次新建升级单元。
 
 **b 关卡 = b1 任务线解禁（已实装，2026-12-15）**：把 IA Rebalance（IATweaks）里「任务线对任意主角开放」

@@ -1,0 +1,23 @@
+// u003_20261222：c4MonkP 观察者鸟旧档一次性清理控制块（EXTEND_TOP 挂到 baldur.bcs / baldur25.bcs）
+// 载入/进入区域后第一次评估：置 c4MonkP_purge=1 并起 2 秒计时器（期间各 c4MonkPn.bcs 顶部块 DestroySelf）；
+// 计时器到期后把 c4MonkP_purge 置回 0，让 baldur*.bcs 的生成块按槽补回一只。
+// c4MonkP_purge_done 是 MYAREA（当前区域）变量：每个区域各清一次。
+// 旧档的 BALDUR.SAV 里存着多个到过的区域（各自 ARE 的 actor 表都带鸟），
+// 用 GLOBAL 只能清当前这张图，所以这里按区域记；没清过的区域进去时再清。
+IF
+	Global("c4MonkP_purge_done","MYAREA",0)
+	Global("c4MonkP_purge","GLOBAL",0)
+THEN
+	RESPONSE #100
+		SetGlobal("c4MonkP_purge","GLOBAL",1)
+		SetGlobal("c4MonkP_purge_done","MYAREA",1)
+		SetGlobalTimer("c4MonkP_purge_timer","GLOBAL",2)
+END
+
+IF
+	Global("c4MonkP_purge","GLOBAL",1)
+	!GlobalTimerNotExpired("c4MonkP_purge_timer","GLOBAL")
+THEN
+	RESPONSE #100
+		SetGlobal("c4MonkP_purge","GLOBAL",0)
+END

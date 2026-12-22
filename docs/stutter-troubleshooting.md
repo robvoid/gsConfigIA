@@ -126,6 +126,8 @@
 2. `c4efOBV1..6.bcs` 顶部各挂 `Global("c4efOBV_purge","GLOBAL",1)` → `DestroySelf()`（`baf/u002_c4ef_obv_purge.baf`）；
 3. `baldur*.bcs` 顶部挂清理控制块（`baf/u002_c4ef_obv_purge_ctl.baf`）：进入区域后第一次评估置 `c4efOBV_purge=1` 并起 2 秒计时器清掉旧鸟，到期置回 0，由 1) 的生成块按槽各补回一只；`c4efOBV_purge_done` 是 **MYAREA 区域变量**，**每个区域各清一次**（鸟每张图都会涨、旧档 `BALDUR.SAV` 里存着多个到访区域的 ARE；用 GLOBAL 只能清当前图，所以按区域记）。
 
+**c4Monk 同源增殖**（`components/upgrade/u003_20261222.tpa` 的 `u003_20261222_c4monk_observer_fix`）：`c4MonkP1..6` 的生成块同样缺 `!Exists` 守卫，按上面同一套方式修（生成块补 `!Exists("c4MonkP<n>")` 与 `c4MonkP_purge=0`；鸟脚本 `c4MonkP1..6.bcs` 顶部挂 purge 自毁块 `baf/u003_c4monk_obv_purge.baf`；`baldur*.bcs` 顶部挂 `baf/u003_c4monk_obv_purge_ctl.baf`，`c4MonkP_purge_done` 为 MYAREA 变量每区清一次）。
+
 **验证**（WeiDU 25100 沙箱，拷主目录 override 的 `BALDUR.BCS` / `BALDUR25.BCS` / `c4efOBV1..6.bcs`）：装完 `ni decompile` 确认 6 个生成块均带 `Global("c4efOBV_purge","GLOBAL",0)` + `!Exists("c4efOBVn")`、顶部有控制块两段（`Global("c4efOBV_purge_done","MYAREA",0)`）、`c4efOBV1.bcs` 顶端有 purge 自毁块；卸载后文件与原版逐字节一致；同一函数连跑两次结果一致（幂等）。**未进游戏实测**（读旧档清鸟后 AR0602 actor 数应回落到 60 左右、关/开雷达都不卡；再走到旧档里污染过的 AR0603/AR0700，各再清一次）。
 
 > 前面 §1–§5 的排查（AI Speed、InfinityUI 热点、哈希表等）保留作参考；本案中 `CVariableHash` 假说已被离线数据排除（`debug_lag1` GLOBAL 350/512 = 68%，且 12-20 的旧档同为 343 条、`GSDMG_*` 253 条，与本次卡顿无时间一致的相关性）。
