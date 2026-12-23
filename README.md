@@ -42,6 +42,7 @@ WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
 | `u002_20261221` | 修复 v0.8.0 基础版的 AR0602 读档黑屏卡死；修复 c4EternalForce 观察者鸟无限增殖 | [ar0602-load-freeze.md](docs/ar0602-load-freeze.md)、[stutter-troubleshooting.md](docs/stutter-troubleshooting.md) |
 | `u003_20261222` | 修复 c4Monk 观察者鸟同源增殖；InfinityUI 雷达 / PC 效果组件每帧回调节流；BSME 法术格快捷键（F1–F11） | [stutter-troubleshooting.md](docs/stutter-troubleshooting.md)、[ui-mods.md](docs/ui-mods.md) |
 | `u004_20261223` | 修复 BSME 快捷键标签导致鼠标点击失效，并优化 BSME 标签创建顺序与文本宽度计算缓存 | [ui-mods.md](docs/ui-mods.md) |
+| `u005_20261223` | BSME 选项齿轮按钮对齐法术格（Always Open 也由 BSME 自建）；BSME 法术列表按队员 / 模式缓存（阶段一） | [ui-mods.md](docs/ui-mods.md) |
 
 发布后的新内容按日期批次新建升级单元。
 

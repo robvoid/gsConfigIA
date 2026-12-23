@@ -93,3 +93,15 @@ REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
 LAF gs_upgrade_install END
 
 AT_UNINSTALL ~%MOD_FOLDER%\lib\markers_uninstall.bat upgrade~
+
+// ----------------------------------------------------------------------------
+// 组件 5（#4）：增量升级补丁组件（u005_20261223 批次，2026-12-23 追加）
+// BSME 选项齿轮按钮定位（对齐法术格）+ 按队员缓存法术列表（阶段一）。
+// build_patch.py 取最后一个 BEGIN 的 0 基编号作为目标编号。
+// ----------------------------------------------------------------------------
+BEGIN @5
+REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
+
+LAF gs_upgrade_install END
+
+AT_UNINSTALL ~%MOD_FOLDER%\lib\markers_uninstall.bat upgrade~

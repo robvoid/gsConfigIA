@@ -7,7 +7,7 @@
 
 | mod | 修改概要 | 来源单元 | 详情 |
 |---|---|---|---|
-| **Bubb's Spell Menu Extended（BSME）** | 法术格 F1–F11 快捷键与游戏内绑定、快捷键标签点击修复、文本宽度计算缓存 | `u003_20261222`、`u004_20261223` | 本文件 §1 |
+| **Bubb's Spell Menu Extended（BSME）** | 法术格 F1–F11 快捷键与游戏内绑定、快捷键标签点击修复、文本宽度计算缓存、选项齿轮按钮定位、法术列表按队员缓存 | `u003_20261222`、`u004_20261223`、`u005_20261223` | 本文件 §1 |
 | **InfinityUI** | 雷达 / PC 效果组件每帧回调节流（每 5 帧一次） | `u003_20261222` | [stutter-troubleshooting.md](stutter-troubleshooting.md) §7 |
 
 ---
@@ -47,3 +47,23 @@
 - 新增 `B3Spell_GetSlotLabelMetrics()`（按 `slot size / screenHeight / text` 缓存），快捷键标签与格子标签共用，不再每次创建标签都重复二分试字号（`MODESTOM` 循环）。
 
 **安装**：已装过 `u003_20261222` 的机器无需删 marker——新追加组件内部会跳过 u003、只跑 u004，覆盖 `M_B3Spel.lua` 并给 `B3Spell.menu` 补 `ignoreEvents`。
+
+### 1.3 选项齿轮按钮定位（`u005_20261223_bsme_gear_cache`）
+
+- **问题**：InfinityUI 环境下（`RgUISkin`）且 `Always Open = 1` 时，原版 BSME 不在 `B3Spell_Menu` 里创建自己的选项齿轮，而是依赖 InfinityUI `UI.MENU` 提供的按钮；该按钮可能不显示或被常驻的 `B3Spell_Menu` 遮挡，齿轮就消失了。
+- **修法（方案 A）**：
+  - `Always Open = 1` 时也由 BSME 自己在 `B3Spell_Menu` 里创建齿轮按钮，不再依赖 InfinityUI 的 UI.MENU 按钮。
+  - 所有模式下的齿轮位置统一贴近 BSME 实际绘制的法术格：**Y = `slotsRenderYOffset`**（法术格首行顶部，含垂直对齐与 `GetMinY()` 偏移），**X = `slotsRenderXOffset + slotsRenderWidth + 4`**（`slotsRenderWidth = longestSlotCount * (SlotSize + SlotsGapX) - SlotsGapX`），并限制在槽位区右边界内（`slotsAreaRight - buttonWidth`），不会靠到屏幕最右侧与队员 / 侧栏重叠。
+- **涉及文件**：`M_B3Spel.lua`。
+
+### 1.4 法术列表缓存（阶段一，`u005_20261223_bsme_gear_cache`）
+
+- **背景**：每次打开 / 切模式 / 刷新都会走 `B3Spell_FillFromMemorized`，对每个法术调用 `Infinity_FetchString` 取名字，并 `EEex_Resource_Demand(resref, "SPL")` 取法术头。
+- **缓存键**：`sprite.m_id + B3Spell_Mode + CheatMode`，按队员、按模式隔离；来回切换队员时各自直接命中，不重建缓存。
+- **缓存内容**：`B3Spell_SpellListInfo`、`B3Spell_SpellResrefToData`、`B3Spell_KeyToSpellData`。
+- **命中条件**：
+  - 快捷栏指纹一致：逐项比较 `quickButtonType、actualModeType、resref、abilityNum、count、disabled、name、icon` 及顺序；Innate / Monolithic 额外包含职业与 `B3Spell_IsThievingDisabled()`；
+  - 距上次构建未超过 TTL **60 秒**（兜底按键绑定名等未进指纹的变化）。
+- **容量与清理**：最多保存 **64** 条缓存，超出按最久未用淘汰；`B3Spell_OnGameDestroyed()` 时清空全部缓存。
+- 命中时恢复缓存的表并清掉旧的 `iconData` 引用，跳过逐法术引擎读取。
+- **未做（阶段二）**：`B3Spell_InitializeSlots()` 的槽位模板实例销毁 / 重建缓存暂未实现。

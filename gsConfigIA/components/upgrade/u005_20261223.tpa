@@ -1,0 +1,36 @@
+// ============================================================================
+// 升级单元 u005（批次日期 2026-12-23）
+// ----------------------------------------------------------------------------
+// 本批内容：
+//   - u005_20261223_bsme_gear_cache：更新 BSME（Bubb's Spell Menu Extended）
+//     1) 选项齿轮按钮：所有模式下 Y 对齐 BSME 法术格首行顶部（slotsRenderYOffset），
+//        X 贴着 BSME 实际渲染宽度（slotsRenderWidth）的右缘并限制在槽位区内，避免与
+//        右侧队员 / 侧栏重叠；InfinityUI 且 Always Open=1 时也由 BSME 自己在
+//        B3Spell_Menu 里创建齿轮，不再依赖 InfinityUI UI.MENU 的按钮。
+//     2) 法术列表缓存（阶段一）：按队员 + 模式缓存 SpellListInfo / SpellResrefToData /
+//        KeyToSpellData；快捷栏指纹一致且未超过 60 秒 TTL 时直接复用，跳过逐法术
+//        Infinity_FetchString 与 EEex_Resource_Demand(resref,"SPL")；缓存最多 64 条、
+//        超出按最久未用淘汰、游戏销毁时清空。
+//     覆盖 override/M_B3Spel.lua 与 override/B3SpelEx.lua（lua/bsme/）；未装 BSME 时跳过。
+// ============================================================================
+
+DEFINE_ACTION_FUNCTION u005_20261223_bsme_gear_cache BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~B3SpelEx.lua~ BEGIN
+		PRINT ~[gsConfigIA] u005_20261223/BSME：更新 M_B3Spel.lua / B3SpelEx.lua（齿轮按钮定位 + 法术列表缓存）~
+		COPY ~%mod_root%/lua/bsme/M_B3Spel.lua~ ~override/M_B3Spel.lua~
+		COPY ~%mod_root%/lua/bsme/B3SpelEx.lua~ ~override/B3SpelEx.lua~
+
+		ACTION_IF NOT FILE_CONTAINS_EVALUATED (~B3SpelEx.lua~ ~B3Spell_SpellListCache~) BEGIN
+			PRINT ~[gsConfigIA] u005_20261223/BSME：警告：override/B3SpelEx.lua 未找到缓存代码~
+		END
+		ACTION_IF NOT FILE_CONTAINS_EVALUATED (~M_B3Spel.lua~ ~slotsRenderYOffset~) BEGIN
+			PRINT ~[gsConfigIA] u005_20261223/BSME：警告：override/M_B3Spel.lua 未找到齿轮定位代码~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u005_20261223/BSME：未安装 BSME（找不到 B3SpelEx.lua），跳过~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u005_20261223 BEGIN
+	LAF u005_20261223_bsme_gear_cache END
+END
