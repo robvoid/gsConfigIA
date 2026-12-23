@@ -46,6 +46,20 @@
 //     做法：若 override/M_SQWAIT.lua 存在且是 SadoEE v1.0.20 的代码，插入 sqwait_blocked(sp)
 //     （sp.m_resref 为 IMOEN 且当前可见区域为 AR0602/AR0603），在 tick() 登记 pending、
 //     询问前检查、SQWait_ToCamp() 入口三处拦截；只在 Lua 运行期跳过，不改对话/脚本。
+//   - u005_20261223_infinityui_script_done_sync：修复 InfinityUI 的角色脚本页（CHARACTER_SCRIPT）
+//     打开后直接点「完成」对「高级人工智能」不生效的问题。
+//     背景：引擎 OnScriptButtonClick 会把 m_nSelectedScript 置 -1，只有点列表行调用
+//     Infinity_OnScriptItemSelect 才同步；UI.MENU 的 onOpen 先按旧的 currentPanelID
+//     (CUSTOMIZE_ID) 算 doneEnabled 得 true，才设 SCRIPT_ID。若列表行已高亮（当前脚本就是
+//     高级人工智能，或引擎默认回退到第 2 行）而玩家没重新点行，按完成时 OnDoneButtonClick
+//     内部再查 IsDoneButtonClickable（SCRIPT_ID 要求 m_nSelectedScript >= 0）得 false，直接
+//     返回，11 个智能选项与脚本都不保存（Lua 仍 PopMenu 关掉界面）。
+//     做法：若 override/UI.MENU 存在且含 InfinityUI 的 CHARACTER_SCRIPT，在 onOpen 里
+//       1) 先设 currentPanelID = const.SCRIPT_ID，再按当前高亮行调用 Infinity_OnScriptItemSelect
+//          同步引擎 m_nSelectedScript，最后才算 doneEnabled；
+//       2) scriptDescription 赋值加 scriptOptions[scriptList_idx] 存在判断，避免脚本行号
+//          超过 11 时索引 nil 报错中断 onOpen。
+//     未装 InfinityUI 时跳过；已含标记时跳过。
 // ============================================================================
 
 DEFINE_ACTION_FUNCTION u005_20261223_bsme_gear_cache BEGIN
@@ -219,9 +233,43 @@ DEFINE_ACTION_FUNCTION u005_20261223_sadoee_imoen_camp_block BEGIN
 	END
 END
 
+DEFINE_ACTION_FUNCTION u005_20261223_infinityui_script_done_sync BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~my__RDR.lua~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~UI.MENU~ BEGIN
+			ACTION_IF FILE_CONTAINS_EVALUATED (~UI.MENU~ ~gs_u005_script_done_sync~) BEGIN
+				PRINT ~[gsConfigIA] u005_20261223/InfinityUI脚本页：override/UI.MENU 已含 gsConfigIA 修复，跳过~
+			END ELSE BEGIN
+				ACTION_IF (FILE_CONTAINS_EVALUATED (~UI.MENU~ ~CHARACTER_SCRIPT~)) AND (FILE_CONTAINS_EVALUATED (~UI.MENU~ ~Infinity_OnScriptItemSelect~)) THEN BEGIN
+					PRINT ~[gsConfigIA] u005_20261223/InfinityUI脚本页：修复高级人工智能页面完成按钮不生效（onOpen 同步引擎已选脚本索引）~
+					COPY_EXISTING ~UI.MENU~ ~override~
+						// 1) 先设 SCRIPT_ID，按当前高亮行同步引擎 m_nSelectedScript，再算 doneEnabled
+						REPLACE_TEXTUALLY ~doneEnabled = characterScreen:IsDoneButtonClickable(currentID)[ %TAB%%LNL%%MNL%%WNL%]+currentPanelID = const\.SCRIPT_ID~ ~currentPanelID = const.SCRIPT_ID%WNL%%TAB%%TAB%-- gsConfigIA u005 gs_u005_script_done_sync: sync engine selected-script index with highlighted row before doneEnabled%WNL%%TAB%%TAB%if scriptList_idx and scriptList[scriptList_idx] and not (scriptList[scriptList_idx] == '') then%WNL%%TAB%%TAB%%TAB%Infinity_OnScriptItemSelect(scriptList_idx - 1)%WNL%%TAB%%TAB%end%WNL%%TAB%%TAB%doneEnabled = characterScreen:IsDoneButtonClickable(currentID)~
+						// 2) 脚本行号超过 scriptOptions 范围（>11）时不再索引 nil 报错
+						REPLACE_TEXTUALLY EXACT_MATCH ~scriptDescription = getUiString(scriptOptions[scriptList_idx][2])~ ~if scriptList_idx and scriptOptions[scriptList_idx] then%WNL%%TAB%%TAB%%TAB%scriptDescription = getUiString(scriptOptions[scriptList_idx][2])%WNL%%TAB%%TAB%end~
+
+						COUNT_REGEXP_INSTANCES ~gs_u005_script_done_sync~ gs_u005_sd_sync
+						COUNT_REGEXP_INSTANCES ~if scriptList_idx and scriptOptions\[scriptList_idx\] then~ gs_u005_sd_guard
+						COUNT_REGEXP_INSTANCES ~Infinity_OnScriptItemSelect~ gs_u005_sd_sel
+						PATCH_IF (gs_u005_sd_sync != 1) OR (gs_u005_sd_guard != 1) OR (gs_u005_sd_sel != 2) BEGIN
+							PATCH_WARN ~[gsConfigIA] u005_20261223/InfinityUI脚本页：UI.MENU 替换计数 sync=%gs_u005_sd_sync%（预期 1） guard=%gs_u005_sd_guard%（预期 1） select=%gs_u005_sd_sel%（预期 2）~
+						END
+				END
+				ACTION_IF NOT FILE_CONTAINS_EVALUATED (~UI.MENU~ ~gs_u005_script_done_sync~) BEGIN
+					PRINT ~[gsConfigIA] u005_20261223/InfinityUI脚本页：警告：UI.MENU 不是预期的 InfinityUI CHARACTER_SCRIPT 代码或替换失败，跳过~
+				END
+			END
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u005_20261223/InfinityUI脚本页：找不到 UI.MENU（InfinityUI 安装不完整？），跳过~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u005_20261223/InfinityUI脚本页：未安装 InfinityUI（找不到 my__RDR.lua），跳过~
+	END
+END
+
 DEFINE_ACTION_FUNCTION u005_20261223 BEGIN
 	LAF u005_20261223_bsme_gear_cache END
 	LAF u005_20261223_ar0602_helm_fix END
 	LAF u005_20261223_romance_timer_restore END
 	LAF u005_20261223_sadoee_imoen_camp_block END
+	LAF u005_20261223_infinityui_script_done_sync END
 END

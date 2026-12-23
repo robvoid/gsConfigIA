@@ -8,7 +8,7 @@
 | mod | 修改概要 | 来源单元 | 详情 |
 |---|---|---|---|
 | **Bubb's Spell Menu Extended（BSME）** | 法术格 F1–F11 快捷键与游戏内绑定、快捷键标签点击修复、文本宽度计算缓存、选项齿轮按钮定位、法术列表按队员缓存 | `u003_20261222`、`u004_20261223`、`u005_20261223` | 本文件 §1 |
-| **InfinityUI** | 雷达 / PC 效果组件每帧回调节流（每 5 帧一次） | `u003_20261222` | [stutter-troubleshooting.md](stutter-troubleshooting.md) §7 |
+| **InfinityUI** | 雷达 / PC 效果组件每帧回调节流（每 5 帧一次）；角色脚本页「高级人工智能」完成按钮修复 | `u003_20261222`、`u005_20261223` | [stutter-troubleshooting.md](stutter-troubleshooting.md) §7、本文件 §2 |
 
 ---
 
@@ -67,3 +67,20 @@
 - **容量与清理**：最多保存 **64** 条缓存，超出按最久未用淘汰；`B3Spell_OnGameDestroyed()` 时清空全部缓存。
 - 命中时恢复缓存的表并清掉旧的 `iconData` 引用，跳过逐法术引擎读取。
 - **未做（阶段二）**：`B3Spell_InitializeSlots()` 的槽位模板实例销毁 / 重建缓存暂未实现。
+
+---
+
+## 2. InfinityUI
+
+**涉及文件**：安装期补丁修改 `override/UI.MENU`（`my__RDR.lua` 存在才处理）。
+
+### 2.1 角色脚本页「高级人工智能」完成按钮修复（`u005_20261223_infinityui_script_done_sync`）
+
+- **问题**：角色记录 → 自定义 → 脚本，若列表第 2 行「高级人工智能」已经高亮（当前脚本就是它，或引擎在找不到当前脚本时默认回退到第 2 行），玩家直接改 11 个智能选项再点「完成」，改动不保存、脚本也不生效。
+- **原因**：
+  - 引擎 `CScreenCharacter::OnScriptButtonClick` 打开脚本页前把 `m_nSelectedScript`（`this+0x6B8`）置为 -1；只有列表行 action 调用 `Infinity_OnScriptItemSelect(scriptList_idx - 1)` 才会同步该字段。
+  - `UI.MENU` 的 `CHARACTER_SCRIPT.onOpen` 先按旧的 `currentPanelID`（`CUSTOMIZE_ID`）算 `doneEnabled`（恒 true），然后才设 `SCRIPT_ID`（11）；引擎 `OnDoneButtonClick` 入口再查一次 `IsDoneButtonClickable`，`SCRIPT_ID` 面板要求 `m_nSelectedScript >= 0`，不满足就静默返回，跳过 11 个选项与脚本的保存（Lua 仍 `Infinity_PopMenu()` 关闭界面）。
+- **修法（方案 A）**：`onOpen` 里先把 `currentPanelID = const.SCRIPT_ID`，若当前高亮行非空则调用 `Infinity_OnScriptItemSelect(scriptList_idx - 1)` 同步引擎索引，再计算 `doneEnabled`。
+- **附带**：`scriptDescription = getUiString(scriptOptions[scriptList_idx][2])` 加 `scriptOptions[scriptList_idx]` 存在判断，避免脚本行号 > 11 时索引 nil 报错中断 `onOpen`。
+- **标记与自检**：`gs_u005_script_done_sync`；替换计数 `sync=1`、`guard=1`、`Infinity_OnScriptItemSelect=2`；已含标记时跳过；`UI.MENU` 不匹配时打印警告不替换。
+- **验证**：WeiDU 25100 沙箱（放 InfinityUI 原始 `UI.MENU` + 空 `my__RDR.lua`）安装两次均无警告、结果一致；与原版 `UI.MENU` 的 diff 只有上述两处 Lua 改动。

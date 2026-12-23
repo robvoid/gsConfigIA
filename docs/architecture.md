@@ -516,6 +516,16 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   （`sp.m_resref` 为 `IMOEN` 且当前可见区域为 `AR0602`/`AR0603`），在 `tick()` 登记 pending、
   询问前检查与 `SQWait_ToCamp()` 入口三处拦截；不改对话/脚本，其它队友与区域不受影响。
   详见 [sadoee-camp-waiting.md](sadoee-camp-waiting.md)。
+- **InfinityUI 脚本页完成按钮（2026-12-23 `u005_20261223_infinityui_script_done_sync`）**：
+  引擎 `OnScriptButtonClick` 打开 `CHARACTER_SCRIPT` 前把 `m_nSelectedScript` 置 -1，而
+  `UI.MENU` 的 `onOpen` 先用旧 `currentPanelID`（`CUSTOMIZE_ID`=17）算 `doneEnabled` 得 true、
+  之后才设 `SCRIPT_ID`（11），待点「完成」时 `OnDoneButtonClick` 内部再查
+  `IsDoneButtonClickable`（panel 11 要求 `m_nSelectedScript >= 0`）失败并静默返回，导致
+  「高级人工智能」已高亮时直接点完成不保存 11 个选项与脚本。u005 在 `onOpen` 先设
+  `SCRIPT_ID`、按当前高亮行调 `Infinity_OnScriptItemSelect(scriptList_idx - 1)` 同步引擎索引，
+  再算 `doneEnabled`；并给 `scriptOptions[scriptList_idx]` 取值加范围判断避免行号 >11 报错。
+  只在 `my__RDR.lua`（InfinityUI）存在时处理 `override/UI.MENU`，改前校验 marker。
+  详见 [ui-mods.md](ui-mods.md) §2。
 
 b1、b1.5 与据点法袍都在 base 里（`b_areas.tpa` 的 `b_iatweaks_quests`、`b_iatweaks_jd_druid`、
 `b_mage_stronghold`），重装「基础修改」即生效。当前还在本版本发布前：新内容都写进 base 的各子文件；

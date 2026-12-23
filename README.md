@@ -42,7 +42,7 @@ WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
 | `u002_20261221` | 修复 v0.8.0 基础版的 AR0602 读档黑屏卡死；修复 c4EternalForce 观察者鸟无限增殖 | [ar0602-load-freeze.md](docs/ar0602-load-freeze.md)、[stutter-troubleshooting.md](docs/stutter-troubleshooting.md) |
 | `u003_20261222` | 修复 c4Monk 观察者鸟同源增殖；InfinityUI 雷达 / PC 效果组件每帧回调节流；BSME 法术格快捷键（F1–F11） | [stutter-troubleshooting.md](docs/stutter-troubleshooting.md)、[ui-mods.md](docs/ui-mods.md) |
 | `u004_20261223` | 修复 BSME 快捷键标签导致鼠标点击失效，并优化 BSME 标签创建顺序与文本宽度计算缓存 | [ui-mods.md](docs/ui-mods.md) |
-| `u005_20261223` | BSME 选项齿轮按钮对齐法术格（Always Open 也由 BSME 自建）；BSME 法术列表按队员 / 模式缓存（阶段一）；修复 AR0602 博德安之盔多发一顶（改为原版 TakeImportItems 落地后按 Shelf1 是否已有再补）；恢复 cdtweaks #3176 缩短/延长的罗曼史对话计时器；屏蔽 SadoEE 营地等候在 AR0602/AR0603 里送 Imoen 去营地 | [ui-mods.md](docs/ui-mods.md)、[ar0602-load-freeze.md](docs/ar0602-load-freeze.md)、[cdtweaks-romance-timers.md](docs/cdtweaks-romance-timers.md)、[sadoee-camp-waiting.md](docs/sadoee-camp-waiting.md) |
+| `u005_20261223` | BSME 选项齿轮按钮对齐法术格（Always Open 也由 BSME 自建）；BSME 法术列表按队员 / 模式缓存（阶段一）；修复 AR0602 博德安之盔多发一顶（改为原版 TakeImportItems 落地后按 Shelf1 是否已有再补）；恢复 cdtweaks #3176 缩短/延长的罗曼史对话计时器；屏蔽 SadoEE 营地等候在 AR0602/AR0603 里送 Imoen 去营地；修复 InfinityUI 角色脚本页（高级人工智能）直接点完成不生效 | [ui-mods.md](docs/ui-mods.md)、[ar0602-load-freeze.md](docs/ar0602-load-freeze.md)、[cdtweaks-romance-timers.md](docs/cdtweaks-romance-timers.md)、[sadoee-camp-waiting.md](docs/sadoee-camp-waiting.md) |
 
 发布后的新内容按日期批次新建升级单元。
 
@@ -56,7 +56,7 @@ WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
 | [docs/iatweaks-port.md](docs/iatweaks-port.md) | IA Rebalance 移植方案（b 关卡） |
 | [docs/b2-kit-quests.md](docs/b2-kit-quests.md) | b2 未实装任务线（死灵法 / 浪人）的条件清单 |
 | [docs/stutter-troubleshooting.md](docs/stutter-troubleshooting.md) | 卡顿 / 帧率排查记录与观察者鸟增殖根因 |
-| [docs/ui-mods.md](docs/ui-mods.md) | UI 类 mod 修改记录（BSME 等） |
+| [docs/ui-mods.md](docs/ui-mods.md) | UI 类 mod 修改记录（BSME、InfinityUI 等） |
 | [docs/ar0602-load-freeze.md](docs/ar0602-load-freeze.md) | AR0602 读档卡死记录与修复 |
 | [docs/cdtweaks-romance-timers.md](docs/cdtweaks-romance-timers.md) | cdtweaks #3176 罗曼史对话计时器还原（分析与 u005 实现） |
 | [docs/sadoee-camp-waiting.md](docs/sadoee-camp-waiting.md) | SadoEE 营地等候（#13）在 AR0602/AR0603 屏蔽 Imoen 送营（分析与 u005 实现） |
