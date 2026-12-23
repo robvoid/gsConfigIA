@@ -36,6 +36,16 @@
 //     百分比（20–500，无此记录时跳过并打印提示）；对 28 个含该计时器的文件做
 //     DECOMPILE_AND_PATCH，按「原值 = ceil(当前值 * 100 / 百分比)」改回（0 且百分比
 //     <100 时按 1 处理，对应原值 1 被截断成 0 的 JaheiraRomance）；百分比为 100 时跳过。
+//   - u005_20261223_sadoee_imoen_camp_block：SadoEE #13（营地等候）在 AR0602/AR0603 里
+//     不让 Imoen 去营地等候。
+//     背景：SadoEE 的 M_SQWAIT.lua 用 EEex 菜单每 300 ms 扫队伍，任何离队成员都能被
+//     「去营地等你」送去 SQCAMP。开局在 AR0602/AR0603 把 Imoen 送去营地后，AR0603 出口的
+//     TELE0700.BCS 触发 cut01，CUT01 的 ActionOverride("Imoen", LeaveParty / GivePartyAllEquipment /
+//     DestroySelf) 只作用于当前区域 AR0700，对 SQCAMP 里的 Imoen 全部失效，真正的 IMOEN
+//     会留在营地（后续剧情另有 CSIMOEN / Spellhold Imoen）。
+//     做法：若 override/M_SQWAIT.lua 存在且是 SadoEE v1.0.20 的代码，插入 sqwait_blocked(sp)
+//     （sp.m_resref 为 IMOEN 且当前可见区域为 AR0602/AR0603），在 tick() 登记 pending、
+//     询问前检查、SQWait_ToCamp() 入口三处拦截；只在 Lua 运行期跳过，不改对话/脚本。
 // ============================================================================
 
 DEFINE_ACTION_FUNCTION u005_20261223_bsme_gear_cache BEGIN
@@ -187,8 +197,31 @@ DEFINE_ACTION_FUNCTION u005_20261223_romance_timer_restore BEGIN
 	END
 END
 
+DEFINE_ACTION_FUNCTION u005_20261223_sadoee_imoen_camp_block BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~M_SQWAIT.lua~ BEGIN
+		ACTION_IF FILE_CONTAINS_EVALUATED (~M_SQWAIT.lua~ ~sqwait_blocked~) BEGIN
+			PRINT ~[gsConfigIA] u005_20261223/SadoEE 营地等候：override/M_SQWAIT.lua 已含 gsConfigIA 拦截，跳过~
+		END ELSE BEGIN
+			ACTION_IF (FILE_CONTAINS_EVALUATED (~M_SQWAIT.lua~ ~local function alive~)) AND (FILE_CONTAINS_EVALUATED (~M_SQWAIT.lua~ ~never asked again~)) BEGIN
+				PRINT ~[gsConfigIA] u005_20261223/SadoEE 营地等候：屏蔽 AR0602/AR0603 中的 Imoen 去营地（避免 CUT01 抓捕失效、营地残留）~
+				COPY_EXISTING ~M_SQWAIT.lua~ ~override~
+					REPLACE_TEXTUALLY EXACT_MATCH ~local function alive(sp)~ ~-- gsConfigIA: do not let Imoen wait at the camp in Irenicus' dungeon (AR0602/AR0603);%WNL%-- CUT01 captures her in AR0700 by ActionOverride("Imoen", ...), which cannot reach SQCAMP.%WNL%local function sqwait_blocked(sp)%WNL%	local ok, r = pcall(function() return sp.m_resref:get() end)%WNL%	if not ok then return false end%WNL%	if string.upper(r or '') == 'IMOEN' then%WNL%		local a = EEex_Area_GetVisible()%WNL%		a = a and string.upper(a.m_resref:get()) or ''%WNL%		if a == 'AR0602' or a == 'AR0603' then return true end%WNL%	end%WNL%	return false%WNL%end%WNL%%WNL%local function alive(sp)~
+					REPLACE_TEXTUALLY EXACT_MATCH ~if alive(sp) then~ ~if alive(sp) and not sqwait_blocked(sp) then~
+					REPLACE_TEXTUALLY EXACT_MATCH ~if not sp or party[id] or now - since > 60000 then~ ~if not sp or party[id] or now - since > 60000 or sqwait_blocked(sp) then~
+					REPLACE_TEXTUALLY EXACT_MATCH ~T.pending[sp.m_id], T.tries[sp.m_id] = nil, nil   -- sent already: never asked again (when the party reaches the camp)~ ~if sqwait_blocked(sp) then T.pending[sp.m_id], T.tries[sp.m_id] = nil, nil return end%WNL%	T.pending[sp.m_id], T.tries[sp.m_id] = nil, nil   -- sent already: never asked again (when the party reaches the camp)~
+			END
+			ACTION_IF NOT FILE_CONTAINS_EVALUATED (~M_SQWAIT.lua~ ~sqwait_blocked~) BEGIN
+				PRINT ~[gsConfigIA] u005_20261223/SadoEE 营地等候：警告：M_SQWAIT.lua 不是预期的 SadoEE v1.0.20 代码或替换失败，跳过~
+			END
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u005_20261223/SadoEE 营地等候：找不到 M_SQWAIT.lua（未装 SadoEE #13），跳过~
+	END
+END
+
 DEFINE_ACTION_FUNCTION u005_20261223 BEGIN
 	LAF u005_20261223_bsme_gear_cache END
 	LAF u005_20261223_ar0602_helm_fix END
 	LAF u005_20261223_romance_timer_restore END
+	LAF u005_20261223_sadoee_imoen_camp_block END
 END

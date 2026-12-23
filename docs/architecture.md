@@ -507,6 +507,15 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   `DECOMPILE_AND_PATCH`，按 `ceil(当前值 × 100 / 百分比)` 还原（百分比 <100 且结果为 0 时按 1，
   覆盖 Jaheira 的 1 被截成 0）；无 READLN 记录（未装或非交互安装）或百分比为 100 时跳过。
   详见 [cdtweaks-romance-timers.md](cdtweaks-romance-timers.md)。
+- **SadoEE 营地等候（2026-12-23 `u005_20261223_sadoee_imoen_camp_block`）**：SadoEE #13 的
+  `M_SQWAIT.lua` 每 300 ms 扫队伍，任何离队成员都可被送去 `SQCAMP`；但在 AR0602/AR0603 把
+  Imoen 送去营地后，AR0603 出口的 `TELE0700.BCS → cut01` 里
+  `ActionOverride("Imoen", LeaveParty / GivePartyAllEquipment / DestroySelf)` 只作用于当前区域
+  AR0700，对 `SQCAMP` 里的 Imoen 全部失效，真正的 `IMOEN.CRE` 会留在营地。u005 在
+  `override/M_SQWAIT.lua`（SadoEE v1.0.20，带 marker 校验）插入 `sqwait_blocked(sp)`
+  （`sp.m_resref` 为 `IMOEN` 且当前可见区域为 `AR0602`/`AR0603`），在 `tick()` 登记 pending、
+  询问前检查与 `SQWait_ToCamp()` 入口三处拦截；不改对话/脚本，其它队友与区域不受影响。
+  详见 [sadoee-camp-waiting.md](sadoee-camp-waiting.md)。
 
 b1、b1.5 与据点法袍都在 base 里（`b_areas.tpa` 的 `b_iatweaks_quests`、`b_iatweaks_jd_druid`、
 `b_mage_stronghold`），重装「基础修改」即生效。当前还在本版本发布前：新内容都写进 base 的各子文件；
