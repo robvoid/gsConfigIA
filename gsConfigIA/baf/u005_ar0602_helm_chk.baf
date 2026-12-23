@@ -1,0 +1,29 @@
+// u005_20261223：AR0602 博德安之盔延迟检查块（EXTEND_BOTTOM 挂到 AR0602.BCS 末尾）
+// 原版 TakeImportItems 块的 ActionOverride("Shelf1",TakeItemListPartyNum("IMPORT03",1))
+// 在队伍里没有 IMPORT03 列表物品时会回退创建 2DA 的默认值（IMPORT03.2DA 默认 HELM07），
+// 新开局原版本来就会往 Shelf1 放一顶；顶部旧块再 CreateItem 一次会变成两顶。
+// 现在顶部第二块只登记 GS_BALDUR_HELM_CHK=1 并起 3 秒计时器，等原版动作落地后在这里
+// 看 Shelf1 是否已有 HELM07：没有（导入只带 MISC72/73/RING25 等把回退名额用掉的情况）
+// 才补一顶，之后置 GS_BALDUR_HELM_DONE=1 结案（只评估一次，之后两块永久为假）。
+IF
+        Global("TakeImportItems","AR0602",1)
+        Global("GS_BALDUR_HELM_CHK","GLOBAL",1)
+        Global("GS_BALDUR_HELM_DONE","GLOBAL",0)
+        GlobalTimerExpired("GS_HELM_CHK","GLOBAL")
+        !HasItem("HELM07","Shelf1")
+        !PartyHasItem("HELM07")
+THEN
+        RESPONSE #100
+                SetGlobal("GS_BALDUR_HELM_DONE","GLOBAL",1)
+                ActionOverride("Shelf1",CreateItem("HELM07",0,0,0))
+END
+
+IF
+        Global("TakeImportItems","AR0602",1)
+        Global("GS_BALDUR_HELM_CHK","GLOBAL",1)
+        Global("GS_BALDUR_HELM_DONE","GLOBAL",0)
+        GlobalTimerExpired("GS_HELM_CHK","GLOBAL")
+THEN
+        RESPONSE #100
+                SetGlobal("GS_BALDUR_HELM_DONE","GLOBAL",1)
+END

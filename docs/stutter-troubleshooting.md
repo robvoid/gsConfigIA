@@ -61,7 +61,7 @@
 
 原版约 13 段；IA 与随机器 / 门追踪扩展后，bgt 环境当前 **147 段、261 个 trigger、150 个 `Global()` trigger、161 个 `SetGlobal`**：
 
-- **gsConfigIA 顶部块**（博德安之盔 2 块、SoD 导入标记、`OnCreation` 块）：都先设守卫全局 / 调一次性初始化，带 `Continue()`，首次评估后即假。`u002_20261221` 修复只给顶部 3 块补 `Continue()`、给原版 `OnCreation` 块加 `Global("TakeImportItems","AR0602",0)`；**没有新增循环或 `Ia*` 变量**。`NewGame` 全局只有 `AR0602.BCS` 自己读。
+- **gsConfigIA 顶部块**（博德安之盔 2 块、SoD 导入标记、`OnCreation` 块）：都先设守卫全局 / 调一次性初始化，带 `Continue()`，首次评估后即假。`u002_20261221` 修复只给顶部 3 块补 `Continue()`、给原版 `OnCreation` 块加 `Global("TakeImportItems","AR0602",0)`；`u005_20261223` 把顶部博德安第二块的直接 `CreateItem` 改为登记 `GS_BALDUR_HELM_CHK` + 3 秒计时器，并在脚本末尾 `EXTEND_BOTTOM` 挂 2 个延迟检查块（`GS_BALDUR_HELM_DONE=1` 后即假，不会每轮触发）；**没有新增循环或 `Ia*` 变量**。`NewGame` 全局只有 `AR0602.BCS` 自己读。
 - **IA 物品随机分配器**：40 个 `Ia*place` GLOBAL 变量名 + 约 105 个块，动作只是 `SetGlobal("Ia...","GLOBAL",1..4)`，**不直接刷装备/怪**；`Iarandomizer` 末尾显示一句提示，`IaContainers` 一次性往 Table 5 放袋子。初始化后这些块仍留在脚本里，每轮区域脚本会检查首个 `Global("Ia...","GLOBAL",0)`。
 - **原版一次性块**（`TakeImportItems` / `IrenTeleport` / `bd_imoen_joined` 等）：先 `SetGlobal` 再 `Wait/SmallWait/StartCutScene/SaveGame`，只触发一次。
 - **唯一会反复执行的块**：14 个门重开块（`OpenState("DoorXX",FALSE)` + `Global("DoorXXOpened","AR0602",1)` → `OpenDoor("DoorXX")`，含 `Ellsime`/`DOOR08`）。门关着且 `DoorXXOpened=1` 时每轮脚本调一次 `OpenDoor`；没有 `Continue()`，会挡住本轮后续块，但只是单条动作。`False()` 块永不触发；`Iamaskplace` 对游侠主角没有非 0 兜底，只是两个块每轮空判。

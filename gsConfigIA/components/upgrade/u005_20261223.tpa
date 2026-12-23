@@ -12,6 +12,30 @@
 //        Infinity_FetchString 与 EEex_Resource_Demand(resref,"SPL")；缓存最多 64 条、
 //        超出按最久未用淘汰、游戏销毁时清空。
 //     覆盖 override/M_B3Spel.lua 与 override/B3SpelEx.lua（lua/bsme/）；未装 BSME 时跳过。
+//   - u005_20261223_ar0602_helm_fix：修复 AR0602 博德安之盔（HELM07）多发一顶的问题。
+//     背景：原版 TakeImportItems 块的 ActionOverride("Shelf1",TakeItemListPartyNum("IMPORT03",1))
+//     在队伍里一件 IMPORT03 列表物品都没有时会创建 2DA 的默认值（IMPORT03.2DA 默认 HELM07），
+//     新开局原版自己就会往 Shelf1 放一顶；base 的 b_baldur_helm 第二块（队伍没有 HELM07 就
+//     CreateItem）又补了一顶，变成两顶。
+//     本项在 base + u002 生成的 AR0602.BCS 上：
+//       1) 把顶部第二块的 ActionOverride("Shelf1",CreateItem("HELM07",0,0,0)) 换成
+//          SetGlobal("GS_BALDUR_HELM_CHK","GLOBAL",1) + 3 秒 GlobalTimer（只登记待检查）；
+//       2) 用 EXTEND_BOTTOM 挂 baf/u005_ar0602_helm_chk.baf 到底部：等
+//          TakeImportItems=1 且计时器到期后看 Shelf1 有没有 HELM07（HasItem 触发器，
+//          容器也查），没有且队伍也没有才补一顶，然后把 GS_BALDUR_HELM_DONE 置 1 结案。
+//     顶部块 1（队伍已有 HELM07 只设守卫、交给原版搬入）保持不变；顶部第二块与底部块
+//     都只在新开局（TakeImportItems=0 时登记）生效，旧存档不会补盔。
+//   - u005_20261223_romance_timer_restore：恢复被 cdtweaks #3176（延长/缩短罗曼史对话
+//     触发间隔）改过的罗曼史计时器数值。
+//     背景：cdtweaks #3176 把 8 名罗曼史 NPC 的 bcs / 对话（SoA + ToB）里对特定计时器
+//     变量（如 AerieRomance / AnomenRomance / NeeraLovetalksTimer ...）的
+//     RealSetGlobalTimer / SetGlobalTimer 第三个参数按「原值 * 百分比 / 100」改写
+//     （截断取整、并会把 ONE_DAY 之类的 GTIMES 符号转成数字）。不能卸载 cdtweaks
+//     组件（会连带回滚整份文件），所以按组件同样文件表反向换算。
+//     做法：从 weidu_external/cdtweaks/backup/3176/READLN.3176.TEXT 读取安装时输入的
+//     百分比（20–500，无此记录时跳过并打印提示）；对 28 个含该计时器的文件做
+//     DECOMPILE_AND_PATCH，按「原值 = ceil(当前值 * 100 / 百分比)」改回（0 且百分比
+//     <100 时按 1 处理，对应原值 1 被截断成 0 的 JaheiraRomance）；百分比为 100 时跳过。
 // ============================================================================
 
 DEFINE_ACTION_FUNCTION u005_20261223_bsme_gear_cache BEGIN
@@ -31,6 +55,140 @@ DEFINE_ACTION_FUNCTION u005_20261223_bsme_gear_cache BEGIN
 	END
 END
 
+DEFINE_ACTION_FUNCTION u005_20261223_ar0602_helm_fix BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~AR0602.bcs~ BEGIN
+		PRINT ~[gsConfigIA] u005_20261223/AR0602博德安之盔：顶部直接 CreateItem 改为延迟检查 Shelf1（避免与原版 TakeItemListPartyNum 的回退默认值重复）~
+
+		COPY_EXISTING ~AR0602.bcs~ ~override~
+			DECOMPILE_AND_PATCH BEGIN
+				// 1) 顶部第二块（队伍没有 HELM07）：去掉直接 CreateItem，改为登记待检查 + 起 3 秒计时器
+				COUNT_REGEXP_INSTANCES ~ActionOverride("Shelf1",CreateItem("HELM07",0,0,0))~ gs_u005_helm_src
+				PATCH_IF (gs_u005_helm_src != 1) BEGIN
+					PATCH_WARN ~[gsConfigIA] u005_20261223/AR0602博德安之盔：顶部 CreateItem 动作 %gs_u005_helm_src% 处（预期 1）~
+				END
+				REPLACE_TEXTUALLY ~ActionOverride("Shelf1",CreateItem("HELM07",0,0,0))~ ~SetGlobal("GS_BALDUR_HELM_CHK","GLOBAL",1)%WNL%    SetGlobalTimer("GS_HELM_CHK","GLOBAL",3)~
+
+				COUNT_REGEXP_INSTANCES ~CreateItem("HELM07"~ gs_u005_helm_left
+				PATCH_IF (gs_u005_helm_left != 0) BEGIN
+					PATCH_WARN ~[gsConfigIA] u005_20261223/AR0602博德安之盔：顶部 CreateItem("HELM07") 仍剩 %gs_u005_helm_left% 处（预期 0，底部块尚未挂载）~
+				END
+				COUNT_REGEXP_INSTANCES ~SetGlobal("GS_BALDUR_HELM_CHK","GLOBAL",1)~ gs_u005_helm_reg
+				PATCH_IF (gs_u005_helm_reg != 1) BEGIN
+					PATCH_WARN ~[gsConfigIA] u005_20261223/AR0602博德安之盔：顶部待检查登记 %gs_u005_helm_reg% 处（预期 1）~
+				END
+			END
+
+		// 2) 底部挂延迟检查块（已挂过则跳过；GS_BALDUR_HELM_DONE 只在底部块里出现）
+		ACTION_IF NOT FILE_CONTAINS_EVALUATED (~AR0602.bcs~ ~GS_BALDUR_HELM_DONE~) BEGIN
+			EXTEND_BOTTOM ~AR0602.bcs~ ~%mod_root%/baf/u005_ar0602_helm_chk.baf~
+		END
+
+		COPY_EXISTING ~AR0602.bcs~ ~override~
+			DECOMPILE_AND_PATCH BEGIN
+				COUNT_REGEXP_INSTANCES ~HasItem("HELM07","Shelf1")~ gs_u005_helm_has
+				PATCH_IF (gs_u005_helm_has != 1) BEGIN
+					PATCH_WARN ~[gsConfigIA] u005_20261223/AR0602博德安之盔：HasItem 检查 %gs_u005_helm_has% 处（预期 1）~
+				END
+				COUNT_REGEXP_INSTANCES ~CreateItem("HELM07"~ gs_u005_helm_create
+				PATCH_IF (gs_u005_helm_create != 1) BEGIN
+					PATCH_WARN ~[gsConfigIA] u005_20261223/AR0602博德安之盔：CreateItem("HELM07") %gs_u005_helm_create% 处（预期 1，底部块）~
+				END
+				COUNT_REGEXP_INSTANCES ~SetGlobal("GS_BALDUR_HELM_DONE","GLOBAL",1)~ gs_u005_helm_done
+				PATCH_IF (gs_u005_helm_done != 2) BEGIN
+					PATCH_WARN ~[gsConfigIA] u005_20261223/AR0602博德安之盔：结案 SetGlobal(DONE,1) %gs_u005_helm_done% 处（预期 2）~
+				END
+				COUNT_REGEXP_INSTANCES ~SetGlobalTimer("GS_HELM_CHK","GLOBAL",3)~ gs_u005_helm_timer
+				PATCH_IF (gs_u005_helm_timer != 1) BEGIN
+					PATCH_WARN ~[gsConfigIA] u005_20261223/AR0602博德安之盔：计时器 %gs_u005_helm_timer% 处（预期 1）~
+				END
+			END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u005_20261223/AR0602博德安之盔：找不到 AR0602.bcs，跳过~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u005_20261223_romance_timer_restore BEGIN
+	ACTION_IF FILE_EXISTS ~weidu_external/cdtweaks/backup/3176/READLN.3176.TEXT~ BEGIN
+		// 从 cdtweaks #3176 保存的交互输入里找安装时填的百分比（20–500）
+		OUTER_SET gs_u005_rom_factor = 0
+		OUTER_FOR (gs_u005_rom_i = 20; gs_u005_rom_i <= 500; ++gs_u005_rom_i) BEGIN
+			ACTION_IF (gs_u005_rom_factor = 0) AND FILE_CONTAINS_EVALUATED (~weidu_external/cdtweaks/backup/3176/READLN.3176.TEXT~ ~[^0-9]%gs_u005_rom_i%[^0-9]~) BEGIN
+				OUTER_SET gs_u005_rom_factor = gs_u005_rom_i
+			END
+		END
+
+		ACTION_IF (gs_u005_rom_factor >= 20) AND (gs_u005_rom_factor <= 500) AND (gs_u005_rom_factor != 100) BEGIN
+			PRINT ~[gsConfigIA] u005_20261223/罗曼史计时器：按 cdtweaks 3176 的百分比 %gs_u005_rom_factor% 反向换算回原始触发间隔~
+
+			ACTION_DEFINE_ASSOCIATIVE_ARRAY gs_u005_rom_files BEGIN
+				~aeri25.bcs~ => ~aerieromance~
+				~aerie.bcs~ => ~aerieromance~
+				~aerie.dlg~ => ~aerieromance~
+				~baerie.dlg~ => ~aerieromance~
+				~anom25.bcs~ => ~anomenromance~
+				~anomen.bcs~ => ~anomenromance~
+				~anomen.dlg~ => ~anomenromance~
+				~dorn.bcs~ => ~dornlovetalkstimer~
+				~dorn25.bcs~ => ~dorntoblovetalkstimer~
+				~dorn25j.dlg~ => ~dorntoblovetalkstimer~
+				~dornj.dlg~ => ~dornlovetalkstimer~
+				~hexxa25.bcs~ => ~hexxattoblovetalkstimer~
+				~hexxa25j.dlg~ => ~hexxattoblovetalkstimer~
+				~hexxat.bcs~ => ~hexxatlovetalkstimer~
+				~hexxatj.dlg~ => ~hexxatlovetalkstimer~
+				~jahe25.bcs~ => ~jaheiraromance~
+				~jaheira.bcs~ => ~jaheiraromance~
+				~neer25.bcs~ => ~neeratoblovetalkstimer~
+				~neera.bcs~ => ~neeralovetalkstimer~
+				~neera25j.dlg~ => ~neeratoblovetalkstimer~
+				~neeraj.dlg~ => ~neeralovetalkstimer~
+				~rasa25.bcs~ => ~rasaadtoblovetalkstimer~
+				~rasaa25j.dlg~ => ~rasaadtoblovetalkstimer~
+				~rasaad.bcs~ => ~rasaadlovetalkstimer~
+				~rasaadj.dlg~ => ~rasaadlovetalkstimer~
+				~vico25.bcs~ => ~expviconiaromance~
+				~viconi.dlg~ => ~viconiaromance~
+				~viconia.bcs~ => ~viconiaromance~
+			END
+
+			ACTION_PHP_EACH gs_u005_rom_files AS gs_u005_rom_file => gs_u005_rom_var BEGIN
+				ACTION_IF FILE_EXISTS_IN_GAME ~%gs_u005_rom_file%~ BEGIN
+					COPY_EXISTING ~%gs_u005_rom_file%~ ~override~
+						DECOMPILE_AND_PATCH BEGIN
+							SET gs_u005_rom_cnt = 0
+							REPLACE_EVALUATE CASE_INSENSITIVE ~\(RealSetGlobalTimer\|SetGlobalTimer\)("\(%gs_u005_rom_var%\)","\([^"]+\)",\([^)]+\))~ BEGIN
+								PATCH_IF IS_AN_INT MATCH4 BEGIN
+									SET gs_u005_rom_t = MATCH4
+								END ELSE BEGIN
+									SET gs_u005_rom_t = IDS_OF_SYMBOL (~GTIMES~ ~%MATCH4%~)
+								END
+								SET gs_u005_rom_t = ((gs_u005_rom_t * 100) + (gs_u005_rom_factor - 1)) / gs_u005_rom_factor
+								PATCH_IF (gs_u005_rom_t = 0) AND (gs_u005_rom_factor < 100) BEGIN
+									SET gs_u005_rom_t = 1
+								END
+								SET gs_u005_rom_cnt = gs_u005_rom_cnt + 1
+							END ~%MATCH1%("%MATCH2%","%MATCH3%",%gs_u005_rom_t%)~
+							PATCH_IF (gs_u005_rom_cnt > 0) BEGIN
+								PATCH_PRINT ~[gsConfigIA] u005_20261223/罗曼史计时器：%gs_u005_rom_file% 恢复 %gs_u005_rom_cnt% 处~
+							END
+						END
+					BUT_ONLY_IF_IT_CHANGES
+				END
+			END
+		END ELSE BEGIN
+			ACTION_IF (gs_u005_rom_factor = 100) BEGIN
+				PRINT ~[gsConfigIA] u005_20261223/罗曼史计时器：cdtweaks 3176 的百分比为 100，无需恢复~
+			END ELSE BEGIN
+				PRINT ~[gsConfigIA] u005_20261223/罗曼史计时器：警告：读不到 cdtweaks 3176 的百分比（非交互安装？），跳过~
+			END
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u005_20261223/罗曼史计时器：找不到 weidu_external/cdtweaks/backup/3176/READLN.3176.TEXT（未装 cdtweaks #3176 或非交互安装），跳过~
+	END
+END
+
 DEFINE_ACTION_FUNCTION u005_20261223 BEGIN
 	LAF u005_20261223_bsme_gear_cache END
+	LAF u005_20261223_ar0602_helm_fix END
+	LAF u005_20261223_romance_timer_restore END
 END

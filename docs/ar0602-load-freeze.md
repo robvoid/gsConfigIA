@@ -171,3 +171,44 @@ base 已发布，**不改** `b_areas.tpa`、`baf/b_baldur_helm.baf`、`baf/b_sod
 热点与 A/B 方法）见 [stutter-troubleshooting.md](stutter-troubleshooting.md)。
 
 **2026-12-21 晚追记**：卡顿根因已确认——c4EternalForce 的 `c4efOBV1..6` 观察者鸟在同一区域无限增殖（旧档 AR0602 的 345 个 actor 里 282 只是鸟；**每张图都会增殖，不是 AR0602 专属**，旧档里到过的 AR0603/AR0700 等也各有几十上百只），与本项 AR0602 修复无关；已在同批 u002 追加 `u002_20261221_c4ef_observer_fix`（生成块 `!Exists` 守卫 + 按区域的旧鸟清理），细节见 [stutter-troubleshooting.md](stutter-troubleshooting.md) §6。
+
+## 7. 后续：博德安之盔重复（u005_20261223 修复）
+
+### 7.1 现象与根因
+
+新开局后图书馆书架 `Shelf1` 里会出现 **2 顶博德安之盔（HELM07）**。不是 u002 的 `Continue()` 或执行顺序导致的，而是 base 的 `b_baldur_helm` 对 `TakeItemListPartyNum` 行为的前提假设错了：
+
+- `IMPORT03.2DA` 的表头默认值是 **`HELM07`**（行 1–4：`HELM07` / `MISC72` / `MISC73` / `RING25`）；
+- 原版 `AR0602.BCS` 的 `TakeImportItems` 块调用 `ActionOverride("Shelf1",TakeItemListPartyNum("IMPORT03",1))`；
+  该动作先把队伍里匹配列表的物品逐件搬给执行对象（`Shelf1`），**如果队伍里一件都没找到（`count` 仍为 1），
+  会把 2DA 的默认值创建到执行对象身上**。旁证：`IMPORT02.2DA` 默认 `SW2H99`（诅咒狂暴剑+3，新开局地牢桌上
+  那把剑）、`IMPORT01.2DA` 默认 `CHAN03`。
+- 所以**新开局原版自己就会往 `Shelf1` 放一顶 `HELM07`**；基地第二块（`!PartyHasItem("HELM07")` →
+  `ActionOverride("Shelf1",CreateItem("HELM07",0,0,0))`）又补了一顶，变成 2 顶。
+  （导入档带着 `HELM07` 时走顶部块 1，只设守卫不创建，原版把队里的搬进 `Shelf1`，只有 1 顶。）
+
+### 7.2 修复（`components/upgrade/u005_20261223.tpa` 的 `u005_20261223_ar0602_helm_fix`）
+
+1. `COPY_EXISTING ~AR0602.bcs~ DECOMPILE_AND_PATCH`：把顶部第二块里的
+   `ActionOverride("Shelf1",CreateItem("HELM07",0,0,0))` 换成
+   `SetGlobal("GS_BALDUR_HELM_CHK","GLOBAL",1)` + `SetGlobalTimer("GS_HELM_CHK","GLOBAL",3)`
+   （只登记待检查、起 3 秒计时器；顶部块 1 不变）。
+2. `EXTEND_BOTTOM` 挂 `baf/u005_ar0602_helm_chk.baf` 到 `AR0602.BCS` 末尾（已含 `GS_BALDUR_HELM_DONE`
+   则跳过）。底部两块在 `TakeImportItems=1`、`GS_BALDUR_HELM_CHK=1`、`GS_BALDUR_HELM_DONE=0` 且
+   计时器到期后评估：
+   - 若 `!HasItem("HELM07","Shelf1")` 且 `!PartyHasItem("HELM07")` → 补一顶到 `Shelf1`（覆盖导入档只带
+     `MISC72/73/RING25`、把原版回退名额用掉的边角情况）；
+   - 无论哪种情况都把 `GS_BALDUR_HELM_DONE` 置 1 结案，之后两块永久为假。
+   之所以要计时器：`TakeImportItems=1` 只是原版块的第一句，`TakeItemListPartyNum` 是排到 `Shelf1`
+   动作队列异步执行的，排到原版块之后只保证评估顺序、不保证动作已落地；3 秒后（且开场 `NEWGAME`
+   过场期间区域脚本已切成 `cutskip2`）原版动作早已执行完。
+3. 用全局 `GS_BALDUR_HELM_CHK` 只在 `TakeImportItems=0` 的回合登记，旧存档（`TakeImportItems=1` 且没有
+   登记）不会在书架缺盔时凭空补盔。
+
+### 7.3 验证
+
+WeiDU 25100 沙箱安装（组件 5 / `--force-install-list 4`，base+u002 产物上重跑 u001–u005）：
+`ni decompile AR0602.BCS` 顶部第二块为 `SetGlobal("GS_BALDUR_HELM_CHK",...1)` +
+`SetGlobalTimer("GS_HELM_CHK",...,3)`、全脚本仅剩 1 处 `CreateItem("HELM07"`（底部块）、1 处
+`HasItem("HELM07","Shelf1")`、2 处 `SetGlobal("GS_BALDUR_HELM_DONE",...,1)`；重装一遍结果一致、无
+`PATCH_WARN`。未进游戏实测。

@@ -483,16 +483,30 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
 - **黄金泡裤（2026-12-16 已进 base，`b_areas.tpa` 的 `b_bg1_pantaloons`）**：`AR0602.BCS` 里
   `Global("BG1Pantaloons","GLOBAL",0)` + `PartyHasItem("MISC47")` 的块把物品判定换成 `True()`
   （保留 Global 0 守卫，每档只触发一次），任何新档都会由 `Picture1` 给出 `MISC47` 黄金泡裤。
-- **博德安之盔（2026-12-16 已进 base，`b_areas.tpa` 的 `b_baldur_helm` +
-  `baf/b_baldur_helm.baf`）**：原版 `AR0602` 的 `TakeImportItems` 块用
-  `ActionOverride("Shelf1",TakeItemListPartyNum("IMPORT03",1))` 把导入队伍携带的 `HELM07`
-  挪进图书馆书架 `Shelf1`（`IMPORT03.2DA` 第 1 项就是 `HELM07`），所以只在导入档且角色带着它时出现。
-  新块在 `TakeImportItems` 执行前判断一次（全局 `GS_BALDUR_HELM_SHELF` 守卫）：队伍没有 `HELM07`
-  就 `ActionOverride("Shelf1",CreateItem("HELM07",0,0,0))` 放一个；队伍有则不动，交给原块挪入，
-  保证任何开局 `Shelf1` 都恰有一顶且不重复。
+- **博德安之盔（2026-12-16 进 base，2026-12-23 `u005_20261223_ar0602_helm_fix` 修正重复）**：
+  原版 `AR0602` 的 `TakeImportItems` 块用
+  `ActionOverride("Shelf1",TakeItemListPartyNum("IMPORT03",1))` 处理图书馆书架 `Shelf1` 的
+  `IMPORT03` 物品（`HELM07`/`MISC72`/`MISC73`/`RING25`）。该动作在队伍里一件列表物品都没有时
+  会创建 `IMPORT03.2DA` 的默认值（就是 `HELM07`），所以**新开局原版本来就会往 `Shelf1` 放一顶**；
+  导入档带了 `HELM07` 时则由原块把它搬进 `Shelf1`。base 的 `b_baldur_helm` 第二块
+  （`!PartyHasItem("HELM07")` 时直接 `CreateItem("HELM07")`）因此会让新开局多出一顶。
+  u005 把该块的 `CreateItem` 换成 `GS_BALDUR_HELM_CHK=1` + 3 秒 `GS_HELM_CHK` 计时器登记，并用
+  `EXTEND_BOTTOM` 挂 `baf/u005_ar0602_helm_chk.baf` 到脚本末尾：等 `TakeImportItems=1` 且计时器
+  到期后查 `!HasItem("HELM07","Shelf1")` 且 `!PartyHasItem("HELM07")` 才补一顶（覆盖导入档只带
+  MISC72/73/RING25、把回退名额用掉的边角情况），然后置 `GS_BALDUR_HELM_DONE=1` 结案；顶部块 1
+  （队伍已有 `HELM07` 只设 `GS_BALDUR_HELM_SHELF` 守卫、交给原版搬入）不变。只在新开局登记，
+  旧存档不会补盔。
 - 三处 `EXTEND_TOP` 都带「已存在就跳过」守卫（`FILE_CONTAINS_EVALUATED`）：`AR0411` 镜像块用
   `b_mage_stronghold.baf` 首个迁移块里的 `GS_B_MIRROR`，`AR0602` 的 SoD 块查 `BD_SOD_IMPORT_01`、
-  博德安块查 `GS_BALDUR_HELM_SHELF`，避免基线异常时把块叠成两份。
+  博德安块查 `GS_BALDUR_HELM_SHELF`，避免基线异常时把块叠成两份；u005 的底部延迟检查块查
+  `GS_BALDUR_HELM_DONE`。
+- **罗曼史计时器还原（2026-12-23 `u005_20261223_romance_timer_restore`）**：cdtweaks #3176 会把
+  8 名 BG2 罗曼史 NPC 在 SoA/ToB 脚本与对话里的 `RealSetGlobalTimer`/`SetGlobalTimer` 时间按
+  「原值 × 安装时填的百分比 / 100」改写。u005 读
+  `weidu_external/cdtweaks/backup/3176/READLN.3176.TEXT` 里的百分比，对 28 个文件做
+  `DECOMPILE_AND_PATCH`，按 `ceil(当前值 × 100 / 百分比)` 还原（百分比 <100 且结果为 0 时按 1，
+  覆盖 Jaheira 的 1 被截成 0）；无 READLN 记录（未装或非交互安装）或百分比为 100 时跳过。
+  详见 [cdtweaks-romance-timers.md](cdtweaks-romance-timers.md)。
 
 b1、b1.5 与据点法袍都在 base 里（`b_areas.tpa` 的 `b_iatweaks_quests`、`b_iatweaks_jd_druid`、
 `b_mage_stronghold`），重装「基础修改」即生效。当前还在本版本发布前：新内容都写进 base 的各子文件；
