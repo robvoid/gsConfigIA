@@ -92,6 +92,9 @@ C:\ProgramData\anaconda3\python.exe -X utf8 build_pack.py
 
 - **命名约定（以后默认都按这个）**：`dist\烤鱼版升级补丁YYYYMMDD.exe`
   （YYYYMMDD = 补丁批次日期，默认构建当天，可用 `--date` 覆盖）。
+- **更新内容页**（2026-12-23 起）：安装读条页（`wpInstalling`）的进度条下方显示可滚动的更新内容框，
+  内容在构建时取自 `docs/update-notes.md` 里**从最新升级单元一直到 u002** 的各节（每个功能点一句话），
+  由 `build_patch.py` 生成并嵌入补丁 exe；`update-notes.md` 缺文件或没有 u002 及之后的节时构建报错。
 - 构建脚本：`build_patch.py`。
 
 ```bat
