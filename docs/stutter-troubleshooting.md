@@ -2,6 +2,7 @@
 
 > 状态：**静态核对 + 玩家反馈整理，未在本机进游戏做 A/B**。  
 > **2026-12-21 晚更新**：AR0602 越玩越卡的根因已确认（c4efOBV 观察者鸟增殖），见文末 §6。  
+> **2026-12-23 更新**：补 §7 InfinityUI 雷达 / PC 效果组件节流（u003_20261222）。
 > 适用范围：Improved Anvil + EEex + InfinityUI + SadoEE 环境下的战斗掉帧 / AR0602 区域卡顿。  
 > 关联文档：[ar0602-load-freeze.md](ar0602-load-freeze.md)。
 
@@ -36,6 +37,8 @@
 | 静态加载物 | `override/M_RGBST1.lua`（约 424 KB 图鉴数据）、`override/UI.MENU`（1.64 MB） | 启动加载/内存与 GC 基线，不是每帧热点。 |
 
 **定位顺序**：同存档同场战斗，先把「EEex 启用PC效果」关掉（`RgRadarShowPcEffects=0`）做 A/B；再关 NPC 栏常驻。
+
+> `u003_20261222` 已对这两组每帧回调做节流（每 5 帧一次），见 §7。
 
 ---
 
@@ -131,3 +134,31 @@
 **验证**（WeiDU 25100 沙箱，拷主目录 override 的 `BALDUR.BCS` / `BALDUR25.BCS` / `c4efOBV1..6.bcs`）：装完 `ni decompile` 确认 6 个生成块均带 `Global("c4efOBV_purge","GLOBAL",0)` + `!Exists("c4efOBVn")`、顶部有控制块两段（`Global("c4efOBV_purge_done","MYAREA",0)`）、`c4efOBV1.bcs` 顶端有 purge 自毁块；卸载后文件与原版逐字节一致；同一函数连跑两次结果一致（幂等）。**未进游戏实测**（读旧档清鸟后 AR0602 actor 数应回落到 60 左右、关/开雷达都不卡；再走到旧档里污染过的 AR0603/AR0700，各再清一次）。
 
 > 前面 §1–§5 的排查（AI Speed、InfinityUI 热点、哈希表等）保留作参考；本案中 `CVariableHash` 假说已被离线数据排除（`debug_lag1` GLOBAL 350/512 = 68%，且 12-20 的旧档同为 343 条、`GSDMG_*` 253 条，与本次卡顿无时间一致的相关性）。
+
+---
+
+## 7. InfinityUI 雷达 / PC 效果组件节流（u003_20261222）
+
+**改动**：`components/upgrade/u003_20261222.tpa` 的 `u003_20261222_infinityui_radar_throttle`（不重装 InfinityUI，只改 override 层）：
+
+1. 放入 `lua/M_GSRDR.lua`（安装到 `override/M_GSRDR.lua`）：提供 `gsRadarPcFrameTick()` / `gsRadarFrameTick()` 两个节流入口与 `gsRadarNoop()`；默认每 **5** 帧才真正执行一次原始回调（显示延迟最多 5 帧），帧计数到了才按原顺序调用该菜单的全部原始回调。
+2. 把 `UI.MENU` 里两组菜单的每帧 `text lua` 触发合并：
+
+| 菜单 | 保留的入口（改为节流函数） | 改为 `gsRadarNoop()` 的每帧按钮 |
+|---|---|---|
+| `RG_RADAR_PC`（PC 效果，`RgRadarShowPcEffects=1` 时挂载） | `rgRadarUpdateHotkeySlotPosition(0)` → `gsRadarPcFrameTick()`（内部再调 `rgGetRadarPcOrder()` / `rgRadarSearchSpritesPc()`） | `rgGetRadarPcOrder()`、`rgRadarSearchSpritesPc()` |
+| `RADAR`（雷达 / NPC 栏） | `my_screen_radar_Search_sprites()` → `gsRadarFrameTick()`（内部再调 `rgRadarInspectSprite()` / `rgGetRadarEfectsArea()`） | `rgRadarInspectSprite()`、`rgGetRadarEfectsArea()` |
+
+- 匹配带行首 `^` + 缩进分组，不碰 `RADAR` 菜单里被注释掉的同名按钮行。
+- 未装 InfinityUI（找不到 `my__RDR.lua`）时跳过；`UI.MENU` 已含 `gsRadarPcFrameTick` 时跳过替换。
+- 自检：`UI.MENU` 中 `gsRadarPcFrameTick()` = 1、`gsRadarFrameTick()` = 1、`gsRadarNoop()` = 4。
+
+**玩家可调**：`Baldur.lua` 加一行（改完重启游戏生效）：
+
+```lua
+SetPrivateProfileString('Game Options','RgRadarThrottleFrames','5')
+```
+
+`1` = 每帧执行（等同 InfinityUI 原版）；数值越大越省，画面更新越慢。
+
+**配套说明**：这层节流只降低扫描频率，不解决区域 actor 表的异常膨胀；观察者鸟增殖仍由 §6 的 u002 / u003 修复（清鸟 + `!Exists` 守卫）处理。
