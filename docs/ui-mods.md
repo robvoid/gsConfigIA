@@ -8,7 +8,7 @@
 | mod | 修改概要 | 来源单元 | 详情 |
 |---|---|---|---|
 | **Bubb's Spell Menu Extended（BSME）** | 法术格 F1–F11 快捷键与游戏内绑定、快捷键标签点击修复、文本宽度计算缓存、选项齿轮按钮定位、法术列表按队员缓存 | `u003_20261222`、`u004_20261223`、`u005_20261223` | 本文件 §1 |
-| **InfinityUI** | 雷达 / PC 效果组件每帧回调节流（每 5 帧一次）；角色脚本页「高级人工智能」完成按钮修复 | `u003_20261222`、`u005_20261223` | [stutter-troubleshooting.md](stutter-troubleshooting.md) §7、本文件 §2 |
+| **InfinityUI** | 雷达 / PC 效果组件每帧回调节流（每 5 帧一次）；角色脚本页「高级人工智能」完成按钮修复；「高级人工智能」脚本映射修复（partyai.2da） | `u003_20261222`、`u005_20261223`、`u006_20261224` | [stutter-troubleshooting.md](stutter-troubleshooting.md) §7、本文件 §2 |
 
 ---
 
@@ -84,3 +84,12 @@
 - **附带**：`scriptDescription = getUiString(scriptOptions[scriptList_idx][2])` 加 `scriptOptions[scriptList_idx]` 存在判断，避免脚本行号 > 11 时索引 nil 报错中断 `onOpen`。
 - **标记与自检**：`gs_u005_script_done_sync`；替换计数 `sync=1`、`guard=1`、`Infinity_OnScriptItemSelect=2`；已含标记时跳过；`UI.MENU` 不匹配时打印警告不替换。
 - **验证**：WeiDU 25100 沙箱（放 InfinityUI 原始 `UI.MENU` + 空 `my__RDR.lua`）安装两次均无警告、结果一致；与原版 `UI.MENU` 的 diff 只有上述两处 Lua 改动。
+
+### 2.2 「高级人工智能」脚本映射修复（`u006_20261224_partyai_default_ai`）
+
+- **现象**：脚本页选「高级人工智能」并点完成后，角色脚本仍是默认脚本（DPLAYER3.BCS）；导出的角色文件里 Default script 不变。
+- **原因**：IA 的 `lib/core/2da.tph` 为「禁用队伍自动获得 Beamdog AI 脚本」把 `override/partyai.2da` 里所有 `BD[a-zA-Z]*` 替换成 `DEFAULT`，连 2DA 第 2 行的默认单元格 `BDDEFAI` 也变成 `DEFAULT`。引擎 `CScreenCharacter::OnDoneButtonClick`（panel 11）处理「高级人工智能」行时用 `C2DArray::GetAt(partyai.2da, column="AI_SCRIPT", row=角色脚本名)` 解析真实脚本；玩家自建角色查不到行（脚本名为空/非 NPC 名）时取默认单元格，拿到 `DEFAULT`（不是有效 resref），脚本设置失败。u005 修好 `m_nSelectedScript` 同步后，卡住的就是这一层。
+- **修法**：只把 `partyai.2da` 的默认单元格恢复为 `BDDEFAI`（`BDDEFAI.bcs` 存在时），保留 IA 改过的各 NPC 行 `DEFAULT` 不动（不恢复队友入队自动 AI 脚本）；默认单元格已是 `BDDEFAI` 时跳过，不是 `DEFAULT`/`BDDEFAI` 时警告不改。
+- **标记与自检**：`upgrade.u006_20261224.mrk`；`PATCH_WARN` 条件 `new != 1`。
+- **验证**：WeiDU 25100 沙箱（`override/partyai.2da` 为 IA 版本，base + u001–u005 标记齐全）跑组件 5：`u006_20261224` 执行后第 2 行由 `DEFAULT` 变为 `BDDEFAI`，24 个 NPC 行仍为 `DEFAULT`，无 `PATCH_WARN`，生成 `upgrade.u006_20261224.mrk`。
+- **待后续处理（2026-12-24 暂缓）**：IA 为什么改成 `DEFAULT`、全量恢复回原版的后果、引擎 4 个 `GetDefaultScript` 调用点，以及一个未决风险（2DA 里单元格写 `DEFAULT` 是否会被第 2 行默认值替换——若会，u006 实际等价于撤回 IA 改动）都记在 [partyai-default-ai.md](partyai-default-ai.md)，后续再决定是否/如何彻底处理。

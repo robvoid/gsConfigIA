@@ -1,0 +1,309 @@
+// 升级单元 u006（批次日期 2026-12-24）
+// ----------------------------------------------------------------------------
+// 本批内容：
+//   - u006_20261224_partyai_default_ai：修复角色脚本页选「高级人工智能」后脚本仍是默认的问题。
+//     背景：IA 的 lib/core/2da.tph 为禁用「队伍自动获得 Beamdog AI 脚本」，把
+//     partyai.2da 里所有 BD* 替换成 DEFAULT（连 2DA 第 2 行的默认单元格 BDDEFAI 也
+//     变成 DEFAULT）。引擎在角色脚本页点「完成」时，对「高级人工智能」这一行会用
+//     C2DArray::GetAt(partyai.2da, column="AI_SCRIPT", row=角色脚本名) 解析真实脚本，
+//     玩家自建角色查不到行时取默认单元格；结果是 "DEFAULT"（不存在的脚本），
+//     CGameSprite 的脚本设置失败，所以选完点完成仍然停在默认脚本（DPLAYER3）。
+//     做法：只把 partyai.2da 的默认单元格恢复为 BDDEFAI，保留各行 DEFAULT 不动
+//     （IA 对 NPC 入队自动 AI 的禁用继续有效）；已含 BDDEFAI 时视为已完成。
+//   - u006_20261224_clara_cla25：给克拉拉（LivingClara）补上 ToB 等级变体 YF_cla25
+//     的 1 级重建（与 base 里 YF_clara 同配置：THIEF/qin06dz、HP 6、力 17 敏 18 体 16、
+//     武士刀/短剑 1 星、开锁 50、补回 opcode 360）与入队块（脚本 YF_CLA25.BCS）。
+//   - u006_20261224_clara_ohhcut12：OHHCUT12.BCS 的
+//     ActionOverride("hexxat",Kill("OHHFAK")) 后补
+//     SetGlobal("SPRITE_IS_DEADOHHFAK","GLOBAL",1)。
+//   - u006_20261224_clara_ar0406：AR0406.BCS 里假赫克塞特 OHHFAK 的清理块，
+//     把条件改为「HasDLC("hexxat") + InMyArea("ohhfak") + OR(3)(
+//     InMyArea("hexxat") / InMyArea("YF_Clara") / Dead("hexxat"))」。
+//   - u006_20261224_sadoee_text_hints：给 SadoEE 的两处对话选项加提示
+//     1) SQKICK.DLG 的「好，在营地等我。」→ 追加「（建议任务完成后再回营地，中途可能导致任务中断）」
+//     2) SQWITHER.DLG 的「改写我。」→ 追加「（建议先存档备份）」
+//     做法：先确认对话确实是 SadoEE 版本（含 SQWait_ToCamp / SQRespec_BeginSelected 动作），
+//     再用 STRING_SET 按原文精确匹配替换 dialog.tlk 条目。
+//   - u006_20261224_q6dzs2a_icon：把 q6dzs2a.spl 的 Spell ability 0 图标换成独立命名
+//     的 q6dzs2a.bam（mod 的 bam/q6dzs2a.bam，内容同 spwi424B.bam，不覆盖原 SPWI424B）。
+//   - u006_20261224_q6_skill_name_sort：给 qin06dz / qin06xd 的 29 个二级技能名称加
+//     ASCII 前缀（s1闪躲 / a1勒脖 / c1内脏切除 等），让 opcode 214 菜单按设计顺序显示
+//     （opcode 214 菜单按法术名称文本排序，中文原名排序混乱）；只改 SPL 的 name strref (0x8)。
+// ============================================================================
+
+DEFINE_ACTION_FUNCTION u006_20261224_partyai_default_ai BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~partyai.2da~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~BDDEFAI.bcs~ BEGIN
+			COPY_EXISTING ~partyai.2da~ ~override~
+				// 只改第 2 行的默认值；IA 的其它改动（各行 DEFAULT）保持原样
+				COUNT_REGEXP_INSTANCES ~2DA V1\.0%WNL%DEFAULT%WNL%~ gs_u006_pa_old
+				PATCH_IF (gs_u006_pa_old = 1) BEGIN
+					REPLACE_TEXTUALLY ~2DA V1\.0%WNL%DEFAULT%WNL%~ ~2DA V1.0%WNL%BDDEFAI%WNL%~
+				END
+				COUNT_REGEXP_INSTANCES ~2DA V1\.0%WNL%BDDEFAI%WNL%~ gs_u006_pa_new
+				PATCH_IF (gs_u006_pa_new != 1) BEGIN
+					PATCH_WARN ~[gsConfigIA] u006_20261224/高级AI映射：partyai.2da 默认单元格既不是 DEFAULT 也不是 BDDEFAI（old=%gs_u006_pa_old% new=%gs_u006_pa_new%），未修改~
+				END
+			BUT_ONLY
+			ACTION_IF FILE_CONTAINS_EVALUATED (~partyai.2da~ ~2DA V1\.0%WNL%BDDEFAI%WNL%~) BEGIN
+				PRINT ~[gsConfigIA] u006_20261224/高级AI映射：partyai.2da 默认单元格恢复为 BDDEFAI（保留 IA 的队友行 DEFAULT）~
+			END
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u006_20261224/高级AI映射：找不到 BDDEFAI.bcs，跳过~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u006_20261224/高级AI映射：找不到 partyai.2da，跳过~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u006_20261224_clara_cla25 BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~YF_cla25.cre~ BEGIN
+		OUTER_SET gs_u006_cla25_kit = IDS_OF_SYMBOL (~kit~ ~qin06dz~)
+		OUTER_SET gs_u006_cla25_missing = 0 - 1
+		ACTION_IF (gs_u006_cla25_kit != gs_u006_cla25_missing) BEGIN
+			LAF gs_npc_rebuild_cre INT_VAR hp=6 xp=0 attr_str=17 attr_str_bonus=0 attr_dex=18 attr_con=16 open_locks=50 STR_VAR cre=~YF_cla25~ cls=~THIEF~ kit=~qin06dz~ END
+			LAF gs_npc_add_prof INT_VAR stat=94 points=1 STR_VAR cre=~YF_cla25~ END
+			LAF gs_npc_add_prof INT_VAR stat=91 points=1 STR_VAR cre=~YF_cla25~ END
+			COPY_EXISTING ~YF_cla25.cre~ ~override~
+				LPF ~ADD_CRE_EFFECT~ INT_VAR opcode = 360 timing = 1 target = 1 probability1 = 100 END
+			LAF gs_npc_install_join_block INT_VAR safe_join=1 STR_VAR script=~YF_CLA25~ kit=~qin06dz~ END
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u006_20261224/克拉拉ToB变体：未安装 qin06dz（KIT.IDS 无此符号），跳过 YF_cla25 配置~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u006_20261224/克拉拉ToB变体：未找到 YF_cla25.cre，跳过~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u006_20261224_clara_ohhcut12 BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~OHHCUT12.bcs~ BEGIN
+		ACTION_IF FILE_CONTAINS_EVALUATED (~OHHCUT12.bcs~ ~SPRITE_IS_DEADOHHFAK~) BEGIN
+			PRINT ~[gsConfigIA] u006_20261224/假赫克塞特死亡变量：OHHCUT12.bcs 已含 SPRITE_IS_DEADOHHFAK，跳过~
+		END ELSE BEGIN
+			COPY_EXISTING ~OHHCUT12.bcs~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					COUNT_REGEXP_INSTANCES ~ActionOverride("hexxat",Kill("OHHFAK"))~ gs_u006_ohh_kill
+					PATCH_IF (gs_u006_ohh_kill = 1) BEGIN
+						REPLACE_TEXTUALLY ~^\([ %TAB%]*\)ActionOverride("hexxat",Kill("OHHFAK"))[^%LNL%%MNL%%WNL%]*~ ~\1ActionOverride("hexxat",Kill("OHHFAK"))%WNL%\1SetGlobal("SPRITE_IS_DEADOHHFAK","GLOBAL",1)~
+					END
+					COUNT_REGEXP_INSTANCES ~SPRITE_IS_DEADOHHFAK~ gs_u006_ohh_dead
+					PATCH_IF (gs_u006_ohh_dead != 1) BEGIN
+						PATCH_WARN ~[gsConfigIA] u006_20261224/假赫克塞特死亡变量：OHHCUT12.bcs 补 SPRITE_IS_DEADOHHFAK 计数 %gs_u006_ohh_dead%（预期 1；Kill("OHHFAK") 找到 %gs_u006_ohh_kill% 处）~
+					END
+				END
+				BUT_ONLY_IF_IT_CHANGES
+			ACTION_IF FILE_CONTAINS_EVALUATED (~OHHCUT12.bcs~ ~SPRITE_IS_DEADOHHFAK~) BEGIN
+				PRINT ~[gsConfigIA] u006_20261224/假赫克塞特死亡变量：OHHCUT12.bcs 已补 SetGlobal("SPRITE_IS_DEADOHHFAK","GLOBAL",1)~
+			END
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u006_20261224/假赫克塞特死亡变量：找不到 OHHCUT12.bcs，跳过~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u006_20261224_clara_ar0406 BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~AR0406.bcs~ BEGIN
+		ACTION_IF FILE_CONTAINS_EVALUATED (~AR0406.bcs~ ~YF_Clara~) BEGIN
+			PRINT ~[gsConfigIA] u006_20261224/假赫克塞特清理条件：AR0406.bcs 已含 YF_Clara 条件，跳过~
+		END ELSE BEGIN
+			COPY_EXISTING ~AR0406.bcs~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					REPLACE_TEXTUALLY ~IF[ %TAB%%LNL%%MNL%%WNL%]+HasDLC("hexxat")[ %TAB%%LNL%%MNL%%WNL%]+InMyArea("hexxat")[^%LNL%%MNL%%WNL%]*[%LNL%%MNL%%WNL%]+[ %TAB%]*InMyArea("ohhfak")[^%LNL%%MNL%%WNL%]*[%LNL%%MNL%%WNL%]+[ %TAB%]*THEN[ %TAB%%LNL%%MNL%%WNL%]+[ %TAB%]*RESPONSE #100[ %TAB%%LNL%%MNL%%WNL%]+[ %TAB%]*ActionOverride("ohhfak",DestroySelf())[ %TAB%%LNL%%MNL%%WNL%]+[ %TAB%]*END~ ~IF%WNL%	HasDLC("hexxat")%WNL%	InMyArea("ohhfak")%WNL%	OR(3)%WNL%		InMyArea("hexxat")%WNL%		InMyArea("YF_Clara")%WNL%		Dead("hexxat")%WNL%THEN%WNL%	RESPONSE #100%WNL%		ActionOverride("ohhfak",DestroySelf())%WNL%END~
+					COUNT_REGEXP_INSTANCES ~InMyArea("YF_Clara")~ gs_u006_ar_clara
+					PATCH_IF (gs_u006_ar_clara != 1) BEGIN
+						PATCH_WARN ~[gsConfigIA] u006_20261224/假赫克塞特清理条件：AR0406.bcs 改写后 InMyArea("YF_Clara") 计数 %gs_u006_ar_clara%（预期 1）~
+					END
+				END
+				BUT_ONLY_IF_IT_CHANGES
+			ACTION_IF FILE_CONTAINS_EVALUATED (~AR0406.bcs~ ~YF_Clara~) BEGIN
+				PRINT ~[gsConfigIA] u006_20261224/假赫克塞特清理条件：AR0406.bcs 的 OHHFAK 清理块已加入 YF_Clara / Dead("hexxat") 条件~
+			END
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u006_20261224/假赫克塞特清理条件：找不到 AR0406.bcs，跳过~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u006_20261224_sadoee_text_hints BEGIN
+	// 1) 离队成员「回营地」选项
+	ACTION_IF FILE_EXISTS_IN_GAME ~SQKICK.DLG~ BEGIN
+		ACTION_IF FILE_CONTAINS_EVALUATED (~SQKICK.DLG~ ~SQWait_ToCamp~) BEGIN
+			STRING_SET ~好，在营地等我。~ ~好，在营地等我。（建议任务完成后再回营地，中途可能导致任务中断）~
+			PRINT ~[gsConfigIA] u006_20261224/SadoEE 文本提示：SQKICK.DLG 的营地等候选项已加提示~
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u006_20261224/SadoEE 文本提示：SQKICK.DLG 不是预期的 SadoEE 对话，跳过~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u006_20261224/SadoEE 文本提示：找不到 SQKICK.DLG（未装 SadoEE #13），跳过~
+	END
+
+	// 2) 无面者洗点选项
+	ACTION_IF FILE_EXISTS_IN_GAME ~SQWITHER.DLG~ BEGIN
+		ACTION_IF FILE_CONTAINS_EVALUATED (~SQWITHER.DLG~ ~SQRespec_BeginSelected~) BEGIN
+			STRING_SET ~改写我。~ ~改写我。（建议先存档备份）~
+			PRINT ~[gsConfigIA] u006_20261224/SadoEE 文本提示：SQWITHER.DLG 的洗点选项已加提示~
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u006_20261224/SadoEE 文本提示：SQWITHER.DLG 不是预期的 SadoEE 对话，跳过~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u006_20261224/SadoEE 文本提示：找不到 SQWITHER.DLG（未装 SadoEE #14），跳过~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u006_20261224_q6dzs2a_icon BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6dzs2a.spl~ BEGIN
+		ACTION_IF FILE_EXISTS ~%mod_root%/bam/q6dzs2a.bam~ BEGIN
+			COPY ~%mod_root%/bam/q6dzs2a.bam~ ~override/q6dzs2a.bam~
+			COPY_EXISTING ~q6dzs2a.spl~ ~override~
+				READ_LONG 0x64 gs_u006_ab_off
+				PATCH_IF (gs_u006_ab_off >= 0x72) AND (gs_u006_ab_off + 0x28 <= SOURCE_SIZE) BEGIN
+					WRITE_ASCII (gs_u006_ab_off + 0x04) ~q6dzs2a~ (8)
+					COUNT_REGEXP_INSTANCES ~q6dzs2a~ gs_u006_icon_cnt
+					PATCH_IF (gs_u006_icon_cnt < 1) BEGIN
+						PATCH_WARN ~[gsConfigIA] u006_20261224/q6dzs2a图标：Spell ability 0 图标写入后未找到 q6dzs2a~
+					END
+				END ELSE BEGIN
+					PATCH_WARN ~[gsConfigIA] u006_20261224/q6dzs2a图标：q6dzs2a.spl 的 abilities offset 异常（%gs_u006_ab_off%），未修改~
+				END
+			PRINT ~[gsConfigIA] u006_20261224/q6dzs2a图标：已复制 q6dzs2a.bam 并把 q6dzs2a.spl 的 Spell ability 0 图标指向它~
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u006_20261224/q6dzs2a图标：找不到 bam/q6dzs2a.bam，跳过~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u006_20261224/q6dzs2a图标：找不到 q6dzs2a.spl（未装 QIN06DZ？），跳过~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u006_20261224_q6_skill_name_sort BEGIN
+	// 盗贼的诡计（qin06dz）
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6dzs1a.spl~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6dzs1a.spl~ BEGIN
+			COPY_EXISTING ~q6dzs1a.spl~ ~override~ SAY 0x8 @25110237
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6dzs1b.spl~ BEGIN
+			COPY_EXISTING ~q6dzs1b.spl~ ~override~ SAY 0x8 @25110238
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6dzs1c.spl~ BEGIN
+			COPY_EXISTING ~q6dzs1c.spl~ ~override~ SAY 0x8 @25110239
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6dzs1d.spl~ BEGIN
+			COPY_EXISTING ~q6dzs1d.spl~ ~override~ SAY 0x8 @25110240
+		END
+		PRINT ~[gsConfigIA] u006_20261224/二级技能排序：盗贼的诡计（q6dzs1）4 个子法术名已加前缀~
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u006_20261224/二级技能排序：找不到 q6dzs1a.spl（未装 QIN06DZ？），跳过盗贼的诡计~
+	END
+
+	// 盗贼的手段（qin06dz）
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6dzs2a.spl~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6dzs2a.spl~ BEGIN
+			COPY_EXISTING ~q6dzs2a.spl~ ~override~ SAY 0x8 @25110241
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6dzs2b.spl~ BEGIN
+			COPY_EXISTING ~q6dzs2b.spl~ ~override~ SAY 0x8 @25110242
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6dzs2c.spl~ BEGIN
+			COPY_EXISTING ~q6dzs2c.spl~ ~override~ SAY 0x8 @25110243
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6dzs2d.spl~ BEGIN
+			COPY_EXISTING ~q6dzs2d.spl~ ~override~ SAY 0x8 @25110244
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6dzs2e.spl~ BEGIN
+			COPY_EXISTING ~q6dzs2e.spl~ ~override~ SAY 0x8 @25110245
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6dzs2f.spl~ BEGIN
+			COPY_EXISTING ~q6dzs2f.spl~ ~override~ SAY 0x8 @25110246
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6dzs2g.spl~ BEGIN
+			COPY_EXISTING ~q6dzs2g.spl~ ~override~ SAY 0x8 @25110247
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6dzs2h.spl~ BEGIN
+			COPY_EXISTING ~q6dzs2h.spl~ ~override~ SAY 0x8 @25110248
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6dzs2i.spl~ BEGIN
+			COPY_EXISTING ~q6dzs2i.spl~ ~override~ SAY 0x8 @25110249
+		END
+		PRINT ~[gsConfigIA] u006_20261224/二级技能排序：盗贼的手段（q6dzs2）9 个子法术名已加前缀~
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u006_20261224/二级技能排序：找不到 q6dzs2a.spl（未装 QIN06DZ？），跳过盗贼的手段~
+	END
+
+	// 自然变形（qin06xd）
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6xdb0.spl~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6xdb0.spl~ BEGIN
+			COPY_EXISTING ~q6xdb0.spl~ ~override~ SAY 0x8 @25110250
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6xdb1.spl~ BEGIN
+			COPY_EXISTING ~q6xdb1.spl~ ~override~ SAY 0x8 @25110252
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6xdb2.spl~ BEGIN
+			COPY_EXISTING ~q6xdb2.spl~ ~override~ SAY 0x8 @25110253
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6xdb3.spl~ BEGIN
+			COPY_EXISTING ~q6xdb3.spl~ ~override~ SAY 0x8 @25110251
+		END
+		PRINT ~[gsConfigIA] u006_20261224/二级技能排序：自然变形（q6xdb）4 个子法术名已加前缀~
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u006_20261224/二级技能排序：找不到 q6xdb0.spl（未装 QIN06XD？），跳过自然变形~
+	END
+
+	// 野性熊技能（qin06xd）
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6xdd1.spl~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6xdd1.spl~ BEGIN
+			COPY_EXISTING ~q6xdd1.spl~ ~override~ SAY 0x8 @25110254
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6xdd2.spl~ BEGIN
+			COPY_EXISTING ~q6xdd2.spl~ ~override~ SAY 0x8 @25110255
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6xdd3.spl~ BEGIN
+			COPY_EXISTING ~q6xdd3.spl~ ~override~ SAY 0x8 @25110256
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6xdd4.spl~ BEGIN
+			COPY_EXISTING ~q6xdd4.spl~ ~override~ SAY 0x8 @25110257
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6xdd5.spl~ BEGIN
+			COPY_EXISTING ~q6xdd5.spl~ ~override~ SAY 0x8 @25110258
+		END
+		PRINT ~[gsConfigIA] u006_20261224/二级技能排序：野性熊技能（q6xdd）5 个子法术名已加前缀~
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u006_20261224/二级技能排序：找不到 q6xdd1.spl（未装 QIN06XD？），跳过野性熊技能~
+	END
+
+	// 野性豹技能（qin06xd）
+	ACTION_IF FILE_EXISTS_IN_GAME ~q6xdc1.spl~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6xdc1.spl~ BEGIN
+			COPY_EXISTING ~q6xdc1.spl~ ~override~ SAY 0x8 @25110259
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6xdc2.spl~ BEGIN
+			COPY_EXISTING ~q6xdc2.spl~ ~override~ SAY 0x8 @25110260
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6xdc3.spl~ BEGIN
+			COPY_EXISTING ~q6xdc3.spl~ ~override~ SAY 0x8 @25110261
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6xdc4.spl~ BEGIN
+			COPY_EXISTING ~q6xdc4.spl~ ~override~ SAY 0x8 @25110262
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6xdc5.spl~ BEGIN
+			COPY_EXISTING ~q6xdc5.spl~ ~override~ SAY 0x8 @25110263
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6xdc6.spl~ BEGIN
+			COPY_EXISTING ~q6xdc6.spl~ ~override~ SAY 0x8 @25110264
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~q6xdc7.spl~ BEGIN
+			COPY_EXISTING ~q6xdc7.spl~ ~override~ SAY 0x8 @25110265
+		END
+		PRINT ~[gsConfigIA] u006_20261224/二级技能排序：野性豹技能（q6xdc）7 个子法术名已加前缀~
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u006_20261224/二级技能排序：找不到 q6xdc1.spl（未装 QIN06XD？），跳过野性豹技能~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u006_20261224 BEGIN
+	LAF u006_20261224_partyai_default_ai END
+	LAF u006_20261224_clara_cla25 END
+	LAF u006_20261224_clara_ohhcut12 END
+	LAF u006_20261224_clara_ar0406 END
+	LAF u006_20261224_sadoee_text_hints END
+	LAF u006_20261224_q6dzs2a_icon END
+	LAF u006_20261224_q6_skill_name_sort END
+END

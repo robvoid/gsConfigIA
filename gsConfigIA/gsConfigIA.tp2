@@ -31,6 +31,8 @@ ALWAYS
 
   // 函数定义必须在 ALWAYS 里 INCLUDE；不能放进 ACTION_IF（DEFINE 不是普通动作）
   INCLUDE ~%mod_root%/lib/_core.tph~
+  // NPC 定制工具函数（gs_npc_*）：base 与增量升级单元（u006 克拉拉 ToB 变体）共用
+  INCLUDE ~%mod_root%/lib/c_npcs.tph~
   INCLUDE ~%mod_root%/components/base.tpa~
   INCLUDE ~%mod_root%/components/upgrade.tpa~
 END
@@ -100,6 +102,18 @@ AT_UNINSTALL ~%MOD_FOLDER%\lib\markers_uninstall.bat upgrade~
 // build_patch.py 取最后一个 BEGIN 的 0 基编号作为目标编号。
 // ----------------------------------------------------------------------------
 BEGIN @5
+REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
+
+LAF gs_upgrade_install END
+
+AT_UNINSTALL ~%MOD_FOLDER%\lib\markers_uninstall.bat upgrade~
+
+// ----------------------------------------------------------------------------
+// 组件 6（#5）：增量升级补丁组件（u006_20261224 批次，2026-12-24 追加）
+// 修复「高级人工智能」脚本映射（IA 把 partyai.2da 默认单元格改成 DEFAULT 导致解析失败）。
+// build_patch.py 取最后一个 BEGIN 的 0 基编号作为目标编号。
+// ----------------------------------------------------------------------------
+BEGIN @6
 REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
 
 LAF gs_upgrade_install END

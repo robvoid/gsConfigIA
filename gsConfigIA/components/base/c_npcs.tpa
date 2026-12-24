@@ -15,7 +15,7 @@
 // 新改动请新建 components/upgrade/uNNN_*.tpa。
 // ============================================================================
 
-INCLUDE ~%mod_root%/lib/c_npcs.tph~
+// lib/c_npcs.tph 已改为在 tp2 的 ALWAYS 里 INCLUDE（base 与升级单元共用）
 
 DEFINE_ACTION_FUNCTION c_npcs BEGIN
 	PRINT ~[gsConfigIA] base/c_npcs：初始化 NPC 入队机制骨架~

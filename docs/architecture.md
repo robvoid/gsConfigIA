@@ -416,7 +416,8 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   按 class 与各职业等级取标准值，多职业/双职业逐项取各表最小；盗贼技能默认清 0，`open_locks` 参数可写开锁
   （克拉拉 `open_locks=50`）。
 - 文件落点：`components/base/c_npcs.tpa`（逐 NPC 配置）+ `lib/c_npcs.tph`（工具函数，含
-  `gs_npc_add_memorized_spell` / `gs_npc_xp_for_level` / `xp_deduct` / `gs_npc_remove_ia_join_xp`）
+  `gs_npc_add_memorized_spell` / `gs_npc_xp_for_level` / `xp_deduct` / `gs_npc_remove_ia_join_xp`；
+  该文件在 tp2 的 `ALWAYS` 里 INCLUDE，base 与升级单元共用）
   + `baf/c_npc_join.baf` + `lua/M_GSNPC.lua`。
 - 与 IA 的冲突：IA 在入队对话（21 个对话的 `JoinParty()` 前）注入
   `ReallyForceSpellRES("S!xp",Myself) JoinParty()`，`S!xp.cre` 的 `S!xp.bcs` 会按 `Player1` XP 分块
@@ -527,6 +528,24 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   再算 `doneEnabled`；并给 `scriptOptions[scriptList_idx]` 取值加范围判断避免行号 >11 报错。
   只在 `my__RDR.lua`（InfinityUI）存在时处理 `override/UI.MENU`，改前校验 marker。
   详见 [ui-mods.md](ui-mods.md) §2。
+- **「高级人工智能」脚本映射（2026-12-24 `u006_20261224_partyai_default_ai`）**：IA 的
+  `lib/core/2da.tph` 把 `partyai.2da` 中所有 `BD*`（含默认单元格 `BDDEFAI`）替换成
+  `DEFAULT` 以禁用队伍自动 Beamdog AI 脚本；引擎 `OnDoneButtonClick` 用
+  `C2DArray::GetAt(partyai.2da, "AI_SCRIPT", 角色脚本名)` 解析「高级人工智能」，玩家
+  自建角色查到默认单元格 `DEFAULT` 导致脚本设置失败（停在 DPLAYER3）。u006 只把默认
+  单元格恢复为 `BDDEFAI`，保留 NPC 各行的 `DEFAULT`（IA 行为不变）。
+  动机、全量恢复后果与未决风险（2DA `DEFAULT` 替换语义）先记在
+  [partyai-default-ai.md](partyai-default-ai.md)，后续再处理。
+- **克拉拉 ToB 变体与假赫克塞特线（2026-12-24 `u006_20261224` 追加）**：
+  `u006_20261224_clara_cla25` 对 `YF_cla25.cre` 复用 `gs_npc_*` 重建流程（与 base 的
+  `YF_clara` 同配置：THIEF/qin06dz、HP 6、力 17 敏 18 体 16、武士刀/短剑 1 星、开锁 50、
+  补回 opcode 360），并给 `YF_CLA25.BCS` 挂入队块。`u006_20261224_clara_ohhcut12` 给
+  `OHHCUT12.BCS` 的 `ActionOverride("hexxat",Kill("OHHFAK"))` 后补
+  `SetGlobal("SPRITE_IS_DEADOHHFAK","GLOBAL",1)`；`u006_20261224_clara_ar0406` 把
+  `AR0406.BCS` 的假赫克塞特清理块改为 `HasDLC("hexxat") + InMyArea("ohhfak") +
+  OR(3)( InMyArea("hexxat") / InMyArea("YF_Clara") / Dead("hexxat") )`。两处 BCS 补丁都
+  走 `COPY_EXISTING ... DECOMPILE_AND_PATCH`，先查目标标记串（已改过跳过），改后
+  `COUNT_REGEXP_INSTANCES` 自检不符时 `PATCH_WARN`。
 
 b1、b1.5 与据点法袍都在 base 里（`b_areas.tpa` 的 `b_iatweaks_quests`、`b_iatweaks_jd_druid`、
 `b_mage_stronghold`），重装「基础修改」即生效。当前还在本版本发布前：新内容都写进 base 的各子文件；
