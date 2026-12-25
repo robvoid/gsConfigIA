@@ -119,3 +119,15 @@ REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
 LAF gs_upgrade_install END
 
 AT_UNINSTALL ~%MOD_FOLDER%\lib\markers_uninstall.bat upgrade~
+
+// ----------------------------------------------------------------------------
+// 组件 7（#6）：增量升级补丁组件（u007_20261225 批次，2026-12-25 追加）
+// 给 InfinityUI 的 ITEM_DESCRIPTION descPicture 标签加 nil 保护（避空指针崩溃）。
+// build_patch.py 取最后一个 BEGIN 的 0 基编号作为目标编号。
+// ----------------------------------------------------------------------------
+BEGIN @7
+REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
+
+LAF gs_upgrade_install END
+
+AT_UNINSTALL ~%MOD_FOLDER%\lib\markers_uninstall.bat upgrade~

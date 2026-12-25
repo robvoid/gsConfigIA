@@ -1,0 +1,131 @@
+// ============================================================================
+// 升级单元 u007（批次日期 2026-12-25）
+// ----------------------------------------------------------------------------
+// 本批内容：
+//   - u007_20261225_infinityui_identify_descpic_guard：给 InfinityUI 的
+//     ITEM_DESCRIPTION 描述窗 descPicture 标签加空值保护。
+//     背景：crash dump 确认鉴定后若 itemDesc.item 变成空槽伪表（只有 icon、
+//     没有 descPicture），bam lua "itemDesc.item.descPicture" 求值为 nil，
+//     引擎 uiVariantAsString 返回 NULL 后直接传给 CResRef::CResRef，读空地址
+//     崩溃。先只给该表达式加 nil 保护（空槽时返回空串），不改鉴定/切人流程，
+//     后续再观察。
+//     做法：若 override/UI.MENU 含 InfinityUI 的 ITEM_DESCRIPTION descPicture，
+//     将其改为 ((itemDesc and itemDesc.item and itemDesc.item.descPicture) or '')，
+//     并在前一行写标记注释 gs_u007_identify_descpic_guard；已含标记时跳过。
+//     未装 InfinityUI 时跳过。
+//   - u007_20261225_infinityui_fastload_cache：修正 InfinityUI「加速物品栏」
+//     缓存命中条件。原代码在 rgGetPcNames() 里按 #combatLog < 7 每帧把
+//     rgEmptyLog 清零，导致非战斗/读档/新区域时每次打开物品栏都全量重建；
+//     改为不在日志短时清零，且 INVENTORY.onOpen 仅在队员名单/顺序签名
+//     （rgCharNames ~= rgCharInvNames）变化时重建，其余命中缓存。
+//     标记注释 gs_u007_fastload_cache；已含标记时跳过。
+//   - u007_20261225_infinityui_inv_frame_perf：物品栏打开后每帧优化：
+//     1) ITM 元数据按 resref 缓存（重量/类型/外观/双手），rgInvGetSelectedCharacterData
+//        在 RgInvPaperdolls 不为 1 时走仅负重快路径，纸娃娃偏移函数只在显示纸娃娃时调用；
+//     2) rgIsCharacterOrderable 改为预计算禁控状态 strRef 集合比较，灰显 enabled 条件先判模式再调函数；
+//     3) rgGetMaxEncumberance 直接读取第 4 项 ability，不再每帧建表。
+//     在顶层 Lua 块末尾覆盖同名函数；标记 gs_u007_inv_frame_perf。
+// ============================================================================
+
+DEFINE_ACTION_FUNCTION u007_20261225_infinityui_identify_descpic_guard BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~my__RDR.lua~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~UI.MENU~ BEGIN
+			ACTION_IF FILE_CONTAINS_EVALUATED (~UI.MENU~ ~gs_u007_identify_descpic_guard~) BEGIN
+				PRINT ~[gsConfigIA] u007_20261225/InfinityUI鉴定描述窗：override/UI.MENU 已含 descPicture 空值保护，跳过~
+			END ELSE BEGIN
+				ACTION_IF FILE_CONTAINS_EVALUATED (~UI.MENU~ ~itemDesc\.item\.descPicture~) THEN BEGIN
+					PRINT ~[gsConfigIA] u007_20261225/InfinityUI鉴定描述窗：给 descPicture 加 nil 保护（空槽伪表返回空串）~
+					COPY_EXISTING ~UI.MENU~ ~override~
+						REPLACE_TEXTUALLY EXACT_MATCH ~bam lua "itemDesc.item.descPicture"~ ~-- gsConfigIA u007 gs_u007_identify_descpic_guard: guard nil descPicture for empty-slot pseudo item%WNL%%TAB%%TAB%bam lua "((itemDesc and itemDesc.item and itemDesc.item.descPicture) or '')"~
+						COUNT_REGEXP_INSTANCES ~gs_u007_identify_descpic_guard~ gs_u007_dp_guard
+						COUNT_REGEXP_INSTANCES ~itemDesc\.item\.descPicture~ gs_u007_dp_expr
+						PATCH_IF (gs_u007_dp_guard != 1) OR (gs_u007_dp_expr != 1) BEGIN
+							PATCH_WARN ~[gsConfigIA] u007_20261225/InfinityUI鉴定描述窗：UI.MENU 替换计数 guard=%gs_u007_dp_guard%（预期 1） expr=%gs_u007_dp_expr%（预期 1）~
+						END
+				END ELSE BEGIN
+					PRINT ~[gsConfigIA] u007_20261225/InfinityUI鉴定描述窗：警告：UI.MENU 里找不到 itemDesc.item.descPicture（不是预期的 InfinityUI 代码？），跳过~
+				END
+			END
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u007_20261225/InfinityUI鉴定描述窗：找不到 UI.MENU（InfinityUI 安装不完整？），跳过~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u007_20261225/InfinityUI鉴定描述窗：未安装 InfinityUI（找不到 my__RDR.lua），跳过~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u007_20261225_infinityui_fastload_cache BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~my__RDR.lua~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~UI.MENU~ BEGIN
+			ACTION_IF FILE_CONTAINS_EVALUATED (~UI.MENU~ ~gs_u007_fastload_cache~) BEGIN
+				PRINT ~[gsConfigIA] u007_20261225/InfinityUI物品栏加速缓存：override/UI.MENU 已含 fastload 缓存命中修正，跳过~
+			END ELSE BEGIN
+				ACTION_IF (FILE_CONTAINS_EVALUATED (~UI.MENU~ ~or rgEmptyLog == 0~)) AND (FILE_CONTAINS_EVALUATED (~UI.MENU~ ~#combatLog < 7~)) THEN BEGIN
+					PRINT ~[gsConfigIA] u007_20261225/InfinityUI物品栏加速缓存：去掉战斗日志门槛，命中仅按队员名单/顺序签名判断~
+					COPY_EXISTING ~UI.MENU~ ~override~
+						REPLACE_TEXTUALLY EXACT_MATCH ~or rgEmptyLog == 0  then~ ~then -- gsConfigIA u007 gs_u007_fastload_cache: hit keyed by party roster/order signature only~
+						REPLACE_TEXTUALLY ~if #combatLog < 7 then[ %TAB%%LNL%%MNL%%WNL%]+rgEmptyLog = 0[ %TAB%%LNL%%MNL%%WNL%]+end~ ~-- gsConfigIA u007 gs_u007_fastload_cache: do not reset cache while combat log is short~
+						COUNT_REGEXP_INSTANCES ~gs_u007_fastload_cache~ gs_u007_fc_guard
+						COUNT_REGEXP_INSTANCES ~or rgEmptyLog == 0~ gs_u007_fc_gate
+						COUNT_REGEXP_INSTANCES ~#combatLog < 7~ gs_u007_fc_log
+						PATCH_IF (gs_u007_fc_guard != 2) OR (gs_u007_fc_gate != 0) OR (gs_u007_fc_log != 0) BEGIN
+							PATCH_WARN ~[gsConfigIA] u007_20261225/InfinityUI物品栏加速缓存：UI.MENU 替换计数 guard=%gs_u007_fc_guard%（预期 2） gate=%gs_u007_fc_gate%（预期 0） log=%gs_u007_fc_log%（预期 0）~
+						END
+				END ELSE BEGIN
+					PRINT ~[gsConfigIA] u007_20261225/InfinityUI物品栏加速缓存：警告：UI.MENU 里找不到预期的 fastload 缓存判断（不是预期的 InfinityUI 代码？），跳过~
+				END
+			END
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u007_20261225/InfinityUI物品栏加速缓存：找不到 UI.MENU（InfinityUI 安装不完整？），跳过~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u007_20261225/InfinityUI物品栏加速缓存：未安装 InfinityUI（找不到 my__RDR.lua），跳过~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u007_20261225_infinityui_inv_frame_perf BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~my__RDR.lua~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~UI.MENU~ BEGIN
+			ACTION_IF FILE_CONTAINS_EVALUATED (~UI.MENU~ ~gs_u007_inv_frame_perf~) BEGIN
+				PRINT ~[gsConfigIA] u007_20261225/InfinityUI物品栏每帧优化：override/UI.MENU 已含 inv_frame_perf 优化，跳过~
+			END ELSE BEGIN
+				ACTION_IF (FILE_CONTAINS_EVALUATED (~UI.MENU~ ~rgInvGetSelectedCharacterData~)) AND (FILE_CONTAINS_EVALUATED (~UI.MENU~ ~shouldGreyOutInventory~)) THEN BEGIN
+					PRINT ~[gsConfigIA] u007_20261225/InfinityUI物品栏每帧优化：ITM 元数据缓存 + 纸娃娃快路径 + 灰显 strRef 集合 + 负重直读~
+					COPY_EXISTING ~UI.MENU~ ~override~
+						REPLACE_TEXTUALLY EXACT_MATCH ~rgEEexPlayerData = {}~ ~rgEEexPlayerData = {}%WNL%-- gsConfigIA u007 gs_u007_inv_frame_perf: optimize per-frame inventory Lua (ITM meta cache, fast path, orderable strref set, encumbrance direct read)%WNL%rgInvItemMetaCache = rgInvItemMetaCache or {}%WNL%rgInvAnimationSymbolCache = rgInvAnimationSymbolCache or {}%WNL%rgInvBlockedStatusStrRef = rgInvBlockedStatusStrRef or nil%WNL%%WNL%function rgInvGetItemMeta(itemResref)%WNL%    if itemResref == nil or itemResref == "" or EEex_Resource_Demand == nil then%WNL%        return nil%WNL%    end%WNL%    local cached = rgInvItemMetaCache[itemResref]%WNL%    if not (cached == nil) then%WNL%        if cached == false then%WNL%            return nil%WNL%        end%WNL%        return cached%WNL%    end%WNL%    local ok, meta = pcall(function()%WNL%        local header = EEex_Resource_Demand(itemResref, "ITM")%WNL%        if header == nil then%WNL%            return nil%WNL%        end%WNL%        local ptr = EEex_UDToPtr(header)%WNL%        local appearance = ""%WNL%        for i = 0, 1 do%WNL%            local byte = EEex_ReadU8(ptr + 0x22 + i)%WNL%            if not (byte == 0) then%WNL%                appearance = appearance .. string.char(byte)%WNL%            end%WNL%        end%WNL%        local flags = EEex_ReadU32(ptr + 0x18)%WNL%        local twoHanded = false%WNL%        if not (flags == nil) then%WNL%            twoHanded = not (EEex_BAnd(flags, 0x2) == 0)%WNL%        end%WNL%        return {%WNL%            weight = EEex_ReadU32(ptr + 0x4C),%WNL%            itemType = EEex_ReadU16(ptr + 0x1C),%WNL%            appearance = appearance,%WNL%            twoHanded = twoHanded,%WNL%        }%WNL%    end)%WNL%    if ok and not (meta == nil) then%WNL%        rgInvItemMetaCache[itemResref] = meta%WNL%        return meta%WNL%    end%WNL%    rgInvItemMetaCache[itemResref] = false%WNL%    return nil%WNL%end%WNL%%WNL%function rgInvGetItemType(itemResref)%WNL%    local meta = rgInvGetItemMeta(itemResref)%WNL%    if meta == nil or meta.itemType == nil then%WNL%        return -1%WNL%    end%WNL%    return meta.itemType%WNL%end%WNL%%WNL%function rgInvGetItemWeight(item)%WNL%    if item == nil or item.res == nil or item.res == "" then%WNL%        return 0%WNL%    end%WNL%    local meta = rgInvGetItemMeta(item.res)%WNL%    if meta == nil then%WNL%        return 0%WNL%    end%WNL%    local weight = meta.weight or 0%WNL%    local count = tonumber(item.count)%WNL%    if not (count == nil) and count > 1 then%WNL%        return weight * count%WNL%    end%WNL%    return weight%WNL%end%WNL%%WNL%function rgInvGetItemEquippedAppearance(itemResref)%WNL%    local meta = rgInvGetItemMeta(itemResref)%WNL%    if meta == nil or meta.appearance == nil or meta.appearance == "" then%WNL%        return "-"%WNL%    end%WNL%    return meta.appearance%WNL%end%WNL%%WNL%function rgInvIsItemTwoHanded(itemResref)%WNL%    if itemResref == nil or itemResref == "" or itemResref == "-" then%WNL%        return false%WNL%    end%WNL%    local meta = rgInvGetItemMeta(itemResref)%WNL%    if meta == nil then%WNL%        return false%WNL%    end%WNL%    return meta.twoHanded == true%WNL%end%WNL%-- gs_u007_ifp_stage2~
+						REPLACE_TEXTUALLY EXACT_MATCH ~-- gs_u007_ifp_stage2~ ~function rgInvGetAnimationSymbol(animationID)%WNL%    if animationID == nil or animationID < 0 then%WNL%        return "-"%WNL%    end%WNL%    local cached = rgInvAnimationSymbolCache[animationID]%WNL%    if not (cached == nil) then%WNL%        return cached%WNL%    end%WNL%    local ids = rgInvGetAnimateIDS()%WNL%    if ids == nil then%WNL%        return "-"%WNL%    end%WNL%    local success, symbol = pcall(function() return ids:getStart(animationID) end)%WNL%    if success and not (symbol == nil) and not (symbol == "") then%WNL%        rgInvAnimationSymbolCache[animationID] = symbol%WNL%        return symbol%WNL%    end%WNL%    return "-"%WNL%end%WNL%%WNL%function rgInvGetSelectedCharacterData()%WNL%    local character = nil%WNL%    if not (characters == nil) then%WNL%        character = characters[rgInvId]%WNL%    end%WNL%    if character == nil then%WNL%        return nil%WNL%    end%WNL%%WNL%    if RgInvPaperdolls == 1 then%WNL%        local sprite = rgInvGetSpriteByCharacterID(rgInvId)%WNL%        local activeWeapon = rgInvGetActiveWeaponInfo(character, sprite)%WNL%        local animationID = rgInvGetAnimationID(sprite)%WNL%        local armorAppearance, armorResref = rgInvGetArmorEquippedAppearance(character)%WNL%        local paperdollInfo = rgInvGetDerivedPaperdollInfo(animationID, armorAppearance)%WNL%        local helmetAppearance, helmetResref = rgInvGetSlotEquippedAppearance(character, "helmet")%WNL%        local shieldAppearance, shieldResref = rgInvGetSlotEquippedAppearance(character, "shield")%WNL%        local weaponAppearance, weaponResref = "-", "-"%WNL%        if string.sub(activeWeapon.slot, 1, 6) == "weapon" then%WNL%            weaponAppearance, weaponResref = rgInvGetSlotEquippedAppearance(character, activeWeapon.slot)%WNL%        end%WNL%        activeWeapon.twoHanded = rgInvIsItemTwoHanded(weaponResref)%WNL%        local majorColor = "-"%WNL%        local minorColor = "-"%WNL%        if not (sprite == nil) and not (sprite.m_baseStats == nil) and not (sprite.m_baseStats.m_colors == nil) then%WNL%            minorColor = tostring(sprite.m_baseStats.m_colors:get(1))%WNL%            majorColor = tostring(sprite.m_baseStats.m_colors:get(2))%WNL%        end%WNL%        rgEEexPlayerData = {%WNL%            characterID = rgInvId,%WNL%            name = character.name or "-",%WNL%            class = character.class or "-",%WNL%            activeWeapon = activeWeapon,%WNL%            animationID = animationID,%WNL%            animationSymbol = paperdollInfo.animationSymbol,%WNL%            animationIDSLine = paperdollInfo.animationIDSLine,%WNL%            paperdollBamDerived = paperdollInfo.bam,%WNL%            paperdollSequenceDerived = paperdollInfo.sequence,%WNL%            paperdollFrameDerived = paperdollInfo.frame,%WNL%            armorResref = armorResref,%WNL%            armorEquippedAppearance = armorAppearance,%WNL%            helmetResref = helmetResref,%WNL%            helmetEquippedAppearance = helmetAppearance,%WNL%            shieldResref = shieldResref,%WNL%            shieldEquippedAppearance = shieldAppearance,%WNL%            weaponResref = weaponResref,%WNL%            weaponEquippedAppearance = weaponAppearance,%WNL%            weaponTwoHanded = activeWeapon.twoHanded,%WNL%            shieldSlotActive = not activeWeapon.twoHanded,%WNL%            paperdollColorMajor = majorColor,%WNL%            paperdollColorMinor = minorColor,%WNL%            totalCarriedWeight = rgInvGetTotalCarriedWeight(character),%WNL%            availableTopLevelKeys = {},%WNL%            character = character,%WNL%            sprite = sprite,%WNL%        }%WNL%        rgGetInvPaperdollOffhandOffset()%WNL%        rgGetInvPaperdollHelmetOffset()%WNL%        return%WNL%    end%WNL%%WNL%    local sprite = rgInvGetSpriteByCharacterID(rgInvId)%WNL%    local animationID = rgInvGetAnimationID(sprite)%WNL%    local animationSymbol = rgInvGetAnimationSymbol(animationID)%WNL%    rgEEexPlayerData = {%WNL%        characterID = rgInvId,%WNL%        name = character.name or "-",%WNL%        class = character.class or "-",%WNL%        activeWeapon = {slot = "-", name = "-", index = -1, ammoSlot = "-", twoHanded = false},%WNL%        animationID = animationID,%WNL%        animationSymbol = animationSymbol,%WNL%        animationIDSLine = "-",%WNL%        paperdollBamDerived = "-",%WNL%        paperdollSequenceDerived = rgInvGetPaperdollSequenceFromAnimationSymbol(animationSymbol),%WNL%        paperdollFrameDerived = 0,%WNL%        armorResref = "-",%WNL%        armorEquippedAppearance = "-",%WNL%        helmetResref = "-",%WNL%        helmetEquippedAppearance = "-",%WNL%        shieldResref = "-",%WNL%        shieldEquippedAppearance = "-",%WNL%        weaponResref = "-",%WNL%        weaponEquippedAppearance = "-",%WNL%        weaponTwoHanded = false,%WNL%        shieldSlotActive = true,%WNL%        paperdollColorMajor = "-",%WNL%        paperdollColorMinor = "-",%WNL%        totalCarriedWeight = rgInvGetTotalCarriedWeight(character),%WNL%        availableTopLevelKeys = {},%WNL%        character = character,%WNL%        sprite = sprite,%WNL%    }%WNL%end%WNL%-- gs_u007_ifp_stage3~
+						REPLACE_TEXTUALLY EXACT_MATCH ~-- gs_u007_ifp_stage3~ ~function rgIsCharacterOrderable(charid)%WNL%    local character = nil%WNL%    if not (characters == nil) then%WNL%        character = characters[charid]%WNL%    end%WNL%    if character == nil or character.statusEffects == nil then%WNL%        return true%WNL%    end%WNL%    if rgInvBlockedStatusStrRef == nil then%WNL%        rgInvBlockedStatusStrRef = {}%WNL%        local function addBlocked(s)%WNL%            if not (s == nil) then%WNL%                rgInvBlockedStatusStrRef[s] = true%WNL%            end%WNL%        end%WNL%        addBlocked(rgGetGameEngineStringRef(10381, 10381, 10381, 10381))%WNL%        addBlocked(rgGetGameEngineStringRef(14672, 14672, 1476, 14672))%WNL%        addBlocked(rgGetGameEngineStringRef(14782, 14782, 14782, 14782))%WNL%        addBlocked(rgGetGameEngineStringRef(26206, 26206, 8364, 11598))%WNL%        addBlocked(rgGetGameEngineStringRef(14102, 14102, 340, 14102))%WNL%        addBlocked(rgGetGameEngineStringRef(14007, 14007, 14007, 14007))%WNL%        addBlocked(rgGetGameEngineStringRef(26050, 26050, 1280, 1280))%WNL%        addBlocked(rgGetGameEngineStringRef(20438, 20438, 20438, 20438))%WNL%        addBlocked(rgGetGameEngineStringRef(25129, 25129, 54331, 37705))%WNL%        addBlocked(rgGetGameEngineStringRef(22610, 22610, 22610, 22610))%WNL%        addBlocked(rgGetGameEngineStringRef(25068, 25068, 18141, 18141))%WNL%        addBlocked(rgGetGameEngineStringRef(12047, 12047, 12047, 12047))%WNL%    end%WNL%    for k, v in pairs(character.statusEffects) do%WNL%        if not (v == nil) and not (v.strRef == nil) and rgInvBlockedStatusStrRef[v.strRef] then%WNL%            return false%WNL%        end%WNL%    end%WNL%    return true%WNL%end%WNL%%WNL%function rgGetMaxEncumberance()%WNL%    local ability = characters[rgInvId].proficiencies.ability[4]%WNL%    if ability == nil or ability.current == nil then%WNL%        return 0%WNL%    end%WNL%    local out = string.match(ability.current, ":(.*)")%WNL%    if out == nil then%WNL%        return 0%WNL%    end%WNL%    return tonumber(out) or 0%WNL%end~
+						REPLACE_TEXTUALLY EXACT_MATCH ~shouldGreyOutInventory() and rgInventoryMode == 0~ ~rgInventoryMode == 0 and shouldGreyOutInventory()~
+						REPLACE_TEXTUALLY EXACT_MATCH ~shouldGreyOutInventory() and rgInventoryMode == 1~ ~rgInventoryMode == 1 and shouldGreyOutInventory()~
+						REPLACE_TEXTUALLY EXACT_MATCH ~rgShouldGreyOutInventory(charTable[1]) and rgInventoryMode == 0~ ~rgInventoryMode == 0 and rgShouldGreyOutInventory(charTable[1])~
+						REPLACE_TEXTUALLY EXACT_MATCH ~rgShouldGreyOutInventory(charTable[2]) and rgInventoryMode == 0~ ~rgInventoryMode == 0 and rgShouldGreyOutInventory(charTable[2])~
+						REPLACE_TEXTUALLY EXACT_MATCH ~rgShouldGreyOutInventory(charTable[3]) and rgInventoryMode == 0~ ~rgInventoryMode == 0 and rgShouldGreyOutInventory(charTable[3])~
+						REPLACE_TEXTUALLY EXACT_MATCH ~rgShouldGreyOutInventory(charTable[4]) and rgInventoryMode == 0~ ~rgInventoryMode == 0 and rgShouldGreyOutInventory(charTable[4])~
+						REPLACE_TEXTUALLY EXACT_MATCH ~rgShouldGreyOutInventory(charTable[5]) and rgInventoryMode == 0~ ~rgInventoryMode == 0 and rgShouldGreyOutInventory(charTable[5])~
+						REPLACE_TEXTUALLY EXACT_MATCH ~rgShouldGreyOutInventory(charTable[6]) and rgInventoryMode == 0~ ~rgInventoryMode == 0 and rgShouldGreyOutInventory(charTable[6])~
+						COUNT_REGEXP_INSTANCES ~gs_u007_inv_frame_perf~ gs_u007_ifp_guard
+						COUNT_REGEXP_INSTANCES ~rgInvGetItemMeta~ gs_u007_ifp_meta
+						COUNT_REGEXP_INSTANCES ~gs_u007_ifp_stage~ gs_u007_ifp_stage
+						COUNT_REGEXP_INSTANCES ~rgInventoryMode == 0 and shouldGreyOutInventory~ gs_u007_ifp_g0
+						COUNT_REGEXP_INSTANCES ~rgInventoryMode == 1 and shouldGreyOutInventory~ gs_u007_ifp_g1
+						COUNT_REGEXP_INSTANCES ~rgInventoryMode == 0 and rgShouldGreyOutInventory~ gs_u007_ifp_gn
+						PATCH_IF (gs_u007_ifp_guard != 1) OR (gs_u007_ifp_meta != 5) OR (gs_u007_ifp_stage != 0) OR (gs_u007_ifp_g0 != 1) OR (gs_u007_ifp_g1 != 1) OR (gs_u007_ifp_gn != 6) BEGIN
+							PATCH_WARN ~[gsConfigIA] u007_20261225/InfinityUI物品栏每帧优化：UI.MENU 替换计数 guard=%gs_u007_ifp_guard%（预期 1） meta=%gs_u007_ifp_meta%（预期 5） stage=%gs_u007_ifp_stage%（预期 0） g0=%gs_u007_ifp_g0%（预期 1） g1=%gs_u007_ifp_g1%（预期 1） gn=%gs_u007_ifp_gn%（预期 6）~
+						END
+				END ELSE BEGIN
+					PRINT ~[gsConfigIA] u007_20261225/InfinityUI物品栏每帧优化：警告：UI.MENU 里找不到目标函数/表达式（不是预期的 InfinityUI 代码？），跳过~
+				END
+			END
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u007_20261225/InfinityUI物品栏每帧优化：找不到 UI.MENU（InfinityUI 安装不完整？），跳过~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u007_20261225/InfinityUI物品栏每帧优化：未安装 InfinityUI（找不到 my__RDR.lua），跳过~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u007_20261225 BEGIN
+	LAF u007_20261225_infinityui_identify_descpic_guard END
+	LAF u007_20261225_infinityui_fastload_cache END
+	LAF u007_20261225_infinityui_inv_frame_perf END
+END

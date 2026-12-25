@@ -547,6 +547,28 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   走 `COPY_EXISTING ... DECOMPILE_AND_PATCH`，先查目标标记串（已改过跳过），改后
   `COUNT_REGEXP_INSTANCES` 自检不符时 `PATCH_WARN`。
 
+- **InfinityUI 物品描述窗 `descPicture` 空值保护（2026-12-25 `u007_20261225_infinityui_identify_descpic_guard`）**：
+  鉴定后 `itemDesc.item` 可能变成空槽伪表（只有 `icon`），`ITEM_DESCRIPTION` 的
+  `bam lua "itemDesc.item.descPicture"` 得 nil 会让引擎 `CResRef::CResRef` 读空地址崩溃。
+  u007 只把表达式改成 `((itemDesc and itemDesc.item and itemDesc.item.descPicture) or '')`
+  并写标记 `gs_u007_identify_descpic_guard`，不改角色/槽位流程；详见
+  [ui-mods.md](ui-mods.md) §2.3。
+
+- **InfinityUI 物品栏加速缓存命中修正（2026-12-25 `u007_20261225_infinityui_fastload_cache`）**：
+  `rgGetPcNames()` 每帧在 `#combatLog < 7` 时把 `rgEmptyLog` 清零，导致
+  `RgInvPartyFastLoad` 的缓存几乎总不命中、每次打开物品栏都重跑 `rgUpdateSlots()`。
+  u007 去掉该日志门槛，`INVENTORY.onOpen` 仅在队员按位名字串签名
+  `rgCharNames ~= rgCharInvNames` 变化时重建，标记 `gs_u007_fastload_cache`；详见
+  [ui-mods.md](ui-mods.md) §2.4。
+
+- **InfinityUI 物品栏每帧渲染优化（2026-12-25 `u007_20261225_infinityui_inv_frame_perf`）**：
+  在顶层 Lua 块末尾覆盖热点函数：ITM 元数据按 resref 缓存（weight/type/appearance/twoHanded）、
+  `rgInvGetAnimationSymbol` 缓存、`rgInvGetSelectedCharacterData` 在非 `RgInvPaperdolls == 1` 时
+  只算重量等轻量字段并跳过纸娃娃偏移 `Infinity_SetArea`；`rgIsCharacterOrderable` 用禁控状态
+  strRef 集合代替逐条 `Infinity_FetchString`，灰显 `enabled` 先判 `rgInventoryMode`；
+  `rgGetMaxEncumberance` 直读第 4 项 ability。标记 `gs_u007_inv_frame_perf`；详见
+  [ui-mods.md](ui-mods.md) §2.5。
+
 b1、b1.5 与据点法袍都在 base 里（`b_areas.tpa` 的 `b_iatweaks_quests`、`b_iatweaks_jd_druid`、
 `b_mage_stronghold`），重装「基础修改」即生效。当前还在本版本发布前：新内容都写进 base 的各子文件；
 `components/upgrade/uNNN_YYYYMMDD.tpa` 留给发布后收集玩家反馈的增量升级（同批次多项内容放同一文件；当前有占位 `u001_placeholder` 与 `u002_20261221`）。

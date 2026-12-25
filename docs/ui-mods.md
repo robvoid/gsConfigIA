@@ -8,7 +8,7 @@
 | mod | 修改概要 | 来源单元 | 详情 |
 |---|---|---|---|
 | **Bubb's Spell Menu Extended（BSME）** | 法术格 F1–F11 快捷键与游戏内绑定、快捷键标签点击修复、文本宽度计算缓存、选项齿轮按钮定位、法术列表按队员缓存 | `u003_20261222`、`u004_20261223`、`u005_20261223` | 本文件 §1 |
-| **InfinityUI** | 雷达 / PC 效果组件每帧回调节流（每 5 帧一次）；角色脚本页「高级人工智能」完成按钮修复；「高级人工智能」脚本映射修复（partyai.2da） | `u003_20261222`、`u005_20261223`、`u006_20261224` | [stutter-troubleshooting.md](stutter-troubleshooting.md) §7、本文件 §2 |
+| **InfinityUI** | 雷达 / PC 效果组件每帧回调节流（每 5 帧一次）；角色脚本页「高级人工智能」完成按钮修复；「高级人工智能」脚本映射修复（partyai.2da）；物品描述窗 `descPicture` 空值保护；物品栏加速缓存命中修正（去掉战斗日志行数门槛）；物品栏每帧优化（ITM 元数据缓存 / 纸娃娃快路径 / 灰显 strRef 集合 / 负重直读） | `u003_20261222`、`u005_20261223`、`u006_20261224`、`u007_20261225` | [stutter-troubleshooting.md](stutter-troubleshooting.md) §7、本文件 §2 |
 
 ---
 
@@ -93,3 +93,31 @@
 - **标记与自检**：`upgrade.u006_20261224.mrk`；`PATCH_WARN` 条件 `new != 1`。
 - **验证**：WeiDU 25100 沙箱（`override/partyai.2da` 为 IA 版本，base + u001–u005 标记齐全）跑组件 5：`u006_20261224` 执行后第 2 行由 `DEFAULT` 变为 `BDDEFAI`，24 个 NPC 行仍为 `DEFAULT`，无 `PATCH_WARN`，生成 `upgrade.u006_20261224.mrk`。
 - **待后续处理（2026-12-24 暂缓）**：IA 为什么改成 `DEFAULT`、全量恢复回原版的后果、引擎 4 个 `GetDefaultScript` 调用点，以及一个未决风险（2DA 里单元格写 `DEFAULT` 是否会被第 2 行默认值替换——若会，u006 实际等价于撤回 IA 改动）都记在 [partyai-default-ai.md](partyai-default-ai.md)，后续再决定是否/如何彻底处理。
+
+### 2.3 物品描述窗 `descPicture` 空值保护（`u007_20261225_infinityui_identify_descpic_guard`）
+
+- **问题**：鉴定时（尤其是队伍总览模式下打开描述/鉴定弹窗后切换了活动角色）`itemDesc.item` 可能被赋成空槽伪表（`CGameSprite::UpdateLuaEquipment` 对空槽只写 `icon`，没有 `descPicture`）。`ITEM_DESCRIPTION` 的 `bam lua "itemDesc.item.descPicture"` 求值得 `nil`，引擎 `uiVariantAsString` 返回 NULL 后未判空就传给 `CResRef::CResRef`，读空地址崩溃（`InfinityLoader_Crash_1_*.dmp` 已确认：`0x1403ff7d0` 读地址 0）。
+- **修法（先只做防护，不动流程）**：把该表情改为 `bam lua "((itemDesc and itemDesc.item and itemDesc.item.descPicture) or '')"`；空槽/null 时返回空串，避免 NULL 进引擎。不改 `ITEM_IDENTIFY`、`selectedSlot`/角色切换逻辑，后续观察再决定是否修根因。
+- **标记与自检**：标记注释 `gs_u007_identify_descpic_guard`；`UI.MENU` 已含标记时跳过；`REPLACE_TEXTUALLY EXACT_MATCH` 后计数 `guard=1`、`expr=1`，不符时 `PATCH_WARN`；未装 InfinityUI 或找不到目标行时跳过。
+- **验证**：WeiDU 25100 沙箱（复制 bgt 实际 `override/UI.MENU` + 空 `my__RDR.lua`，base 与 u001–u006 marker 齐全）安装组件 7：`SUCCESSFULLY INSTALLED`，无 u007 相关警告；与 bgt `UI.MENU` 的 diff 只有 `descPicture` 的注释行和表达式行 2 处改动，标记计数 1。
+
+### 2.4 物品栏加速缓存命中修正（`u007_20261225_infinityui_fastload_cache`）
+
+- **问题**：`RgInvPartyFastLoad` 的缓存本应在队员名单/顺序未变时复用 `rgCharTable`，但 `rgGetPcNames()`（挂在 `WORLD_ACTIONBAR` 零面积按钮上，每帧执行）在 `#combatLog < 7` 时反复执行 `rgEmptyLog = 0`；`INVENTORY.onOpen` 的条件 `rgCharNames ~= rgCharInvNames or rgEmptyLog == 0` 于是几乎总为真，非战斗、刚读档、进新区域后每次打开物品栏都会重跑 `rgUpdateSlots()`（对 0..5 每个队员调 `Infinity_OnPortraitLClick(i)` + `Infinity_UpdateLuaStats()`，全量重建 `characters` 的装备/法术表）。
+- **修法**：去掉日志长度门槛——删除 `rgGetPcNames()` 里的 `if #combatLog < 7 then rgEmptyLog = 0 end`，并把 `INVENTORY.onOpen` 的条件改为仅比较 `rgCharNames ~= rgCharInvNames`。队员换位 / 入队离队 / 改名仍由按位名字串签名触发重建；`rgEmptyLog` 保留原变量但不再参与命中判断。
+- **不改变**：`rgUpdateSlots()` 算法、`RgInvPartyFastLoad == 0` 分支、`rgInvGetSelectedCharacterData()` 等每帧求值；首次打开（缓存为空/读档后）仍会重建，之后只要队员名单/顺序不变就命中。
+- **已知边界**：缓存不校验装备/物品/法术/等级变化（命中时跳过 `UpdateLuaStats`），也不在进新区域/读档时主动失效；若 `characters` 表未由引擎及时刷新可能显示旧数据，后续需要时再补失效条件或刷新当前角色。
+- **标记与自检**：标记注释 `gs_u007_fastload_cache`；`UI.MENU` 已含标记时跳过；两次替换后计数 `guard=2`、`gate=0`、`log=0`，不符时 `PATCH_WARN`；未装 InfinityUI 或找不到目标代码时跳过。
+- **验证**：WeiDU 25100 沙箱（bgt 实际 `override/UI.MENU` + 空 `my__RDR.lua`，base 与 u001–u006 marker 齐全）安装组件 7：`SUCCESSFULLY INSTALLED`，u007 无警告；与 bgt `UI.MENU` 的 diff 为 `descPicture` 2 处 + fastload 2 处（onOpen 条件行、`rgGetPcNames()` 日志门槛块），标记计数 descpic=1 / fastload=2；重装一遍结果一致（其他单元因沙箱缺依赖文件有既定警告，u007 无警告）。
+
+### 2.5 物品栏每帧渲染优化（`u007_20261225_infinityui_inv_frame_perf`）
+
+- **背景**：`INVENTORY` 打开后，零面积 label、槽位 `slotinfo` / `enabled` 表达式逐帧求值。其中 `rgInvGetSelectedCharacterData()` 每帧重复读 ITM、建纸娃娃数据；`rgIsCharacterOrderable()` 每帧对 `statusEffects` 做多次 `Infinity_FetchString` 字符串比较；`rgGetMaxEncumberance()` 每帧新建表。
+- **改动（不改行为，只降开销）**：
+  1. **ITM 元数据缓存 + 纸娃娃快路径**：新增 `rgInvGetItemMeta(res)` 按 resref 缓存 `weight`（0x4C）、`itemType`（0x1C）、`appearance`（0x22）、`twoHanded`（0x18 bit 1，`EEex_BAnd`）；`rgInvGetItemType` / `rgInvGetItemWeight` / `rgInvGetItemEquippedAppearance` / `rgInvIsItemTwoHanded` 改用缓存；`rgInvGetAnimationSymbol` 按 animationID 缓存 IDS 符号。`rgInvGetSelectedCharacterData()` 仅在 `RgInvPaperdolls == 1` 时做完整纸娃娃计算并调用 `rgGetInvPaperdollOffhandOffset()` / `rgGetInvPaperdollHelmetOffset()`；否则只更新负重、动画符号/序列等轻量字段（其余字段填安全默认值），并去掉 `pairs + table.sort` 计算 `availableTopLevelKeys`。`RgInvPaperdolls == 0` 时每帧不再逐个 `EEex_Resource_Demand` 物品、不再调用 `Infinity_SetArea`。
+  2. **灰显状态判断**：覆盖 `rgIsCharacterOrderable(charid)`，首次调用时用 `rgGetGameEngineStringRef` 建立禁控状态（Berserk / Charmed / Confused / Dominated / Held / Panic / Stunned / Unconscious / Webbed / Chaos / Maze / Sleep）strRef 集合，之后只做 `v.strRef` 表查询；`INVENTORY` 里 8 处 `enabled` 改为模式条件在前（`rgInventoryMode == N and ...`），单人模式下跳过 `rgShouldGreyOutInventory` 调用。
+  3. **负重上限直读**：`rgGetMaxEncumberance()` 改为直接取 `characters[rgInvId].proficiencies.ability[4].current` 后 `string.match`，不再每帧建 `outList` 表 / 遍历 `ipairs`。
+- **实现方式**：在 `UI.MENU` 顶层 Lua 块末尾（`rgEEexPlayerData = {}` 之后）覆盖同名函数（Lua 后定义覆盖先定义），并改写 `INVENTORY` 的 `enabled` 表达式；不替换原函数文本，降低对上游版本差异的依赖。
+- **标记与自检**：`gs_u007_inv_frame_perf`；`UI.MENU` 已含标记时跳过；计数 `guard=1`、`rgInvGetItemMeta=5`、`stage=0`、`g0=1`、`g1=1`、`gn=6`，不符时 `PATCH_WARN`；未装 InfinityUI 或找不到目标函数时跳过。
+- **验证**：WeiDU 25100 沙箱（bgt 实际 `override/UI.MENU` + 空 `my__RDR.lua`，base 与 u001–u006 marker 齐全）安装组件 7：`SUCCESSFULLY INSTALLED`，u007 无警告；与 bgt diff 为 `descPicture` / fastload 2 处 / 顶层 Lua 覆盖块 252 行 / 8 处 `enabled` 条件改写；`luac52 -p` 顶层块语法通过；离线 Lua stub 测试（Lua 5.2.4 与 LuaJIT 5.1）验证重量/类型/外观/双手缓存只 Demand 一次、快路径不调 `SetArea`、strRef 集合灰显与负重直读；重装一遍 `UI.MENU` 哈希一致（u007 无警告）。
+- **待实机确认**：`RgInvPaperdolls == 0` 时被禁用的纸娃娃 label 是否确实不求值其 `frame/sequence/bam lua`（快路径已填安全默认值，仍需进游戏确认无报错/显示正常）；状态 strRef 与当前引擎/语言一致；负重与纸娃娃显示与改动前一致。
