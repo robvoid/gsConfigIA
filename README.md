@@ -44,7 +44,7 @@ WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
 | `u004_20261223` | 修复 BSME 快捷键标签导致鼠标点击失效，并优化 BSME 标签创建顺序与文本宽度计算缓存 | [ui-mods.md](docs/ui-mods.md) |
 | `u005_20261223` | BSME 选项齿轮按钮对齐法术格（Always Open 也由 BSME 自建）；BSME 法术列表按队员 / 模式缓存（阶段一）；修复 AR0602 博德安之盔多发一顶（改为原版 TakeImportItems 落地后按 Shelf1 是否已有再补）；恢复 cdtweaks #3176 缩短/延长的罗曼史对话计时器；屏蔽 SadoEE 营地等候在 AR0602/AR0603 里送 Imoen 去营地；修复 InfinityUI 角色脚本页（高级人工智能）直接点完成不生效；补齐 qin06xd / qin06zs / qin06qs / qin06dz 的 opcode 214 子法术描述 | [ui-mods.md](docs/ui-mods.md)、[ar0602-load-freeze.md](docs/ar0602-load-freeze.md)、[cdtweaks-romance-timers.md](docs/cdtweaks-romance-timers.md)、[sadoee-camp-waiting.md](docs/sadoee-camp-waiting.md)、[modifications.md §D](docs/modifications.md#detail-d) |
 | `u006_20261224` | 修复「高级人工智能」选完点完成后仍为默认脚本（恢复被 IA 改成 DEFAULT 的 `partyai.2da` 默认 AI 脚本映射 BDDEFAI）；补齐克拉拉 ToB 变体 `YF_CLA25`；修复假赫克塞特线 `OHHCUT12.BCS` 死亡变量与 `AR0406.BCS` 清理条件；SadoEE 营地等候/洗点选项加提示；`q6dzs2a` 图标改为独立命名的 `q6dzs2a.bam`；给 `qin06dz` / `qin06xd` 的 29 个二级技能名加 ASCII 顺序前缀（`s1` / `a1` / `b1` / `c1`…）以固定 opcode 214 菜单顺序 | [ui-mods.md](docs/ui-mods.md) §2.2、[npc-customization.md](docs/npc-customization.md)、[update-notes.md](docs/update-notes.md) |
-| `u007_20261225` | InfinityUI 物品描述窗 `descPicture` 加空值保护（鉴定后空槽伪表不再触发引擎空指针崩溃）；修正「加速物品栏」缓存命中（去掉战斗日志行数门槛，命中只按队员名单/顺序签名判断）；优化物品栏每帧开销（ITM 元数据缓存、纸娃娃快路径、灰显 strRef 集合、负重直读） | [ui-mods.md](docs/ui-mods.md) §2.3、§2.4、§2.5 |
+| `u007_20261225` | InfinityUI 物品描述窗 `descPicture` 加空值保护（鉴定后空槽伪表不再触发引擎空指针崩溃）；修正「加速物品栏」缓存命中（去掉战斗日志行数门槛，命中只按队员名单/顺序签名判断）；优化物品栏每帧开销（ITM 元数据缓存、纸娃娃快路径、灰显 strRef 集合、负重直读）；把 IA 据点周期奖励上限翻倍（城堡 / 盗贼 20→40，盗贼 36 起死亡；诗人 15→30；法师卷轴 7→14 批；乌玛丘陵树精赠送 9→18 批） | [ui-mods.md](docs/ui-mods.md) §2.3、§2.4、§2.5、[update-notes.md](docs/update-notes.md) |
 
 发布后的新内容按日期批次新建升级单元。
 

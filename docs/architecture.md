@@ -569,6 +569,15 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   `rgGetMaxEncumberance` 直读第 4 项 ability。标记 `gs_u007_inv_frame_perf`；详见
   [ui-mods.md](ui-mods.md) §2.5。
 
+- **IA 据点周期奖励上限翻倍（2026-12-25 `u007_20261225_ia_stronghold_caps_double`）**：
+  对 `override/BALDUR.BCS` 用 `DECOMPILE_AND_PATCH` 改：`Iabardmoney` 15→30（两分支各 1 处）、
+  `Iakptax` 20→40、`Iathiefmoney` 20→40（两处）且 5 个盗贼死亡块 16–20→36–40、
+  `IaMageScrollsTotal` 7→14；`override/S!dryad.BCS` 的
+  `GlobalGT("IaDryadItems","AR1100",8)` → 17（原 `>8` 实际可领 9 批，改后 `>17` 可领 18 批）。
+  替换后 `COUNT_REGEXP_INSTANCES` 校验新值计数（2/1/2/5×1/1 与 1），不符时 `PATCH_WARN`；
+  重复执行时旧值 0 处不再替换、新值计数仍通过。仅当 `BALDUR.BCS` 含 IA 的四个计数变量、
+  `S!dryad.BCS` 含 `IaDryadItems` 时执行，否则跳过。
+
 b1、b1.5 与据点法袍都在 base 里（`b_areas.tpa` 的 `b_iatweaks_quests`、`b_iatweaks_jd_druid`、
 `b_mage_stronghold`），重装「基础修改」即生效。当前还在本版本发布前：新内容都写进 base 的各子文件；
 `components/upgrade/uNNN_YYYYMMDD.tpa` 留给发布后收集玩家反馈的增量升级（同批次多项内容放同一文件；当前有占位 `u001_placeholder` 与 `u002_20261221`）。
