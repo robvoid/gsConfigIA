@@ -44,7 +44,7 @@ WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
 | `u004_20261223` | 修复 BSME 快捷键标签导致鼠标点击失效，并优化 BSME 标签创建顺序与文本宽度计算缓存 | [ui-mods.md](docs/ui-mods.md) |
 | `u005_20261223` | BSME 选项齿轮按钮对齐法术格（Always Open 也由 BSME 自建）；BSME 法术列表按队员 / 模式缓存（阶段一）；修复 AR0602 博德安之盔多发一顶（改为原版 TakeImportItems 落地后按 Shelf1 是否已有再补）；恢复 cdtweaks #3176 缩短/延长的罗曼史对话计时器；屏蔽 SadoEE 营地等候在 AR0602/AR0603 里送 Imoen 去营地；修复 InfinityUI 角色脚本页（高级人工智能）直接点完成不生效；补齐 qin06xd / qin06zs / qin06qs / qin06dz 的 opcode 214 子法术描述 | [ui-mods.md](docs/ui-mods.md)、[ar0602-load-freeze.md](docs/ar0602-load-freeze.md)、[cdtweaks-romance-timers.md](docs/cdtweaks-romance-timers.md)、[sadoee-camp-waiting.md](docs/sadoee-camp-waiting.md)、[modifications.md §D](docs/modifications.md#detail-d) |
 | `u006_20261224` | 修复「高级人工智能」选完点完成后仍为默认脚本（恢复被 IA 改成 DEFAULT 的 `partyai.2da` 默认 AI 脚本映射 BDDEFAI）；补齐克拉拉 ToB 变体 `YF_CLA25`；修复假赫克塞特线 `OHHCUT12.BCS` 死亡变量与 `AR0406.BCS` 清理条件；SadoEE 营地等候/洗点选项加提示；`q6dzs2a` 图标改为独立命名的 `q6dzs2a.bam`；给 `qin06dz` / `qin06xd` 的 29 个二级技能名加 ASCII 顺序前缀（`s1` / `a1` / `b1` / `c1`…）以固定 opcode 214 菜单顺序 | [ui-mods.md](docs/ui-mods.md) §2.2、[npc-customization.md](docs/npc-customization.md)、[update-notes.md](docs/update-notes.md) |
-| `u007_20261225` | InfinityUI 物品描述窗 `descPicture` 加空值保护（鉴定后空槽伪表不再触发引擎空指针崩溃）；修正「加速物品栏」缓存命中（去掉战斗日志行数门槛，命中只按队员名单/顺序签名判断）；优化物品栏每帧开销（ITM 元数据缓存、纸娃娃快路径、灰显 strRef 集合、负重直读）；把 IA 据点周期奖励上限翻倍（城堡 / 盗贼 20→40，盗贼 36 起死亡；诗人 15→30；法师卷轴 7→14 批；乌玛丘陵树精赠送 9→18 批） | [ui-mods.md](docs/ui-mods.md) §2.3、§2.4、§2.5、[update-notes.md](docs/update-notes.md) |
+| `u007_20261225` | InfinityUI 物品描述窗 `descPicture` 加空值保护（鉴定后空槽伪表不再触发引擎空指针崩溃）；修正「加速物品栏」缓存命中（去掉战斗日志行数门槛，命中只按队员名单/顺序签名判断）；优化物品栏每帧开销（ITM 元数据缓存、纸娃娃快路径、灰显 strRef 集合、负重直读）；把 IA 据点周期奖励上限翻倍（城堡 / 盗贼 20→40，盗贼 36 起死亡；诗人 15→30；法师卷轴 7→14 批；乌玛丘陵树精赠送 9→18 批）；修正图鉴 5 条与 IA 同名同经验怪不一致的原版条目（变种蜘蛛 / 风巨灵 / 邪兽鬼 / 地精 / 妖鬼）；恢复 `partyai.2da` 里 24 个原版 NPC 的 `BD*` 脚本映射（原版队友也可用高级人工智能）；给 26 个 IA 玩家方召唤 / 盟友脚本的回返 AI 加 12 秒无敌人缓冲，走回途中遇敌立刻中断交给原攻击块；qin06xd / qin06qs 扣属性技能用完后在消息栏提示当前剩余属性；修复首次见瑟恩时队伍里有贾希拉会提示 `INVALID_STATE` 并卡住对话（`CERND.DLG` state 6 加通用兜底） | [ui-mods.md](docs/ui-mods.md) §2.3、§2.4、§2.5、[summon-ai-return.md](docs/summon-ai-return.md)、[update-notes.md](docs/update-notes.md) |
 
 发布后的新内容按日期批次新建升级单元。
 
@@ -62,6 +62,8 @@ WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
 | [docs/ar0602-load-freeze.md](docs/ar0602-load-freeze.md) | AR0602 读档卡死记录与修复 |
 | [docs/cdtweaks-romance-timers.md](docs/cdtweaks-romance-timers.md) | cdtweaks #3176 罗曼史对话计时器还原（分析与 u005 实现） |
 | [docs/sadoee-camp-waiting.md](docs/sadoee-camp-waiting.md) | SadoEE 营地等候（#13）在 AR0602/AR0603 屏蔽 Imoen 送营（分析与 u005 实现） |
+| [docs/summon-ai-return.md](docs/summon-ai-return.md) | IA 召唤物 / 盟友回返 AI 的 12 秒缓冲与遇敌中断（分析与 u007 实现） |
+| [docs/rejoin-clab-stacking.md](docs/rejoin-clab-stacking.md) | 离队再入队重复刷 CLAB（kit 能力重复）的机制、EEex 思路评估与 206 自保护方案调研（未实装） |
 | [docs/update-notes.md](docs/update-notes.md) | 各增量更新补丁的更新内容（安装器更新页来源） |
 | [docs/packaging.md](docs/packaging.md) | 打包与升级补丁分发流程 |
 | [docs/grilledFishItemUpgrades.md](docs/grilledFishItemUpgrades.md) | 铁匠升级物品资料（参考） |
@@ -69,5 +71,5 @@ WeiDU 只会卸载 gsConfigIA 自己再重装。状态记录在游戏目录下
 ## 注意
 
 - **安装顺序不必强求排最后**：每次补丁在安装器末尾追加一个新的组件编号，安装新组件时内部靠标记跳过已完成的单元、只跑新增单元，不会卸载重装旧组件，也不牵动之后装的其它 mod。
-- 但**重装同一个组件**（或删掉标记重跑）时，WeiDU 仍会先卸载该组件、回滚它自己的改动并清标记，再让该组件的所有单元重跑一遍（属于预期行为，保证结果从干净基线得出、不会重复叠加）；若在那之后又装过依赖它的 mod，需自行留意顺序。
+- 但**重装同一个组件**时，WeiDU 仍会先卸载该组件、回滚它自己的改动并删掉它自己装的标记，再让该组件当初跑过的单元重跑一遍（其它组件装的标记不受影响，不会重复叠加）；若在那之后又装过依赖它的 mod，需自行留意顺序。
 - 备份在 `_gsmods_external/gsConfigIA_backup/`，不在 mod 目录里，覆盖升级不会丢。

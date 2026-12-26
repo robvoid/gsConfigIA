@@ -86,6 +86,9 @@ EFF v2 `0x94 Parent resource` 条也提到 join 时的 CLAB processing）。因�
 `qin06zs` 1 级 `AP_Q6ZS000` 的 DEX -2 生效了两次。改为只在 `!Kit(Myself,<kit>)` 时 AddKit。
 **安装期仍不手动挂 kit CLAB**。
 
+> 离队再入队时引擎会再刷一遍 CLAB，导致部分能力重复；机制、EEex 思路评估与 206 自保护方案见
+> [rejoin-clab-stacking.md](rejoin-clab-stacking.md)（2026-12-26 调研，尚未实装）。
+
 ## 一、安装期：1 级 CRE 重建清单
 
 每个 NPC 的 tph 用 patch 函数处理；工具函数接收显式参数（尤其 `hp`），不要写死。

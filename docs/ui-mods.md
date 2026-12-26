@@ -92,7 +92,8 @@
 - **修法**：只把 `partyai.2da` 的默认单元格恢复为 `BDDEFAI`（`BDDEFAI.bcs` 存在时），保留 IA 改过的各 NPC 行 `DEFAULT` 不动（不恢复队友入队自动 AI 脚本）；默认单元格已是 `BDDEFAI` 时跳过，不是 `DEFAULT`/`BDDEFAI` 时警告不改。
 - **标记与自检**：`upgrade.u006_20261224.mrk`；`PATCH_WARN` 条件 `new != 1`。
 - **验证**：WeiDU 25100 沙箱（`override/partyai.2da` 为 IA 版本，base + u001–u005 标记齐全）跑组件 5：`u006_20261224` 执行后第 2 行由 `DEFAULT` 变为 `BDDEFAI`，24 个 NPC 行仍为 `DEFAULT`，无 `PATCH_WARN`，生成 `upgrade.u006_20261224.mrk`。
-- **待后续处理（2026-12-24 暂缓）**：IA 为什么改成 `DEFAULT`、全量恢复回原版的后果、引擎 4 个 `GetDefaultScript` 调用点，以及一个未决风险（2DA 里单元格写 `DEFAULT` 是否会被第 2 行默认值替换——若会，u006 实际等价于撤回 IA 改动）都记在 [partyai-default-ai.md](partyai-default-ai.md)，后续再决定是否/如何彻底处理。
+- **待后续处理（2026-12-24 暂缓）**：IA 为什么改成 `DEFAULT`、全量恢复回原版的后果、引擎 4 个 `GetDefaultScript` 调用点，以及一个未决风险（2DA 里单元格写 `DEFAULT` 是否会被第 2 行默认值替换——若会，u006 实际等价于撤回 IA 改动）都记在 [partyai-default-ai.md](partyai-default-ai.md)。
+- **u007 补齐（2026-12-25 `u007_20261225_partyai_npc_ai_restore`）**：按用户要求把 24 个原版 NPC 行也解除限制——`^NAME[空格/Tab]+DEFAULT` 逐行替换回原版各自的 `BD*` 脚本（`AERIE → BDAERIEC` … `YOSHIMO → BDYOSHIC`，与干净基线 `partyai.2da` 逐字节一致）；`DEFAULT` 残留必须 0、`BD*` 行数必须 24，不符 `PATCH_WARN`；已无 `DEFAULT` 行（已是原版/未装 IA）时跳过。效果等于完全撤销 IA 对 `partyai.2da` 的改动：24 名队友入队自动获得高级 AI，表外角色走 `BDDEFAI`。
 
 ### 2.3 物品描述窗 `descPicture` 空值保护（`u007_20261225_infinityui_identify_descpic_guard`）
 

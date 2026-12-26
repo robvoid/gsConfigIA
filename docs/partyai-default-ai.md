@@ -1,6 +1,8 @@
 # partyai.2da 与「高级人工智能」脚本映射（IA 改动说明 · 待后续处理）
 
-> 状态：**暂缓**（2026-12-24）。当前采用 u006 折中方案（只恢复默认单元格 `BDDEFAI`，保留 IA 的 24 行 NPC `DEFAULT`），先这样用；后续再决定是否/如何彻底处理。
+> 状态：**2026-12-25 已按彻底方案处理**——u006 恢复默认单元格 `BDDEFAI`；u007
+> `u007_20261225_partyai_npc_ai_restore` 把 24 个原版 NPC 行恢复回各自的原版 `BD*` 脚本，
+> 等于完全撤销 IA 对 `partyai.2da` 的改动（见 §4、§5）。
 
 ## 1 背景
 
@@ -41,9 +43,11 @@ IA 版：24 个 NPC 行及第 2 行默认单元格全部变成字面量 `DEFAULT
 - `ResetPlayerAI()` 恢复为 `BDDEFAI`。
 - 等于**完全撤销 IA 的这条改动**，队友行为重新交给 Beamdog 高级 AI。
 
-## 5 当前方案（u006）与未决风险
+## 5 处理经过（u006 折中 → u007 彻底恢复）
 
-- u006：只把默认单元格 `DEFAULT` → `BDDEFAI`（`BDDEFAI.bcs` 存在时），24 个 NPC 行保持 `DEFAULT`。玩家自建角色能正常选高级人工智能；按 IA 原意队友不自动获得。
+- u006（2026-12-24）：只把默认单元格 `DEFAULT` → `BDDEFAI`（`BDDEFAI.bcs` 存在时），24 个 NPC 行保持 `DEFAULT`。玩家自建角色能正常选高级人工智能；按 IA 原意队友不自动获得。
+- u007（2026-12-25 `u007_20261225_partyai_npc_ai_restore`）：用户要求 24 个原版 NPC 也解除限制，逐行把 `^NAME<空格>DEFAULT` 恢复成原版各自的 `BD*` 脚本（与干净基线一致），现在完全按 §4 生效。旧档里已经入队、脚本槽仍为空的队友不会被自动补上脚本，需要到角色脚本页手动选一次「高级人工智能」或触发重置 AI。
+- 原先的未决风险（2DA 单元格写 `DEFAULT` 是否会被第 2 行默认值替换）已不再影响本方案：24 行都显式写成 `BD*`，不再依赖 `DEFAULT` 字面量的解析语义。
 - **未验证的 2DA 语义（后续要查）**：2DA 单元格值写 `DEFAULT` 时，引擎加载/解析是否会把 `DEFAULT` 替换成第 2 行默认值？
   - 若会：u006 把默认行恢复为 `BDDEFAI` 后，24 个 NPC 行的 `DEFAULT` 在运行期也会被解析成 `BDDEFAI`，实际效果等价于完全撤回 IA 的改动（队友入队又自动获得高级 AI）。
   - 验证方法：查 `C2DArray` 加载/`GetAt` 对 `DEFAULT` 的处理，或进游戏招募队友后看其脚本槽。
@@ -54,4 +58,5 @@ IA 版：24 个 NPC 行及第 2 行默认单元格全部变成字面量 `DEFAULT
 
 - `ImprovedAnvil/lib/core/2da.tph` 第 382–385 行
 - `gsConfigIA/components/upgrade/u006_20261224.tpa`
+- `gsConfigIA/components/upgrade/u007_20261225.tpa`（`u007_20261225_partyai_npc_ai_restore`）
 - [ui-mods.md](ui-mods.md) §2.2、[update-notes.md](update-notes.md)

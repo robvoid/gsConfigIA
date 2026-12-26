@@ -10,8 +10,8 @@
 | 1 基础修改 | 一次性铺底（系统 / 关卡 / NPC / 法术物品职业） | 已装 IA + 已装 gsCombatStats | `_gsmods_external/gsConfigIA_markers/base.mrk` |
 | 2 增量升级 | 之后每版追加的新内容，按单元逐条应用 | 已完成基础修改 | 每单元一个 `upgrade.<unit>.mrk` |
 
-两个组件照常写进 `weidu.log`，并在卸载时（含重装前的自动卸载）清掉自己的标记，
-见下文「安装模型」。
+组件照常写进 `weidu.log`；marker 是 COPY 产物，WeiDU 按组件记在 `UNINSTALL.<组件号>` 里，
+卸载（含重装前的自动卸载）只会删掉该组件自己写出的标记，其它组件装的标记保留。见下文「安装模型」。
 
 ## 目录
 
@@ -33,8 +33,10 @@
     ├── lib/
     │   ├── _core.tph       # 标记读写 + 单元调度（gs_marker_* / gs_apply_unit）
     │   ├── ia_bestiary.tph # 图鉴行数据（由 scripts/gen_ia_bestiary_tph.py 生成，勿手改）
+    │   ├── c_npcs.tph      # NPC 定制工具函数（gs_npc_*）
+    │   ├── c_bestiary.tph  # 图鉴工具函数（gs_bestiary_override_row）
     │   ├── blank.mrk       # 标记源文件（空文件）
-    │   └── markers_uninstall.bat   # AT_UNINSTALL 钩子：卸载时清标记
+    │   └── markers_uninstall.bat   # base 的 AT_UNINSTALL 钩子：兜底删 base.mrk
     ├── components/
     │   ├── base.tpa        # 基础编排：查 base.mrk，按顺序跑五个单元
     │   ├── base/
@@ -72,8 +74,9 @@
 - 升级单元各自一个标记，装过的跳过。
 - 放在 `_gsmods_external`（与其它 mod 的工作目录同级）而不是 `gsConfigIA/` 里：换 mod 版本、删掉旧 mod 目录再解压，标记都还在。
 - WeiDU 的 `BACKUP` 也指向 mod 目录之外（`_gsmods_external/gsConfigIA_backup/`），玩家覆盖 mod 文件夹升级时不会把历史备份一起带进来。
-- 想强制重做：在 WeiDU 里卸载对应组件再装（推荐，会顺带清标记），或直接删掉对应 `.mrk`
-  再重装——重装同样会先卸载回滚，所以不会叠加。
+- 想强制重做：在 WeiDU 里卸载对应组件再装（推荐：只回滚该组件的改动、只删它自己装的标记，
+  其它组件的标记保留）；直接删 `.mrk` 再装下一个组件会把缺标记的单元在现有文件上重跑，
+  不一定幂等，尽量别这么做。
 - 判断逻辑集中在 `lib/_core.tph`；基础组件的唯一标记在 `components/base.tpa` 里直接查/写。
 
 ## 安装 / 升级流程
@@ -88,8 +91,9 @@
 
 1. 把新版 `gsConfigIA/` 覆盖到游戏目录（`_gsmods_external/` 不要动）。
 2. 运行 `Setup-gsConfigIA.exe`，只选「增量升级」。
-3. WeiDU 看到该组件已装过，会先卸载旧的（把上次改过的文件回滚），`AT_UNINSTALL`
-   随之清掉 `upgrade.*.mrk`，再重新安装——所有升级单元在干净基线上重跑一遍。
+3. WeiDU 看到该组件已装过，会先卸载旧的（回滚该组件改过的文件，并由它自己的
+   `UNINSTALL.<组件号>` 删掉它写出的 marker），再重新安装——它当初跑过的单元
+   在回滚后的状态上重跑一遍；更早组件装的 marker 仍在，那些单元不会重复应用。
 
 前提是 gsConfigIA 能被 WeiDU 卸载，也就是它排在 mod 列表末尾。玩家之后若又装了别的 mod，
 更新 gsConfigIA 前得先卸掉那些（这是 WeiDU 的正常约束）。
@@ -112,7 +116,7 @@
 | 方案 | 做法 | 优点 | 代价 |
 |---|---|---|---|
 | A | `NO_LOG_RECORD` + 标记，重跑只做没标记的单元 | 更新完全不需要 WeiDU 卸载，gsConfigIA 可以夹在 mod 列表中间 | 无法卸载、没有回滚；IA 升级重写文件后标记还在，修改静默丢失；单元必须幂等（上表说明做不到通用） |
-| **B（现用）** | 正常记录 + 标记 + `AT_UNINSTALL` 清标记 | 重装 = 回滚到装前 + 全量重跑，单元**不需要**幂等，多件物品也不会塌 | 更新要求 gsConfigIA 能被卸载（排在末尾）；安装期会真的回滚并重写文件 |
+| **B（现用）** | 正常记录 + 标记（marker 随所属组件的 `UNINSTALL.<n>` 自动删） | 重装 = 回滚到装前 + 重跑该组件跑过的单元，单元**不需要**幂等，多件物品也不会塌 | 更新要求 gsConfigIA 能被卸载（排在末尾）；安装期会真的回滚并重写文件 |
 | C | `NO_LOG_RECORD` + 每个单元自带快照（应用前把要改的文件备份到 `_gsmods_external/gsConfigIA_snap/<unit>/`，重跑前恢复） | 保留 A 的「不用卸载」，又能干净重跑 | 每个单元要维护「改了哪些文件」的清单，外部多存一份副本 |
 
 现在用 B。等真实内容多了、或确实需要「夹在中间也能更新」时再评估 C；A 的幂等要求在 IA 环境里
@@ -127,11 +131,14 @@ B 的行为在 2026-12-12 用探针 tp2 在 bak 副本实测过：
 
 两个实现细节：
 
-- 标记文件是本组件 `COPY` 出来的，所以 WeiDU 卸载时本来就会把它们一起删掉（实测重装时
-  `Will uninstall 1 files` 指的就是那个 `.mrk`）；`AT_UNINSTALL` 是兜底——比如玩家删了
-  `_gsmods_external/gsConfigIA_backup/`、WeiDU 无法正常回滚时，仍然能保证「卸载后没有残留标记」。
+- 标记文件是本组件 `COPY` 出来的，WeiDU 会按组件记进 `UNINSTALL.<组件号>`，卸载哪个组件
+  就只删哪个组件写出的 `.mrk`（实测主游戏目录 `UNINSTALL.1/4/5` 分别只记着各自装的
+  `u001`~`u002` / `u003`~`u005` / `u006`；沙箱卸 #6 只删 `u007` 的 marker，`u001`~`u006`
+  保留）。**升级组件不要再挂 `AT_UNINSTALL` 做 `upgrade.*.mrk` 通配清理**——那会把旧组件
+  的 marker 一起冲掉，下次装补丁时 `gs_upgrade_install` 会把旧单元在已改过的文件上重跑
+  一遍（2026-12-26 改掉）。只有 base 还挂 `AT_UNINSTALL`（只删 `base.mrk`）作兜底。
 - `commandToRun` 由系统执行、工作目录是游戏目录，所以 `.bat` 里用相对路径
-  `_gsmods_external\gsConfigIA_markers\...`；参数 `base` / `upgrade` 决定清哪个范围。
+  `_gsmods_external\gsConfigIA_markers\...`；现在只剩参数 `base`。
 - 不能用 `AT_UNINSTALL_EXIT`：它在整轮 WeiDU 结束时才执行，重装场景下会排在**新安装之后**，
   把刚写好的标记删掉。
 
@@ -578,6 +585,53 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   重复执行时旧值 0 处不再替换、新值计数仍通过。仅当 `BALDUR.BCS` 含 IA 的四个计数变量、
   `S!dryad.BCS` 含 `IaDryadItems` 时执行，否则跳过。
 
+- **原版 NPC 也恢复高级人工智能（2026-12-25 `u007_20261225_partyai_npc_ai_restore`）**：
+  接着 u006 只恢复 `partyai.2da` 默认单元格 `BDDEFAI` 的折中方案，u007 把 IA 改成
+  `DEFAULT` 的 24 个原版 NPC 行逐行恢复成干净基线里各自的 `BD*` 脚本（`AERIE → BDAERIEC`、
+  `ANOMEN → BDANOMEC` … `YOSHIMO → BDYOSHIC`）。自检 `^…DEFAULT` 残留 0、`BD*` 脚本行数 24，
+  不符 `PATCH_WARN`；无 `DEFAULT` 行时跳过。效果等于完全撤销 IA 对 `partyai.2da` 的改动；
+  旧档里已入队且脚本槽为空的队友需在脚本页手动选一次或重置 AI。详见
+  [partyai-default-ai.md](partyai-default-ai.md)、[ui-mods.md](ui-mods.md) §2.2。
+
+- **图鉴原版行改用 IA 同名同经验怪数值（2026-12-25 `u007_20261225_bestiary_ia_override`）**：
+  base 的 `ia_override` 口径是「原版图鉴行 `cre` 指向的 CRE 也在 override 里」，遇到原版行的
+  `cre` 与 IA 实际改过的怪不是同一个 resref（如原版行 `SENSMSP` vs IA 的 `S!spidr2` / `SPIDSM02`）
+  就抓不到，图鉴仍显示原版数值。u007 在 `override/M_RGBST1.lua` 的 `GSIA-END` 后追加 5 条 Lua
+  原地更新，数值在安装期从 CRE 读取，按 `name` strref 匹配原版行、找不到再按原版行 `cre` 回退；
+  CRE 的 XP 为 0 时保留原版 XP，阵营字节为 NONE/未知时退回 1106（避免 `Infinity_FetchString(0)`
+  显示 `<NO TEXT>`）。对应：变种蜘蛛 ← `S!spidr2`（原行 `SENSMSP`）、风巨灵 ← `WISH02`（`GENDJI01`）、
+  邪兽鬼 ← `RAKRUH01`（`FIRRAK02`）、地精 ← `S!ICGO1`（`FSHORDE1`）、妖鬼 ← `S!GHAST`（`BHGHOUL2`）。
+  标记 `gs_u007_bestiary_ia_override`；未装 InfinityUI 或没有 GSIA 块时跳过。
+  通用工具 `gs_bestiary_override_row`（读 CRE → 往 `M_RGBST1.lua` 追加一行原位更新）放在
+  `lib/c_bestiary.tph`，后续单元要修正其它原版图鉴行可直接 LAF 复用。
+
+- **召唤物 / 盟友回返 AI 缓冲与遇敌中断（2026-12-25 `u007_20261225_summon_ai_return_buffer`）**：
+  对 26 个 IA 玩家方召唤 / 盟友 `.bcs`（`S!skelsu` / `S!skelr2` / `S!spidsu` / `S!swansu` /
+  `S!deva` / `S!devae` / `S!devag` / `DEVAGOOD` / `S!planet` / `PLANGOOD` / `S!djinn` /
+  `S!cerebu` / `S!berser` / `S!berseh` / `S!clhun` / `S!clsha` / `S!allyc4` /
+  `S!alsuc1`~`4` / `S!alsup1` / `3` / `4` / `S!alsus1` / `3`）走 `DECOMPILE_AND_PATCH`：
+  启动块 `SetGlobal("Iamoving","LOCALS",1)` 后加 `SetGlobalTimer("GSsumret","LOCALS",12)`，
+  返回块（`Global("Iamoving","LOCALS",1)` 紧跟 `!See`/`!Detect(NearestEnemyOf(Myself))`）
+  加 `!GlobalTimerNotExpired("GSsumret","LOCALS")`，敌人检测唤醒块
+  `SetGlobal("Iamoving","LOCALS",0)` 后加 `ClearActions(Myself)`；去掉 `S!clhun` / `S!clsha`
+  敌人唤醒块上的 `ActionListEmpty()`（玩家靠近 6/8 格的唤醒块保持原样、不加 ClearActions）。
+  多行匹配用 `%LNL%`（DECOMPILE_AND_PATCH 临时 BAF 是 LF）。每脚本 `COUNT_REGEXP_INSTANCES`
+  自检数量，不符 `PATCH_WARN`；已含 `GSsumret` 或找不到脚本时跳过。详见
+  [summon-ai-return.md](summon-ai-return.md)。
+
+- **qin06 扣属性技能剩余属性提示（2026-12-25 `u007_20261225_q6_stat_cost_message`）**：
+  给 qin06xd / qin06qs 每个技能「最后一个扣属性子法术」末尾追加 EEex opcode 402
+  （`resource=Q6COST`，`parameter1`=属性码 1 智 / 2 魅 / 3 敏 / 4 体，`parameter2`=该技能总消耗），
+  共 12 个：`q6xdt1c` / `q6xdt2c` / `q6xdt3c`（智力，t1c 兼顾愤怒与虫群）、
+  `q6xdr1c` / `q6xdr2c` / `q6xdr3c` / `q6qsj0` / `q6qsb10`（魅力）、
+  `q6xdl0` / `q6xdc3a` / `q6xdc4a`（敏捷）、`q6xdx0`（体质）；`q6xdt4b/c` 不存在，虫群实际走
+  `q6xdt2b` + `q6xdt1c`。target 跟随同文件扣属性效果（`q6qsb10` 为 2=Preset target，其余 1=Self）。
+  回调在 `lua/M_GSQ6.lua` 的 `Q6COST(op402, sprite)`：用 `EEex_Sprite_GetActiveStats` 读当前
+  `m_nINT/m_nCHR/m_nDEX/m_nCON`，通过 `CMessageDisplayText`（失败退回 `Infinity_DisplayString`）
+  播报「当前剩余<属性> N」；顶层纯 Lua。当前按「末尾 402 能读到扣完之后的值」实现，
+  若实测为扣之前，可改用 `parameter2` 的总消耗做预扣或改挂父技能/延迟监听。
+  未装 qin06xd（找不到 `q6xdt1c.spl`）时跳过；已含 `Q6COST` 的 SPL 跳过。
+
 b1、b1.5 与据点法袍都在 base 里（`b_areas.tpa` 的 `b_iatweaks_quests`、`b_iatweaks_jd_druid`、
 `b_mage_stronghold`），重装「基础修改」即生效。当前还在本版本发布前：新内容都写进 base 的各子文件；
 `components/upgrade/uNNN_YYYYMMDD.tpa` 留给发布后收集玩家反馈的增量升级（同批次多项内容放同一文件；当前有占位 `u001_placeholder` 与 `u002_20261221`）。
@@ -594,8 +648,8 @@ IA 用 `ADD_KIT` 动态取 kit 号，本机 IA 脚本里一部分浪人门指向
 - 基础单元 a/b/c/d/e 已随 v0.8.0 发布、冻结不再改；升级单元有 `u001_placeholder`（流程占位）与
   `u002_20261221`（2026-12-21 批次，含 base 的 AR0602 读档卡死修复，见 `ar0602-load-freeze.md`）。
   发布后的修复/反馈按日期批次新建 `upgrade/uNNN_YYYYMMDD.tpa`，同批次多项内容都追加在同一文件里
-  （文件内主函数 `uNNN_YYYYMMDD` 依次调用 `uNNN_YYYYMMDD_<短名>` 子函数）；重装会先卸载回滚并清掉
-  标记，所以升级单元不需要幂等。
+  （文件内主函数 `uNNN_YYYYMMDD` 依次调用 `uNNN_YYYYMMDD_<短名>` 子函数）；重装组件会先卸载回滚，
+  并由 WeiDU 删掉该组件装的 marker，它跑过的单元随之重跑，所以升级单元不需要幂等。
 - gsConfigIA 要排在 mod 列表最后：更新时 WeiDU 需要能卸载它。之后又装了别的 mod 时，
   更新前要先卸掉那些。
 - IA 判定用 `MOD_IS_INSTALLED ~ImprovedAnvil\Setup-ImprovedAnvil.tp2~ 0`，依赖 tp2 的相对路径；

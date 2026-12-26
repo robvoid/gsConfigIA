@@ -1,0 +1,81 @@
+// ============================================================================
+// gsConfigIA 通用工具：InfinityUI 怪物图鉴（override/M_RGBST1.lua）原地更新
+// ----------------------------------------------------------------------------
+// 前置：base 的 e_bestiary.tpa 已往 M_RGBST1.lua 追加 GSIA 块，因此该 Lua 文件里
+// 存在 rgBeasts2 与局部变量 gsia_orig_n（原版行数）；本函数只往文件末尾追加一行
+// Lua，在加载时原地刷新 rgBeasts2[1..gsia_orig_n] 里的目标行，不新增条目、不改
+// desc / grp / pic 等字段。
+//
+// gs_bestiary_override_row
+//   参数：
+//     cre          安装期读取数值的来源 CRE（override 里的实际生效版本）
+//     fallback_cre 原版图鉴行里的 cre='XXXX'，按 name strref 找不到时用它回退定位
+//     label        日志与 Lua 注释里的显示名
+//   数值全部在安装期从 CRE 读取，不写死；CRE 的 XP 为 0 时保留原版行的 XP
+//   （与 base ia_override 规则一致）；CRE 阵营字节为 NONE/未知值时退回 1106，
+//   避免图鉴取 TLK[0] 显示 <NO TEXT>。
+//   适用场景：原版图鉴行数据陈旧、IA 另有同名同经验或换了 resref 的怪时的补丁层修正。
+// ============================================================================
+
+DEFINE_ACTION_FUNCTION gs_bestiary_override_row
+	STR_VAR cre = "" fallback_cre = "" label = ""
+BEGIN
+	OUTER_SPRINT gs_bstr_cre ~%cre%~
+	OUTER_SPRINT gs_bstr_fb ~%fallback_cre%~
+	ACTION_IF FILE_EXISTS_IN_GAME ~%gs_bstr_cre%.cre~ BEGIN
+		COPY_EXISTING ~%gs_bstr_cre%.cre~ ~override~
+			READ_ASCII  0x04 gs_bstr_ver (4)
+			READ_LONG   0x08 gs_bstr_nameref
+			READ_LONG   0x14 gs_bstr_xp
+			READ_SHORT  0x26 gs_bstr_hp
+			READ_SSHORT 0x48 gs_bstr_ac
+			READ_SBYTE  0x52 gs_bstr_thc
+			READ_BYTE   0x53 gs_bstr_apr
+			READ_BYTE   0x234 gs_bstr_lvl
+			READ_BYTE   0x238 gs_bstr_str
+			READ_BYTE   0x23a gs_bstr_int
+			READ_BYTE   0x23b gs_bstr_wis
+			READ_BYTE   0x23c gs_bstr_dex
+			READ_BYTE   0x23d gs_bstr_con
+			READ_BYTE   0x23e gs_bstr_cha
+			READ_BYTE   0x54 gs_bstr_sdea
+			READ_BYTE   0x55 gs_bstr_swan
+			READ_BYTE   0x56 gs_bstr_spol
+			READ_BYTE   0x57 gs_bstr_sbre
+			READ_BYTE   0x58 gs_bstr_sspe
+			READ_SBYTE  0x59 gs_bstr_fir
+			READ_SBYTE  0x5a gs_bstr_col
+			READ_SBYTE  0x5b gs_bstr_ele
+			READ_SBYTE  0x5c gs_bstr_aci
+			READ_SBYTE  0x5d gs_bstr_mag
+			READ_SBYTE  0x5e gs_bstr_mfi
+			READ_SBYTE  0x5f gs_bstr_mco
+			READ_SBYTE  0x60 gs_bstr_sla
+			READ_SBYTE  0x61 gs_bstr_cru
+			READ_SBYTE  0x62 gs_bstr_pie
+			READ_SBYTE  0x63 gs_bstr_mis
+			SET gs_bstr_alg = 1106
+			PATCH_IF ("%gs_bstr_ver%" STRING_EQUAL_CASE "V9.0") BEGIN
+				READ_BYTE 0x2e3 gs_bstr_alg
+			END ELSE BEGIN
+				READ_BYTE 0x27b gs_bstr_alg
+			END
+			PATCH_IF (gs_bstr_alg = 17) BEGIN SET gs_bstr_alg = 1102 END
+			PATCH_IF (gs_bstr_alg = 18) BEGIN SET gs_bstr_alg = 1104 END
+			PATCH_IF (gs_bstr_alg = 19) BEGIN SET gs_bstr_alg = 1103 END
+			PATCH_IF (gs_bstr_alg = 33) BEGIN SET gs_bstr_alg = 1105 END
+			PATCH_IF (gs_bstr_alg = 34) BEGIN SET gs_bstr_alg = 1106 END
+			PATCH_IF (gs_bstr_alg = 35) BEGIN SET gs_bstr_alg = 1107 END
+			PATCH_IF (gs_bstr_alg = 49) BEGIN SET gs_bstr_alg = 1108 END
+			PATCH_IF (gs_bstr_alg = 50) BEGIN SET gs_bstr_alg = 1109 END
+			PATCH_IF (gs_bstr_alg = 51) BEGIN SET gs_bstr_alg = 1110 END
+			// CRE 的阵营字节为 0/NONE 或未知值时退回绝对中立 1106，避免图鉴取 TLK[0] 显示 <NO TEXT>
+			PATCH_IF (gs_bstr_alg < 1102) OR (gs_bstr_alg > 1110) BEGIN SET gs_bstr_alg = 1106 END
+			BUT_ONLY
+		OUTER_TEXT_SPRINT gs_bstr_line ~do local _gsb_found=false; for _gsb_i=1,gsia_orig_n do local b=rgBeasts2[_gsb_i]; if b and b.name==%gs_bstr_nameref% then _gsb_found=true; if %gs_bstr_xp% > 0 then b.xp=%gs_bstr_xp% end;b.lvl=%gs_bstr_lvl%;b.hp=%gs_bstr_hp%;b.ac=%gs_bstr_ac%;b.thc=%gs_bstr_thc%;b.apr=%gs_bstr_apr%;b.alg=%gs_bstr_alg%;b.abi={str=%gs_bstr_str%,dex=%gs_bstr_dex%,con=%gs_bstr_con%,int=%gs_bstr_int%,wis=%gs_bstr_wis%,cha=%gs_bstr_cha%};b.res={fir=%gs_bstr_fir%,col=%gs_bstr_col%,ele=%gs_bstr_ele%,aci=%gs_bstr_aci%,mag=%gs_bstr_mag%,mfi=%gs_bstr_mfi%,mco=%gs_bstr_mco%,mis=%gs_bstr_mis%,sla=%gs_bstr_sla%,pie=%gs_bstr_pie%,cru=%gs_bstr_cru%};b.sav={dea=%gs_bstr_sdea%,bre=%gs_bstr_sbre%,wan=%gs_bstr_swan%,spe=%gs_bstr_sspe%,pol=%gs_bstr_spol%} end end; if not _gsb_found then for _gsb_i=1,gsia_orig_n do local b=rgBeasts2[_gsb_i]; if b and b.cre=='%gs_bstr_fb%' then if %gs_bstr_xp% > 0 then b.xp=%gs_bstr_xp% end;b.lvl=%gs_bstr_lvl%;b.hp=%gs_bstr_hp%;b.ac=%gs_bstr_ac%;b.thc=%gs_bstr_thc%;b.apr=%gs_bstr_apr%;b.alg=%gs_bstr_alg%;b.abi={str=%gs_bstr_str%,dex=%gs_bstr_dex%,con=%gs_bstr_con%,int=%gs_bstr_int%,wis=%gs_bstr_wis%,cha=%gs_bstr_cha%};b.res={fir=%gs_bstr_fir%,col=%gs_bstr_col%,ele=%gs_bstr_ele%,aci=%gs_bstr_aci%,mag=%gs_bstr_mag%,mfi=%gs_bstr_mfi%,mco=%gs_bstr_mco%,mis=%gs_bstr_mis%,sla=%gs_bstr_sla%,pie=%gs_bstr_pie%,cru=%gs_bstr_cru%};b.sav={dea=%gs_bstr_sdea%,bre=%gs_bstr_sbre%,wan=%gs_bstr_swan%,spe=%gs_bstr_sspe%,pol=%gs_bstr_spol%} end end end end--%label% [gs_bestiary]~
+		APPEND ~M_RGBST1.lua~ ~%gs_bstr_line%~ KEEP_CRLF
+		PRINT ~[gsConfigIA] 图鉴数据：%label% 改用 %gs_bstr_cre% 的数值~
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] 图鉴数据：跳过 %label%（找不到 %gs_bstr_cre%.cre）~
+	END
+END

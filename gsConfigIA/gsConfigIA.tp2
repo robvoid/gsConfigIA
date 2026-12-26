@@ -9,9 +9,12 @@
 //       只跑新增单元。这样新补丁不会重装旧组件、不会牵动玩家后装的其它 mod。
 //
 // 安装状态记在 _gsmods_external/gsConfigIA_markers/ 的标记文件里。
-// 组件照常进 weidu.log：重装时 WeiDU 先卸载旧的（回滚上一次的改动；标记文件本身
-// 也是 COPY 产物，会被一起删掉），AT_UNINSTALL 再兜底清一遍，于是重装总是从
-// 干净基线全量重跑。这样单元不必自己保证幂等（"加装备"类改动不会一次叠一套）。
+// 组件照常进 weidu.log：标记文件是 COPY 产物，WeiDU 会把它记在所属组件的
+// UNINSTALL.<组件号> 清单里；卸载某个组件时只回滚/删除它自己改过和写过的文件
+// （含它装的 marker），其它组件装的 marker 原样保留。因此卸载/重装某个组件只
+// 影响它当初跑过的单元，不会连带冲掉别的组件的 marker，单元也不必自己保证幂等。
+// 注意：升级组件不要挂 AT_UNINSTALL 做 upgrade.*.mrk 通配清理（会误删旧组件的
+// marker）；只有 base 的 AT_UNINSTALL（只删 base.mrk）保留。
 // ============================================================================
 
 // 备份也放到 mod 目录之外：玩家覆盖 mod 文件夹升级时不会连历史备份一起带进来
@@ -33,6 +36,8 @@ ALWAYS
   INCLUDE ~%mod_root%/lib/_core.tph~
   // NPC 定制工具函数（gs_npc_*）：base 与增量升级单元（u006 克拉拉 ToB 变体）共用
   INCLUDE ~%mod_root%/lib/c_npcs.tph~
+  // 图鉴工具函数（gs_bestiary_*）：base 与增量升级单元（u007 图鉴数据修正）共用
+  INCLUDE ~%mod_root%/lib/c_bestiary.tph~
   INCLUDE ~%mod_root%/components/base.tpa~
   INCLUDE ~%mod_root%/components/upgrade.tpa~
 END
@@ -69,8 +74,9 @@ REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
 
 LAF gs_upgrade_install END
 
-// 同上：清掉全部 upgrade.*.mrk，重装后所有单元重新应用
-AT_UNINSTALL ~%MOD_FOLDER%\lib\markers_uninstall.bat upgrade~
+// 不挂 AT_UNINSTALL：marker 是 COPY 产物，WeiDU 在 UNINSTALL.<组件号> 里逐组件
+// 记着，卸载时只删本组件写出的 marker；这里若通配清 upgrade.*.mrk 会把其它
+// 组件装的 marker 一起冲掉，导致下次安装把旧单元在已改过的文件上重跑一遍。
 
 // ----------------------------------------------------------------------------
 // 组件 3（#2）：增量升级补丁组件（u003_20261222 批次，2026-12-23 追加）
@@ -82,8 +88,6 @@ REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
 
 LAF gs_upgrade_install END
 
-AT_UNINSTALL ~%MOD_FOLDER%\lib\markers_uninstall.bat upgrade~
-
 // ----------------------------------------------------------------------------
 // 组件 4（#3）：增量升级补丁组件（u004_20261223 批次，2026-12-23 追加）
 // u003 发布后补的 BSME 鼠标点击修复；装过旧补丁的机器跳过 u003、只跑 u004，
@@ -93,8 +97,6 @@ BEGIN @4
 REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
 
 LAF gs_upgrade_install END
-
-AT_UNINSTALL ~%MOD_FOLDER%\lib\markers_uninstall.bat upgrade~
 
 // ----------------------------------------------------------------------------
 // 组件 5（#4）：增量升级补丁组件（u005_20261223 批次，2026-12-23 追加）
@@ -106,8 +108,6 @@ REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
 
 LAF gs_upgrade_install END
 
-AT_UNINSTALL ~%MOD_FOLDER%\lib\markers_uninstall.bat upgrade~
-
 // ----------------------------------------------------------------------------
 // 组件 6（#5）：增量升级补丁组件（u006_20261224 批次，2026-12-24 追加）
 // 修复「高级人工智能」脚本映射（IA 把 partyai.2da 默认单元格改成 DEFAULT 导致解析失败）。
@@ -118,8 +118,6 @@ REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
 
 LAF gs_upgrade_install END
 
-AT_UNINSTALL ~%MOD_FOLDER%\lib\markers_uninstall.bat upgrade~
-
 // ----------------------------------------------------------------------------
 // 组件 7（#6）：增量升级补丁组件（u007_20261225 批次，2026-12-25 追加）
 // 给 InfinityUI 的 ITEM_DESCRIPTION descPicture 标签加 nil 保护（避空指针崩溃）。
@@ -129,5 +127,3 @@ BEGIN @7
 REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
 
 LAF gs_upgrade_install END
-
-AT_UNINSTALL ~%MOD_FOLDER%\lib\markers_uninstall.bat upgrade~
