@@ -138,3 +138,14 @@ BEGIN @8
 REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
 
 LAF gs_upgrade_install END
+
+// ----------------------------------------------------------------------------
+// 组件 9（#8）：增量升级补丁组件（u009_20261227 批次，2026-12-27 追加）
+// 修复盲眼邪教（BeholderPlot）神殿联系人（BHARVAL / BHNALLA）在 cdtweaks 全职业据点后
+// 神殿内重放街头状态、反复 EscapeAreaMove 而接不到任务（补回 AR0900 区域限制）。
+// build_patch.py 取最后一个 BEGIN 的 0 基编号作为目标编号。
+// ----------------------------------------------------------------------------
+BEGIN @9
+REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
+
+LAF gs_upgrade_install END

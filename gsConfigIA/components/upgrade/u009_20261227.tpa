@@ -1,0 +1,44 @@
+// ============================================================================
+// u009_20261227：盲眼邪教（BeholderPlot）神殿联系人卡对话修复
+// ----------------------------------------------------------------------------
+//   - u009_20261227_beholderplot_temple_contact_area_guard：
+//     cdtweaks #1160（Multiple Strongholds 无限制）的 stronghold_temples.d 把
+//     BHARVAL.DLG / BHNALLA.DLG 的 state 0（街头初遇）顶层触发器改成只有
+//     NumTimesTalkedTo(0) + Global("BeholderPlot","GLOBAL",0)，删掉了
+//     AreaCheck("AR0900")（BHARVAL 还少了 Global("CDSpawnArval","GLOBAL",0)）。
+//     街头联系人由 SHOUTINV.BCS 用 StartDialogueNoSet 强制搭话，NumTimesTalkedTo
+//     不自增；走到神殿（AR0902/AR0904）后仍命中街头状态链，响应的
+//     EscapeAreaMove("AR0902",577,650,14) 会原地重跑，阿瓦尔反复“说完就走、
+//     原位重现”，永远进不了神殿正常招呼状态，BeholderPlot 任务接不到。
+//     做法：用 dlg/u009_beholderplot_temple.d 把被 cdtweaks 改写的触发器补回
+//     AreaCheck("AR0900")（BHARVAL 另补 Global("CDSpawnArval","GLOBAL",0)），
+//     保留无职业限制以兼容全职业据点。只匹配 cdtweaks 改过的那段文本；原版
+//     触发（含 AreaCheck）不会被动。
+// ============================================================================
+
+DEFINE_ACTION_FUNCTION u009_20261227_beholderplot_temple_contact_area_guard BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~BHARVAL.DLG~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~BHNALLA.DLG~ BEGIN
+			ACTION_IF (FILE_CONTAINS_EVALUATED (~BHARVAL.DLG~ ~AR0900~)) AND (FILE_CONTAINS_EVALUATED (~BHNALLA.DLG~ ~AR0900~)) BEGIN
+				PRINT ~[gsConfigIA] u009_20261227/盲眼邪教神殿联系人：BHARVAL.DLG 与 BHNALLA.DLG 已含 AR0900 区域限制，跳过~
+			END ELSE BEGIN
+				PRINT ~[gsConfigIA] u009_20261227/盲眼邪教神殿联系人：为 BHARVAL/BHNALLA 街头初遇状态补回 AR0900 区域限制（避免神殿内重放 EscapeAreaMove）~
+				COMPILE EVALUATE_BUFFER ~%mod_root%/dlg/u009_beholderplot_temple.d~
+				ACTION_IF NOT FILE_CONTAINS_EVALUATED (~BHARVAL.DLG~ ~AR0900~) BEGIN
+					PRINT ~[gsConfigIA] u009_20261227/盲眼邪教神殿联系人：警告：BHARVAL.DLG 未出现 AR0900（触发器不是 cdtweaks 改后的形态？）~
+				END
+				ACTION_IF NOT FILE_CONTAINS_EVALUATED (~BHNALLA.DLG~ ~AR0900~) BEGIN
+					PRINT ~[gsConfigIA] u009_20261227/盲眼邪教神殿联系人：警告：BHNALLA.DLG 未出现 AR0900（触发器不是 cdtweaks 改后的形态？）~
+				END
+			END
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u009_20261227/盲眼邪教神殿联系人：找不到 BHNALLA.DLG，跳过~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u009_20261227/盲眼邪教神殿联系人：找不到 BHARVAL.DLG，跳过~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u009_20261227 BEGIN
+	LAF u009_20261227_beholderplot_temple_contact_area_guard END
+END

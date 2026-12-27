@@ -576,6 +576,21 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   打开的 `rgCharTable` 缓存；标记 `gs_u008_fastload_always_rebuild`，需已有 u007 的
   `gs_u007_fastload_cache`；详见 [ui-mods.md](ui-mods.md) §2.6。
 
+- **盲眼邪教神殿联系人区域限制修复（2026-12-27 `u009_20261227_beholderplot_temple_contact_area_guard`）**：
+  cdtweaks #1160（Multiple Strongholds 无限制）的 `stronghold_temples.d` 把
+  `BHARVAL.DLG` / `BHNALLA.DLG` 的 state 0（街头初遇）顶层触发器替换成只剩
+  `NumTimesTalkedTo(0)` + `Global("BeholderPlot","GLOBAL",0)`，删掉了 `AreaCheck("AR0900")`
+  （BHARVAL 还少了 `Global("CDSpawnArval","GLOBAL",0)`）。街头联系人由 `SHOUTINV.BCS`
+  用 `StartDialogueNoSet` 强制搭话，`NumTimesTalkedTo` 不会自增；走到神殿（AR0902 / AR0904）
+  后仍会命中街头状态链，响应动作再次执行 `EscapeAreaMove("AR0902",577,650,14)`（BHARVAL
+  原地传送回 577,650 / MoveBetweenAreas），反复“说完就走、原位重现”，永远进不了神殿正常
+  招呼状态，BeholderPlot 任务接不到。u009 用 `dlg/u009_beholderplot_temple.d` 的
+  `REPLACE_TRIGGER_TEXT` 只匹配 cdtweaks 改后的触发文本，补回 `AreaCheck("AR0900")`
+  与 `CDSpawnArval=0`（保留无职业限制）；原版触发（含 AreaCheck）不动。已安装检查
+  `AR0900` 是否在两个 DLG 中存在（幂等跳过）；沙箱（cdtweaks 改后的真实 DLG 起点）
+  安装两次（首次安装 + 重装回滚重跑）均 `SUCCESSFULLY INSTALLED`、无警告，DLG 顶层
+  触发恢复正确；未进游戏实测。
+
 - **任务硬限时放宽（2026-12-27 `u008_20261227_timer_*`）**：只放宽超时会失败 / 离队的硬限时，
   任务起始 / 阶段触发、据点后续等待、催促对话与恋爱计时均不改。四个子函数分别处理：
   `timer_npc_personal`（`MAZZYJ.DLG` `PalaDead` 2 倍、`GERHAR.DLG` `JaellaDead` 10→20 天）、
