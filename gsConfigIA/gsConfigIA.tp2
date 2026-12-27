@@ -127,3 +127,14 @@ BEGIN @7
 REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
 
 LAF gs_upgrade_install END
+
+// ----------------------------------------------------------------------------
+// 组件 8（#7）：增量升级补丁组件（u008_20261227 批次，2026-12-27 追加）
+// 修复 InfinityUI 加速物品栏缓存显示旧数据（每次打开物品栏都重建全队 characters）；
+// 放宽任务硬限时（PalaDead / JaellaDead / 埋藏的野心 / Sibel / Nalia 城堡 KeepImportant2/3）。
+// build_patch.py 取最后一个 BEGIN 的 0 基编号作为目标编号。
+// ----------------------------------------------------------------------------
+BEGIN @8
+REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
+
+LAF gs_upgrade_install END

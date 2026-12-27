@@ -568,6 +568,23 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   `rgCharNames ~= rgCharInvNames` 变化时重建，标记 `gs_u007_fastload_cache`；详见
   [ui-mods.md](ui-mods.md) §2.4。
 
+- **InfinityUI 物品栏缓存安全化（2026-12-27 `u008_20261227_infinityui_fastload_always_rebuild`）**：
+  u007 的名单签名缓存只在「队员名单/顺序变化」时重建，读档、拿取物品、换装后
+  `characters[]` 仍是旧快照，可能显示幽灵图标、点不中、图标与实物错配。u008 把
+  `INVENTORY.onOpen` 的缓存门（u007 的名单签名条件，兼容旧版 u008 的名单+读档脏标志条件）
+  替换成恒真，每次打开物品栏都执行 `rgUpdateSlots()` 重建全队 `characters[]`，不再复用跨次
+  打开的 `rgCharTable` 缓存；标记 `gs_u008_fastload_always_rebuild`，需已有 u007 的
+  `gs_u007_fastload_cache`；详见 [ui-mods.md](ui-mods.md) §2.6。
+
+- **任务硬限时放宽（2026-12-27 `u008_20261227_timer_*`）**：只放宽超时会失败 / 离队的硬限时，
+  任务起始 / 阶段触发、据点后续等待、催促对话与恋爱计时均不改。四个子函数分别处理：
+  `timer_npc_personal`（`MAZZYJ.DLG` `PalaDead` 2 倍、`GERHAR.DLG` `JaellaDead` 10→20 天）、
+  `timer_buried_ambitions`（`IADRUME2.DLG` 7→21 天、`CECHALLE.DLG` 3→14 天、`AR1700.BCS` 2→14 天）、
+  `timer_sibel_leather`（`S!SIBELB.DLG` `IaSLeatherTimer` 4→14 天、宽限 2→7 天，6 秒用法不动）、
+  `timer_nalia_keep`（`KPRUNN01.DLG` `KeepImportant2/3` 7→14 天，`KeepImportant` 保持 7 天）。
+  全部走 `COPY_EXISTING ... DECOMPILE_AND_PATCH`，兼容 `gtimes.ids` 符号与等价数字，并逐项计数自检；
+  详见 [quest-timers.md](quest-timers.md)。
+
 - **InfinityUI 物品栏每帧渲染优化（2026-12-25 `u007_20261225_infinityui_inv_frame_perf`）**：
   在顶层 Lua 块末尾覆盖热点函数：ITM 元数据按 resref 缓存（weight/type/appearance/twoHanded）、
   `rgInvGetAnimationSymbol` 缓存、`rgInvGetSelectedCharacterData` 在非 `RgInvPaperdolls == 1` 时

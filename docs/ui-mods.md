@@ -8,7 +8,7 @@
 | mod | 修改概要 | 来源单元 | 详情 |
 |---|---|---|---|
 | **Bubb's Spell Menu Extended（BSME）** | 法术格 F1–F11 快捷键与游戏内绑定、快捷键标签点击修复、文本宽度计算缓存、选项齿轮按钮定位、法术列表按队员缓存 | `u003_20261222`、`u004_20261223`、`u005_20261223` | 本文件 §1 |
-| **InfinityUI** | 雷达 / PC 效果组件每帧回调节流（每 5 帧一次）；角色脚本页「高级人工智能」完成按钮修复；「高级人工智能」脚本映射修复（partyai.2da）；物品描述窗 `descPicture` 空值保护；物品栏加速缓存命中修正（去掉战斗日志行数门槛）；物品栏每帧优化（ITM 元数据缓存 / 纸娃娃快路径 / 灰显 strRef 集合 / 负重直读） | `u003_20261222`、`u005_20261223`、`u006_20261224`、`u007_20261225` | [stutter-troubleshooting.md](stutter-troubleshooting.md) §7、本文件 §2 |
+| **InfinityUI** | 雷达 / PC 效果组件每帧回调节流（每 5 帧一次）；角色脚本页「高级人工智能」完成按钮修复；「高级人工智能」脚本映射修复（partyai.2da）；物品描述窗 `descPicture` 空值保护；物品栏加速缓存命中修正（去掉战斗日志行数门槛）；物品栏每帧优化（ITM 元数据缓存 / 纸娃娃快路径 / 灰显 strRef 集合 / 负重直读）；物品栏缓存安全化（每次打开重建全队 `characters[]`） | `u003_20261222`、`u005_20261223`、`u006_20261224`、`u007_20261225`、`u008_20261227` | [stutter-troubleshooting.md](stutter-troubleshooting.md) §7、本文件 §2 |
 
 ---
 
@@ -122,3 +122,15 @@
 - **标记与自检**：`gs_u007_inv_frame_perf`；`UI.MENU` 已含标记时跳过；计数 `guard=1`、`rgInvGetItemMeta=5`、`stage=0`、`g0=1`、`g1=1`、`gn=6`，不符时 `PATCH_WARN`；未装 InfinityUI 或找不到目标函数时跳过。
 - **验证**：WeiDU 25100 沙箱（bgt 实际 `override/UI.MENU` + 空 `my__RDR.lua`，base 与 u001–u006 marker 齐全）安装组件 7：`SUCCESSFULLY INSTALLED`，u007 无警告；与 bgt diff 为 `descPicture` / fastload 2 处 / 顶层 Lua 覆盖块 252 行 / 8 处 `enabled` 条件改写；`luac52 -p` 顶层块语法通过；离线 Lua stub 测试（Lua 5.2.4 与 LuaJIT 5.1）验证重量/类型/外观/双手缓存只 Demand 一次、快路径不调 `SetArea`、strRef 集合灰显与负重直读；重装一遍 `UI.MENU` 哈希一致（u007 无警告）。
 - **待实机确认**：`RgInvPaperdolls == 0` 时被禁用的纸娃娃 label 是否确实不求值其 `frame/sequence/bam lua`（快路径已填安全默认值，仍需进游戏确认无报错/显示正常）；状态 strRef 与当前引擎/语言一致；负重与纸娃娃显示与改动前一致。
+
+### 2.6 物品栏缓存安全化（`u008_20261227_infinityui_fastload_always_rebuild`）
+
+- **问题**：u007 把 `INVENTORY.onOpen` 的缓存命中改为只看 `rgCharNames ~= rgCharInvNames`（去掉 `rgEmptyLog` 门槛）；整合包预设 `RgInvPartyFastLoad=1`。缓存只按队员名单/顺序签名判断，读档、拿取物品、换装、切人后 `characters[]` 仍是旧快照，名单没变就命中缓存、跳过 `rgUpdateSlots()`（不再对 0..5 号队员逐个 `Infinity_OnPortraitLClick` + `Infinity_UpdateLuaStats`），于是出现幽灵图标、点不中、图标与实物错配（“幻影”物品）；属 UI 假象，不是存档数据丢失。
+- **修法**：把 `INVENTORY.onOpen` 的缓存门（u007 的名单签名条件，兼容旧版 u008 的名单签名 + `gsInvPartyCacheDirty` 条件）替换成 `if true then`，每次打开物品栏都执行 `rgUpdateSlots()` 重建全队 `characters[]`，不再复用跨次打开的 `rgCharTable` 缓存（等价于 `RgInvPartyFastLoad=0` 的刷新行为，不再靠读档回调/名单签名猜测数据是否变化）。旧版 u008 若已留下 `EEex_GameState_AddDestroyedListener` 注册代码，不影响行为。
+- **标记与自检**：标记注释 `gs_u008_fastload_always_rebuild`；已含标记时跳过；需 `UI.MENU` 已含 u007 的 `gs_u007_fastload_cache` 才处理；替换后计数 `guard=1`、`oldcond=0`（旧签名条件已消失），不符 `PATCH_WARN`；未装 InfinityUI 跳过。
+- **验证**：沙箱（u007 后的 `UI.MENU` 与旧版 u008 `UI.MENU` 两种起点）安装成功，替换计数 `guard=1`/`oldcond=0` 通过；Lua 5.2.4 与 LuaJIT 2.1 桩函数测试通过——每次打开物品栏都执行 `rgUpdateSlots()`（读档/拿取/换装/切人后不再命中旧缓存）；未进游戏实测。
+- **当前取舍（2026-12-27）**：`RgInvPartyFastLoad=1` 暂时失去跨次打开的提速，刷新行为等同于 `RgInvPartyFastLoad=0`。原因：缓存命中时跳过的 `rgUpdateSlots()` 实质是把 0..5 号队员的 `characters[]` 快照从引擎同步到 Lua；而拿取、换装、使用物品、交给队友、商店购买等操作在 UI 层没有可靠且轻量的变化通知，只比较「队员名单/顺序」无法判断内容是否已变。u007 的每帧渲染优化（ITM 元数据缓存、纸娃娃快路径、灰显 strRef 集合、负重直读）仍保留，不受影响。
+- **后续可考虑的提速方向（暂不做，等有可靠信号再评估）**：
+  1. 挂接引擎的库存 / 装备变更事件或函数钩子，发生变化时才置脏，而不是仅靠名单签名或读档回调；
+  2. 只在「单角色模式」复用缓存（当前角色在 `INVENTORY.onOpen` 已由 `Infinity_ActivateInventory()` 刷新，但需先确认队伍面板 / 切人 / 换装等路径不会读到旧表）；
+  3. 每次关闭物品栏时强制置脏（只能减少同一次打开期间外的刷新，实际收益接近每次重建，且仍需靠引擎/操作通知区分变化）。

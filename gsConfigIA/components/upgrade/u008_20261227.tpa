@@ -1,0 +1,245 @@
+// ============================================================================
+// u008_20261227：InfinityUI 物品栏缓存安全化（每次打开重建）+ 任务限时放宽
+// ----------------------------------------------------------------------------
+//   - u008_20261227_infinityui_fastload_always_rebuild：修复 u007_20261225 的
+//     gs_u007_fastload_cache「只按队员名单/顺序签名决定是否重建」的缓存边界：
+//     读档、拿取物品、换装、切人后 characters[] 仍是旧快照，而名单未变就命中缓存、
+//     跳过 rgUpdateSlots()，导致物品栏出现幽灵图标、点不中、图标与实物错配。
+//     做法：把 INVENTORY.onOpen 的缓存门（u007 的名单签名条件，或旧版 u008 的
+//     名单签名+读档脏标志条件）替换成恒真，每次打开物品栏都执行 rgUpdateSlots()
+//     重建全队 characters[]（与 RgInvPartyFastLoad=0 时行为一致），不再复用跨次
+//     打开的 rgCharTable 缓存。旧版 u008 留下的读档监听代码不影响行为。
+//     标记 gs_u008_fastload_always_rebuild；已含标记时跳过；没有 u007 缓存补丁时跳过。
+//   - u008_20261227_timer_npc_personal：放宽 NPC 个人任务的硬限时：
+//     Mazzy 救 Pala（PalaDead）200000→400000（2 倍）；Jan 任务（JaellaDead）
+//     10 天→20 天（TEN_DAYS/72000→144000）。
+//   - u008_20261227_timer_buried_ambitions：放宽 IA《埋藏的野心》的失败计时：
+//     IADruidMeetVerthanTimer 7→21 天（SEVEN_DAYS/50400→151200）；
+//     IADruidMeetDramTimer 3→14 天（THREE_DAYS/21600→100800）；
+//     IaHelterStepsTimer 2→14 天（TWO_DAYS/14400→100800）。
+//   - u008_20261227_timer_sibel_leather：Sibel 任务线 IaSLeatherTimer：
+//     首次 4→14 天（FOUR_DAYS/28800→100800）、宽限 2→7 天（TWO_DAYS/14400→50400）；
+//     不改 S!sibel.baf / leat1.d 里同名的 6 秒用法。
+//   - u008_20261227_timer_nalia_keep：Nalia 城堡（德阿尼斯堡）KeepImportant2、
+//     KeepImportant3 的失守计时 7→14 天（SEVEN_DAYS/50400→100800）；
+//     KeepImportant（非失守锁城外）保持 7 天不改。
+//     详细口径见 docs/quest-timers.md。
+// ============================================================================
+
+DEFINE_ACTION_FUNCTION u008_20261227_infinityui_fastload_always_rebuild BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~my__RDR.lua~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~UI.MENU~ BEGIN
+			ACTION_IF FILE_CONTAINS_EVALUATED (~UI.MENU~ ~gs_u008_fastload_always_rebuild~) BEGIN
+				PRINT ~[gsConfigIA] u008_20261227/InfinityUI物品栏缓存安全化：override/UI.MENU 已含每次打开重建补丁，跳过~
+			END ELSE BEGIN
+				ACTION_IF FILE_CONTAINS_EVALUATED (~UI.MENU~ ~gs_u007_fastload_cache~) THEN BEGIN
+					PRINT ~[gsConfigIA] u008_20261227/InfinityUI物品栏缓存安全化：每次打开物品栏都执行 rgUpdateSlots() 重建全队 characters[]（不再复用旧缓存）~
+					COPY_EXISTING ~UI.MENU~ ~override~
+						REPLACE_TEXTUALLY EXACT_MATCH "if rgCharNames ~= rgCharInvNames then -- gsConfigIA u007 gs_u007_fastload_cache: hit keyed by party roster/order signature only" "if true then -- gsConfigIA u008 gs_u008_fastload_always_rebuild: rebuild all party character tables on every inventory open"
+						REPLACE_TEXTUALLY EXACT_MATCH "if rgCharNames ~= rgCharInvNames or gsInvPartyCacheDirty == true then -- gsConfigIA u008 gs_u008_fastload_load_reset: rebuild after save load" "if true then -- gsConfigIA u008 gs_u008_fastload_always_rebuild: rebuild all party character tables on every inventory open"
+						COUNT_REGEXP_INSTANCES ~gs_u008_fastload_always_rebuild~ gs_u008_flr_guard
+						COUNT_REGEXP_INSTANCES "rgCharNames ~= rgCharInvNames" gs_u008_flr_oldcond
+						PATCH_IF (gs_u008_flr_guard != 1) OR (gs_u008_flr_oldcond != 0) BEGIN
+							PATCH_WARN ~[gsConfigIA] u008_20261227/InfinityUI物品栏缓存安全化：UI.MENU 替换计数 guard=%gs_u008_flr_guard%（预期 1） oldcond=%gs_u008_flr_oldcond%（预期 0）~
+						END
+				END ELSE BEGIN
+					PRINT ~[gsConfigIA] u008_20261227/InfinityUI物品栏缓存安全化：警告：UI.MENU 不含 u007 fastload 缓存补丁（gs_u007_fastload_cache），跳过~
+				END
+			END
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u008_20261227/InfinityUI物品栏缓存安全化：找不到 UI.MENU（InfinityUI 安装不完整？），跳过~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u008_20261227/InfinityUI物品栏缓存安全化：未安装 InfinityUI（找不到 my__RDR.lua），跳过~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u008_20261227_timer_npc_personal BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~MAZZYJ.DLG~ BEGIN
+		ACTION_IF FILE_CONTAINS_EVALUATED (~MAZZYJ.DLG~ ~PalaDead~) BEGIN
+			PRINT ~[gsConfigIA] u008_20261227/任务限时放宽：Mazzy 个人任务 PalaDead 200000 → 400000（2 倍）~
+			COPY_EXISTING ~MAZZYJ.DLG~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("PalaDead","GLOBAL",200000)~ gs_u008_qt_pala_old
+					PATCH_IF (gs_u008_qt_pala_old > 0) BEGIN
+						REPLACE_TEXTUALLY ~SetGlobalTimer("PalaDead","GLOBAL",200000)~ ~SetGlobalTimer("PalaDead","GLOBAL",400000)~
+					END
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("PalaDead","GLOBAL",400000)~ gs_u008_qt_pala_new
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("PalaDead","GLOBAL",200000)~ gs_u008_qt_pala_left
+					PATCH_IF (gs_u008_qt_pala_new != 1) OR (gs_u008_qt_pala_left != 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] u008_20261227/任务限时放宽：PalaDead 替换计数 new=%gs_u008_qt_pala_new%（预期 1） old=%gs_u008_qt_pala_left%（预期 0）~
+					END
+				END
+				BUT_ONLY_IF_IT_CHANGES
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u008_20261227/任务限时放宽：MAZZYJ.DLG 找不到 PalaDead，跳过~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u008_20261227/任务限时放宽：找不到 MAZZYJ.DLG，跳过 PalaDead~
+	END
+
+	ACTION_IF FILE_EXISTS_IN_GAME ~GERHAR.DLG~ BEGIN
+		ACTION_IF FILE_CONTAINS_EVALUATED (~GERHAR.DLG~ ~JaellaDead~) BEGIN
+			PRINT ~[gsConfigIA] u008_20261227/任务限时放宽：Jan 个人任务 JaellaDead 10 天 → 20 天（144000）~
+			COPY_EXISTING ~GERHAR.DLG~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("JaellaDead","GLOBAL",\(TEN_DAYS\|72000\))~ gs_u008_qt_jaella_old
+					PATCH_IF (gs_u008_qt_jaella_old > 0) BEGIN
+						REPLACE_TEXTUALLY ~SetGlobalTimer("JaellaDead","GLOBAL",\(TEN_DAYS\|72000\))~ ~SetGlobalTimer("JaellaDead","GLOBAL",144000)~
+					END
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("JaellaDead","GLOBAL",\(TWENTY_DAYS\|144000\))~ gs_u008_qt_jaella_new
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("JaellaDead","GLOBAL",\(TEN_DAYS\|72000\))~ gs_u008_qt_jaella_left
+					PATCH_IF (gs_u008_qt_jaella_new != 4) OR (gs_u008_qt_jaella_left != 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] u008_20261227/任务限时放宽：JaellaDead 替换计数 new=%gs_u008_qt_jaella_new%（预期 4） old=%gs_u008_qt_jaella_left%（预期 0）~
+					END
+				END
+				BUT_ONLY_IF_IT_CHANGES
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u008_20261227/任务限时放宽：GERHAR.DLG 找不到 JaellaDead，跳过~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u008_20261227/任务限时放宽：找不到 GERHAR.DLG，跳过 JaellaDead~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u008_20261227_timer_buried_ambitions BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~IADRUME2.DLG~ BEGIN
+		ACTION_IF FILE_CONTAINS_EVALUATED (~IADRUME2.DLG~ ~IADruidMeetVerthanTimer~) BEGIN
+			PRINT ~[gsConfigIA] u008_20261227/任务限时放宽：埋藏的野心 IADruidMeetVerthanTimer 7 天 → 21 天（151200）~
+			COPY_EXISTING ~IADRUME2.DLG~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("IADruidMeetVerthanTimer","GLOBAL",\(SEVEN_DAYS\|50400\))~ gs_u008_qt_dq_verthan_old
+					PATCH_IF (gs_u008_qt_dq_verthan_old > 0) BEGIN
+						REPLACE_TEXTUALLY ~SetGlobalTimer("IADruidMeetVerthanTimer","GLOBAL",\(SEVEN_DAYS\|50400\))~ ~SetGlobalTimer("IADruidMeetVerthanTimer","GLOBAL",151200)~
+					END
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("IADruidMeetVerthanTimer","GLOBAL",151200)~ gs_u008_qt_dq_verthan_new
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("IADruidMeetVerthanTimer","GLOBAL",\(SEVEN_DAYS\|50400\))~ gs_u008_qt_dq_verthan_left
+					PATCH_IF (gs_u008_qt_dq_verthan_new != 1) OR (gs_u008_qt_dq_verthan_left != 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] u008_20261227/任务限时放宽：IADruidMeetVerthanTimer 替换计数 new=%gs_u008_qt_dq_verthan_new%（预期 1） old=%gs_u008_qt_dq_verthan_left%（预期 0）~
+					END
+				END
+				BUT_ONLY_IF_IT_CHANGES
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u008_20261227/任务限时放宽：IADRUME2.DLG 找不到 IADruidMeetVerthanTimer（未装 IA 埋藏的野心？），跳过~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u008_20261227/任务限时放宽：找不到 IADRUME2.DLG，跳过 IADruidMeetVerthanTimer~
+	END
+
+	ACTION_IF FILE_EXISTS_IN_GAME ~CECHALLE.DLG~ BEGIN
+		ACTION_IF FILE_CONTAINS_EVALUATED (~CECHALLE.DLG~ ~IADruidMeetDramTimer~) BEGIN
+			PRINT ~[gsConfigIA] u008_20261227/任务限时放宽：埋藏的野心 IADruidMeetDramTimer 3 天 → 14 天（100800）~
+			COPY_EXISTING ~CECHALLE.DLG~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("IADruidMeetDramTimer","GLOBAL",\(THREE_DAYS\|21600\))~ gs_u008_qt_dq_dram_old
+					PATCH_IF (gs_u008_qt_dq_dram_old > 0) BEGIN
+						REPLACE_TEXTUALLY ~SetGlobalTimer("IADruidMeetDramTimer","GLOBAL",\(THREE_DAYS\|21600\))~ ~SetGlobalTimer("IADruidMeetDramTimer","GLOBAL",100800)~
+					END
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("IADruidMeetDramTimer","GLOBAL",\(FOURTEEN_DAYS\|100800\))~ gs_u008_qt_dq_dram_new
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("IADruidMeetDramTimer","GLOBAL",\(THREE_DAYS\|21600\))~ gs_u008_qt_dq_dram_left
+					PATCH_IF (gs_u008_qt_dq_dram_new != 1) OR (gs_u008_qt_dq_dram_left != 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] u008_20261227/任务限时放宽：IADruidMeetDramTimer 替换计数 new=%gs_u008_qt_dq_dram_new%（预期 1） old=%gs_u008_qt_dq_dram_left%（预期 0）~
+					END
+				END
+				BUT_ONLY_IF_IT_CHANGES
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u008_20261227/任务限时放宽：CECHALLE.DLG 找不到 IADruidMeetDramTimer（未装 IA 埋藏的野心？），跳过~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u008_20261227/任务限时放宽：找不到 CECHALLE.DLG，跳过 IADruidMeetDramTimer~
+	END
+
+	ACTION_IF FILE_EXISTS_IN_GAME ~AR1700.BCS~ BEGIN
+		ACTION_IF FILE_CONTAINS_EVALUATED (~AR1700.BCS~ ~IaHelterStepsTimer~) BEGIN
+			PRINT ~[gsConfigIA] u008_20261227/任务限时放宽：埋藏的野心 IaHelterStepsTimer 2 天 → 14 天（100800）~
+			COPY_EXISTING ~AR1700.BCS~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("IaHelterStepsTimer","GLOBAL",\(TWO_DAYS\|14400\))~ gs_u008_qt_dq_helter_old
+					PATCH_IF (gs_u008_qt_dq_helter_old > 0) BEGIN
+						REPLACE_TEXTUALLY ~SetGlobalTimer("IaHelterStepsTimer","GLOBAL",\(TWO_DAYS\|14400\))~ ~SetGlobalTimer("IaHelterStepsTimer","GLOBAL",100800)~
+					END
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("IaHelterStepsTimer","GLOBAL",\(FOURTEEN_DAYS\|100800\))~ gs_u008_qt_dq_helter_new
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("IaHelterStepsTimer","GLOBAL",\(TWO_DAYS\|14400\))~ gs_u008_qt_dq_helter_left
+					PATCH_IF (gs_u008_qt_dq_helter_new != 1) OR (gs_u008_qt_dq_helter_left != 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] u008_20261227/任务限时放宽：IaHelterStepsTimer 替换计数 new=%gs_u008_qt_dq_helter_new%（预期 1） old=%gs_u008_qt_dq_helter_left%（预期 0）~
+					END
+				END
+				BUT_ONLY_IF_IT_CHANGES
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u008_20261227/任务限时放宽：AR1700.BCS 找不到 IaHelterStepsTimer（未装 IA 埋藏的野心？），跳过~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u008_20261227/任务限时放宽：找不到 AR1700.BCS，跳过 IaHelterStepsTimer~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u008_20261227_timer_sibel_leather BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~S!SIBELB.DLG~ BEGIN
+		ACTION_IF FILE_CONTAINS_EVALUATED (~S!SIBELB.DLG~ ~IaSLeatherTimer~) BEGIN
+			PRINT ~[gsConfigIA] u008_20261227/任务限时放宽：Sibel IaSLeatherTimer 首次 4 天 → 14 天、宽限 2 天 → 7 天~
+			COPY_EXISTING ~S!SIBELB.DLG~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("IaSLeatherTimer","GLOBAL",\(FOUR_DAYS\|28800\))~ gs_u008_qt_sibel_first_old
+					PATCH_IF (gs_u008_qt_sibel_first_old > 0) BEGIN
+						REPLACE_TEXTUALLY ~SetGlobalTimer("IaSLeatherTimer","GLOBAL",\(FOUR_DAYS\|28800\))~ ~SetGlobalTimer("IaSLeatherTimer","GLOBAL",100800)~
+					END
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("IaSLeatherTimer","GLOBAL",\(TWO_DAYS\|14400\))~ gs_u008_qt_sibel_grace_old
+					PATCH_IF (gs_u008_qt_sibel_grace_old > 0) BEGIN
+						REPLACE_TEXTUALLY ~SetGlobalTimer("IaSLeatherTimer","GLOBAL",\(TWO_DAYS\|14400\))~ ~SetGlobalTimer("IaSLeatherTimer","GLOBAL",50400)~
+					END
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("IaSLeatherTimer","GLOBAL",\(FOURTEEN_DAYS\|100800\))~ gs_u008_qt_sibel_first_new
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("IaSLeatherTimer","GLOBAL",\(SEVEN_DAYS\|50400\))~ gs_u008_qt_sibel_grace_new
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("IaSLeatherTimer","GLOBAL",\(FOUR_DAYS\|28800\))~ gs_u008_qt_sibel_first_left
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("IaSLeatherTimer","GLOBAL",\(TWO_DAYS\|14400\))~ gs_u008_qt_sibel_grace_left
+					PATCH_IF (gs_u008_qt_sibel_first_new != 1) OR (gs_u008_qt_sibel_grace_new != 1) OR (gs_u008_qt_sibel_first_left != 0) OR (gs_u008_qt_sibel_grace_left != 0) BEGIN
+						PATCH_WARN ~[gsConfigIA] u008_20261227/任务限时放宽：Sibel IaSLeatherTimer 替换计数 first_new=%gs_u008_qt_sibel_first_new%（预期 1） grace_new=%gs_u008_qt_sibel_grace_new%（预期 1） first_left=%gs_u008_qt_sibel_first_left%（预期 0） grace_left=%gs_u008_qt_sibel_grace_left%（预期 0）~
+					END
+				END
+				BUT_ONLY_IF_IT_CHANGES
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u008_20261227/任务限时放宽：S!SIBELB.DLG 找不到 IaSLeatherTimer，跳过~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u008_20261227/任务限时放宽：未安装 SibelNPC（找不到 S!SIBELB.DLG），跳过 IaSLeatherTimer~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u008_20261227_timer_nalia_keep BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~KPRUNN01.DLG~ BEGIN
+		ACTION_IF FILE_CONTAINS_EVALUATED (~KPRUNN01.DLG~ ~KeepImportant2~) BEGIN
+			PRINT ~[gsConfigIA] u008_20261227/任务限时放宽：Nalia 城堡 KeepImportant2/KeepImportant3 7 天 → 14 天~
+			COPY_EXISTING ~KPRUNN01.DLG~ ~override~
+				DECOMPILE_AND_PATCH BEGIN
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("KeepImportant2","GLOBAL",\(SEVEN_DAYS\|50400\))~ gs_u008_qt_keep2_old
+					PATCH_IF (gs_u008_qt_keep2_old > 0) BEGIN
+						REPLACE_TEXTUALLY ~SetGlobalTimer("KeepImportant2","GLOBAL",\(SEVEN_DAYS\|50400\))~ ~SetGlobalTimer("KeepImportant2","GLOBAL",100800)~
+					END
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("KeepImportant3","GLOBAL",\(SEVEN_DAYS\|50400\))~ gs_u008_qt_keep3_old
+					PATCH_IF (gs_u008_qt_keep3_old > 0) BEGIN
+						REPLACE_TEXTUALLY ~SetGlobalTimer("KeepImportant3","GLOBAL",\(SEVEN_DAYS\|50400\))~ ~SetGlobalTimer("KeepImportant3","GLOBAL",100800)~
+					END
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("KeepImportant2","GLOBAL",\(FOURTEEN_DAYS\|100800\))~ gs_u008_qt_keep2_new
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("KeepImportant3","GLOBAL",\(FOURTEEN_DAYS\|100800\))~ gs_u008_qt_keep3_new
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("KeepImportant2","GLOBAL",\(SEVEN_DAYS\|50400\))~ gs_u008_qt_keep2_left
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("KeepImportant3","GLOBAL",\(SEVEN_DAYS\|50400\))~ gs_u008_qt_keep3_left
+					COUNT_REGEXP_INSTANCES ~SetGlobalTimer("KeepImportant","GLOBAL",\(SEVEN_DAYS\|50400\))~ gs_u008_qt_keep1_untouched
+					PATCH_IF (gs_u008_qt_keep2_new != 1) OR (gs_u008_qt_keep3_new != 1) OR (gs_u008_qt_keep2_left != 0) OR (gs_u008_qt_keep3_left != 0) OR (gs_u008_qt_keep1_untouched != 1) BEGIN
+						PATCH_WARN ~[gsConfigIA] u008_20261227/任务限时放宽：Nalia 城堡替换计数 keep2_new=%gs_u008_qt_keep2_new%（预期 1） keep3_new=%gs_u008_qt_keep3_new%（预期 1） keep2_left=%gs_u008_qt_keep2_left%（预期 0） keep3_left=%gs_u008_qt_keep3_left%（预期 0） keep1=%gs_u008_qt_keep1_untouched%（预期 1，不改）~
+					END
+				END
+				BUT_ONLY_IF_IT_CHANGES
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u008_20261227/任务限时放宽：KPRUNN01.DLG 找不到 KeepImportant2，跳过~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u008_20261227/任务限时放宽：找不到 KPRUNN01.DLG，跳过 KeepImportant2/3~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u008_20261227 BEGIN
+	LAF u008_20261227_infinityui_fastload_always_rebuild END
+	LAF u008_20261227_timer_npc_personal END
+	LAF u008_20261227_timer_buried_ambitions END
+	LAF u008_20261227_timer_sibel_leather END
+	LAF u008_20261227_timer_nalia_keep END
+END

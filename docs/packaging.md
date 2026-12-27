@@ -130,6 +130,7 @@ C:\ProgramData\anaconda3\python.exe -X utf8 build_patch.py
    WeiDU；否则运行 WeiDU 后检查该 marker 是否生成并提示结果。
 5. 不创建卸载器（`Uninstallable=no`）：它覆盖的是原整合包的文件，避免误卸把 `gsConfigIA\`
    删掉；WeiDU 自己仍有 `_gsmods_external/gsConfigIA_backup/<组件编号>` 备份。
+6. 完成页提供两个按钮：「完成并退出」立即结束；「完成不退出（查看更新内容）」留在完成页并在下方展开可滚动的更新内容框（与安装读条页同一份 patch notes），看完后可按右下角「关闭」或右上角窗口关闭按钮退出。静默安装不显示该按钮。
 
 选项：`--date`、`--output-basename`、`--compression`、`--mod-src`、`--game-dir`、`--inno-dir`、
 `--iss-name`、`--output-dir`、`--skip-compile`、`--iss-only`（`--privileges` 仍接收但固定按
