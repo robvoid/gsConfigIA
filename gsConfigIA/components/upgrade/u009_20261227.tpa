@@ -22,6 +22,11 @@
 //     （保持红火盾的范围/投射物/穿透镜影不变，仅把伤害类型从 FIRE 改成
 //     ACID，同样追加 206 自防护），并用新 EFF GSU9ACE.EFF 接管 SPPR418 的
 //     Use EFF，让强酸护盾的反伤回到酸伤且不再互弹。
+//   - u009_20261227_gscombatstats_v0911：
+//     移植 gsCombatStats 0.91.1（2026-12-28 更新）：用 lua/gscs/ 下的新版文件覆盖
+//     override 的 M_GSCS.lua / M_GSCSZH.lua / M_GSCSEN.lua / gscsui.menu。
+//     内容：承伤 / 治疗改为两行表头并支持点分组 + / - 切紧凑模式（随存档保存）、
+//     明细视图改左右两列 Top 12 且换人箭头移到底部。未装 gsCombatStats 时跳过。
 //   - u009_20261227_beholderplot_temple_contact_area_guard：
 //     cdtweaks #1160（Multiple Strongholds 无限制）的 stronghold_temples.d 把
 //     BHARVAL.DLG / BHNALLA.DLG 的 state 0（街头初遇）顶层触发器改成只有
@@ -163,8 +168,33 @@ DEFINE_ACTION_FUNCTION u009_20261227_damage_shield_resonance_guard BEGIN
 	LAF u009_20261227_add_self_206 STR_VAR spell=~Q6XDS4A~ END
 END
 
+DEFINE_ACTION_FUNCTION u009_20261227_gscombatstats_v0911 BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~M_GSCS.lua~ BEGIN
+		PRINT ~[gsConfigIA] u009_20261227/gsCombatStats：更新 M_GSCS.lua / M_GSCSZH.lua / M_GSCSEN.lua / gscsui.menu 到 0.91.1（两行表头 + 紧凑模式、明细 Top 12）~
+		COPY ~%mod_root%/lua/gscs/M_GSCS.lua~ ~override/M_GSCS.lua~
+		COPY ~%mod_root%/lua/gscs/M_GSCSZH.lua~ ~override/M_GSCSZH.lua~
+		COPY ~%mod_root%/lua/gscs/M_GSCSEN.lua~ ~override/M_GSCSEN.lua~
+		COPY ~%mod_root%/lua/gscs/gscsui.menu~ ~override/gscsui.menu~
+		ACTION_IF NOT FILE_CONTAINS_EVALUATED (~M_GSCS.lua~ ~0\.91\.1~) BEGIN
+			PRINT ~[gsConfigIA] u009_20261227/gsCombatStats：警告：override/M_GSCS.lua 版本号未到 0.91.1~
+		END
+		ACTION_IF NOT FILE_CONTAINS_EVALUATED (~gscsui.menu~ ~gsCombatStats_ToggleCompact~) BEGIN
+			PRINT ~[gsConfigIA] u009_20261227/gsCombatStats：警告：override/gscsui.menu 未找到紧凑模式控件~
+		END
+		ACTION_IF NOT FILE_CONTAINS_EVALUATED (~M_GSCSZH.lua~ ~col\.taken\.phys~) BEGIN
+			PRINT ~[gsConfigIA] u009_20261227/gsCombatStats：警告：override/M_GSCSZH.lua 未找到新表头文案~
+		END
+		ACTION_IF NOT FILE_CONTAINS_EVALUATED (~M_GSCSEN.lua~ ~help\.notes\.8~) BEGIN
+			PRINT ~[gsConfigIA] u009_20261227/gsCombatStats：警告：override/M_GSCSEN.lua 未找到新帮助文案~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u009_20261227/gsCombatStats：未安装 gsCombatStats（找不到 M_GSCS.lua），跳过~
+	END
+END
+
 DEFINE_ACTION_FUNCTION u009_20261227 BEGIN
 	LAF u009_20261227_beholderplot_temple_contact_area_guard END
 	LAF u009_20261227_damage_type_color_template_order END
 	LAF u009_20261227_damage_shield_resonance_guard END
+	LAF u009_20261227_gscombatstats_v0911 END
 END

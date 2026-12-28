@@ -1,0 +1,2429 @@
+-----------------------
+-- gsCombatStats · 战斗统计面板（初版）
+-- 一个页面：队员 × 输出合计 / 承伤（物理·非物理·召唤物）/ 治疗（给队伍·其他·被治疗）
+-- 视图由底部三个按钮切换：累计 / 本场 / 上一场
+-- 注意：enabled lua false = 整行不画；不要拿它做置灰（这里也没有需要置灰的行）
+-----------------------
+
+menu
+{
+	name "GSCS_Menu"
+	ignoreesc
+
+	-- 全屏透明层（让引擎在面板外也能正常恢复光标，参照 c4mksp.menu）
+	label
+	{
+		area 0 0 2147483647 2147483647
+		enabled true
+	}
+
+	-- 面板背景：rectangle 索引只用 0–4，写 5 画不出来
+	label
+	{
+		name "GSCS_Bg"
+		area 120 130 840 366
+		enabled true
+		rectangle 0
+		rectangle opacity 1000
+	}
+
+	label
+	{
+		area 140 142 340 28
+		enabled true
+		text lua "gsCombatStats_T('menu.title')"
+		text point 19
+		text align left center
+		text color 255 255 255 255
+	}
+
+	-- 右上：当前视图 + 战斗信息（给关闭按钮让出右侧 130px）
+	-- 左对齐：以前右对齐靠到 x=790，左边 240–390 空着；改成左对齐后整体左移，
+	-- 右侧腾出来的空间留给「最高单次 247(穿刺)」这类字段（0.19.0）。
+	label
+	{
+		name "GSCS_TitleRowZh"
+		area 240 142 550 28
+		enabled "gsCombatStats_TitleRowZh()"
+		text lua "gsCombatStats_PanelTitle()"
+		text point 14
+		text align left center
+		text color 220 200 160 255
+	}
+
+	-- 英文版标题实宽约 180px（142→322，量自 1428x594 截图），从 240/268 起都会压住标题，
+	-- 右移到 352 才留出与中文相同的 ~30px 间隔
+	label
+	{
+		name "GSCS_TitleRowEn"
+		area 352 142 438 28
+		enabled "gsCombatStats_TitleRowEn()"
+		text lua "gsCombatStats_PanelTitle()"
+		text point 14
+		text align left center
+		text color 220 200 160 255
+	}
+
+	--------------- 帮助页正文（右侧：当前子项标题 + 8 行）---------------
+	-- 帮助页改成「左侧 4 个子项 + 右侧正文」：一页只显示一段，字号才能从 11pt 放大到 15pt。
+	-- 这些 text 在任何视图都占着自己的 area（返回空串也占位、照样吃点击），
+	-- 所以必须声明在列头 / 队员行 / 图例之前：.menu 的声明顺序 = z 序 = 谁先吃到点击。
+	-- 左侧 4 个可点子项是例外，声明在文件末尾（排在队员行之后才点得动），
+	-- 并用动态 enabled 只在帮助页存在，免得在表格页里挡住队员名。
+
+	text
+	{
+		area 350 172 550 26
+		enabled true
+		text lua "gsCombatStats_HelpCatHead()"
+		text point 17
+		text align left center
+		text color 240 220 160 255
+	}
+
+	text
+	{
+		area 350 198 550 23
+		enabled true
+		text lua "gsCombatStats_HelpRow(1)"
+		text point 16
+		text align left center
+		text color 215 215 215 255
+	}
+
+	text
+	{
+		area 350 222 550 23
+		enabled true
+		text lua "gsCombatStats_HelpRow(2)"
+		text point 16
+		text align left center
+		text color 215 215 215 255
+	}
+
+	text
+	{
+		area 350 246 550 23
+		enabled true
+		text lua "gsCombatStats_HelpRow(3)"
+		text point 16
+		text align left center
+		text color 215 215 215 255
+	}
+
+	text
+	{
+		area 350 270 550 23
+		enabled true
+		text lua "gsCombatStats_HelpRow(4)"
+		text point 16
+		text align left center
+		text color 215 215 215 255
+	}
+
+	text
+	{
+		area 350 294 550 23
+		enabled true
+		text lua "gsCombatStats_HelpRow(5)"
+		text point 16
+		text align left center
+		text color 215 215 215 255
+	}
+
+	text
+	{
+		area 350 318 550 23
+		enabled true
+		text lua "gsCombatStats_HelpRow(6)"
+		text point 16
+		text align left center
+		text color 215 215 215 255
+	}
+
+	text
+	{
+		area 350 342 550 23
+		enabled true
+		text lua "gsCombatStats_HelpRow(7)"
+		text point 16
+		text align left center
+		text color 215 215 215 255
+	}
+
+	text
+	{
+		area 350 366 550 23
+		enabled true
+		text lua "gsCombatStats_HelpRow(8)"
+		text point 16
+		text align left center
+		text color 215 215 215 255
+	}
+
+	text
+	{
+		area 350 392 550 18
+		enabled true
+		text lua "gsCombatStats_HelpVersion()"
+		text point 12
+		text align left center
+		text color 150 150 150 255
+	}
+	--------------- 列头（点击切换排序：输出 → 承伤 → 治疗 → 名字）---------------
+
+	text
+	{
+		area 140 172 120 22
+		enabled "gsCombatStats_NotTypeVis()"
+		action "gsCombatStats_SetSort('name')"
+		actionAlt "gsCombatStats_SetSort('name')"
+		text lua "gsCombatStats_PanelColMember()"
+		text point 15
+		text align left center
+		text color 220 200 160 255
+	}
+
+	text
+	{
+		area 268 172 160 22
+		enabled "gsCombatStats_NotTypeVis()"
+		action "gsCombatStats_SetSort('out')"
+		actionAlt "gsCombatStats_SetSort('out')"
+		text lua "gsCombatStats_PanelColOut()"
+		text point 15
+		text align right center
+		text color 220 200 160 255
+	}
+
+	text
+	{
+		area 436 172 224 22
+		enabled "gsCombatStats_NotTypeVis()"
+		action "gsCombatStats_HeaderClick('taken')"
+		actionAlt "gsCombatStats_HeaderClick('taken')"
+		text lua "gsCombatStats_PanelColTaken()"
+		text point 15
+		text align center center
+		text color 220 200 160 255
+	}
+
+	text
+	{
+		area 672 172 224 22
+		enabled "gsCombatStats_NotTypeVis()"
+		action "gsCombatStats_HeaderClick('heal')"
+		actionAlt "gsCombatStats_HeaderClick('heal')"
+		text lua "gsCombatStats_PanelColHeal()"
+		text point 15
+		text align center center
+		text color 220 200 160 255
+	}
+
+	--------------- 明细页表头：左右两列各 6 行（只在明细视图存在）---------------
+
+	text
+	{
+		area 140 172 184 22
+		enabled "gsCombatStats_TypeVis()"
+		text lua "gsCombatStats_TypeHead(0)"
+		text point 15
+		text align left center
+		text color 220 200 160 255
+	}
+
+	text
+	{
+		area 336 172 160 22
+		enabled "gsCombatStats_TypeVis()"
+		text lua "gsCombatStats_TypeHead(1)"
+		text point 15
+		text align right center
+		text color 220 200 160 255
+	}
+
+	text
+	{
+		area 540 172 184 22
+		enabled "gsCombatStats_TypeVis()"
+		text lua "gsCombatStats_TypeHead(0)"
+		text point 15
+		text align left center
+		text color 220 200 160 255
+	}
+
+	text
+	{
+		area 736 172 160 22
+		enabled "gsCombatStats_TypeVis()"
+		text lua "gsCombatStats_TypeHead(1)"
+		text point 15
+		text align right center
+		text color 220 200 160 255
+	}
+
+	-- 第二行子列标题：全量三列 / 紧凑两列（复用前两格，第三格留空）
+	text
+	{
+		area 436 194 72 20
+		enabled true
+		text lua "gsCombatStats_PanelSubTaken(1)"
+		text point 13
+		text align center center
+		text color 220 200 160 255
+	}
+
+	text
+	{
+		area 512 194 72 20
+		enabled true
+		text lua "gsCombatStats_PanelSubTaken(2)"
+		text point 13
+		text align center center
+		text color 220 200 160 255
+	}
+
+	text
+	{
+		area 588 194 72 20
+		enabled true
+		text lua "gsCombatStats_PanelSubTaken(3)"
+		text point 13
+		text align center center
+		text color 220 200 160 255
+	}
+
+
+	text
+	{
+		area 672 194 72 20
+		enabled true
+		text lua "gsCombatStats_PanelSubHeal(1)"
+		text point 13
+		text align center center
+		text color 220 200 160 255
+	}
+
+	text
+	{
+		area 748 194 72 20
+		enabled true
+		text lua "gsCombatStats_PanelSubHeal(2)"
+		text point 13
+		text align center center
+		text color 220 200 160 255
+	}
+
+	text
+	{
+		area 824 194 72 20
+		enabled true
+		text lua "gsCombatStats_PanelSubHeal(3)"
+		text point 13
+		text align center center
+		text color 220 200 160 255
+	}
+
+
+	-- 紧凑模式开关图标（全量显示 -，紧凑显示 +）；只在三个表格视图出现
+	text
+	{
+		name "GSCS_CmpTk"
+		area 608 172 52 22
+		enabled "gsCombatStats_CompactVis()"
+		action "gsCombatStats_ToggleCompact('taken')"
+		actionAlt "gsCombatStats_ToggleCompact('taken')"
+		text lua "gsCombatStats_CompactIcon('taken')"
+		text point 16
+		text align center center
+		text color 220 200 160 255
+	}
+
+	text
+	{
+		name "GSCS_CmpHl"
+		area 844 172 52 22
+		enabled "gsCombatStats_CompactVis()"
+		action "gsCombatStats_ToggleCompact('heal')"
+		actionAlt "gsCombatStats_ToggleCompact('heal')"
+		text lua "gsCombatStats_CompactIcon('heal')"
+		text point 16
+		text align center center
+		text color 220 200 160 255
+	}
+
+	--------------- 分人曲线：6 人叠在同一区域（每人 16 行单行 label）---------------
+	-- 每层只在自己柱子经过的格子落块字符，其余是空格（空格不产生像素），
+	-- 6 层叠起来 = 6 根不同颜色的柱。行距 9px 是照 10pt 块字符的实际字高定的：
+	-- 14px 时每行之间会空 5–6px，看着像横条、像有空洞。
+
+	label
+	{
+		name "GSCS_Sp0_0"
+		area 196 222 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(0,0)"
+		text point 10
+		text align left center
+		text color 230 159 0 255
+	}
+
+	label
+	{
+		name "GSCS_Sp0_1"
+		area 196 231 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(0,1)"
+		text point 10
+		text align left center
+		text color 230 159 0 255
+	}
+
+	label
+	{
+		name "GSCS_Sp0_2"
+		area 196 240 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(0,2)"
+		text point 10
+		text align left center
+		text color 230 159 0 255
+	}
+
+	label
+	{
+		name "GSCS_Sp0_3"
+		area 196 249 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(0,3)"
+		text point 10
+		text align left center
+		text color 230 159 0 255
+	}
+
+	label
+	{
+		name "GSCS_Sp0_4"
+		area 196 258 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(0,4)"
+		text point 10
+		text align left center
+		text color 230 159 0 255
+	}
+
+	label
+	{
+		name "GSCS_Sp0_5"
+		area 196 267 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(0,5)"
+		text point 10
+		text align left center
+		text color 230 159 0 255
+	}
+
+	label
+	{
+		name "GSCS_Sp0_6"
+		area 196 276 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(0,6)"
+		text point 10
+		text align left center
+		text color 230 159 0 255
+	}
+
+	label
+	{
+		name "GSCS_Sp0_7"
+		area 196 285 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(0,7)"
+		text point 10
+		text align left center
+		text color 230 159 0 255
+	}
+
+	label
+	{
+		name "GSCS_Sp0_8"
+		area 196 294 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(0,8)"
+		text point 10
+		text align left center
+		text color 230 159 0 255
+	}
+
+	label
+	{
+		name "GSCS_Sp0_9"
+		area 196 303 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(0,9)"
+		text point 10
+		text align left center
+		text color 230 159 0 255
+	}
+
+	label
+	{
+		name "GSCS_Sp0_10"
+		area 196 312 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(0,10)"
+		text point 10
+		text align left center
+		text color 230 159 0 255
+	}
+
+	label
+	{
+		name "GSCS_Sp0_11"
+		area 196 321 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(0,11)"
+		text point 10
+		text align left center
+		text color 230 159 0 255
+	}
+
+	label
+	{
+		name "GSCS_Sp0_12"
+		area 196 330 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(0,12)"
+		text point 10
+		text align left center
+		text color 230 159 0 255
+	}
+
+	label
+	{
+		name "GSCS_Sp0_13"
+		area 196 339 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(0,13)"
+		text point 10
+		text align left center
+		text color 230 159 0 255
+	}
+
+	label
+	{
+		name "GSCS_Sp0_14"
+		area 196 348 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(0,14)"
+		text point 10
+		text align left center
+		text color 230 159 0 255
+	}
+
+	label
+	{
+		name "GSCS_Sp0_15"
+		area 196 357 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(0,15)"
+		text point 10
+		text align left center
+		text color 230 159 0 255
+	}
+
+	label
+	{
+		name "GSCS_Sp1_0"
+		area 196 222 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(1,0)"
+		text point 10
+		text align left center
+		text color 86 180 233 255
+	}
+
+	label
+	{
+		name "GSCS_Sp1_1"
+		area 196 231 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(1,1)"
+		text point 10
+		text align left center
+		text color 86 180 233 255
+	}
+
+	label
+	{
+		name "GSCS_Sp1_2"
+		area 196 240 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(1,2)"
+		text point 10
+		text align left center
+		text color 86 180 233 255
+	}
+
+	label
+	{
+		name "GSCS_Sp1_3"
+		area 196 249 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(1,3)"
+		text point 10
+		text align left center
+		text color 86 180 233 255
+	}
+
+	label
+	{
+		name "GSCS_Sp1_4"
+		area 196 258 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(1,4)"
+		text point 10
+		text align left center
+		text color 86 180 233 255
+	}
+
+	label
+	{
+		name "GSCS_Sp1_5"
+		area 196 267 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(1,5)"
+		text point 10
+		text align left center
+		text color 86 180 233 255
+	}
+
+	label
+	{
+		name "GSCS_Sp1_6"
+		area 196 276 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(1,6)"
+		text point 10
+		text align left center
+		text color 86 180 233 255
+	}
+
+	label
+	{
+		name "GSCS_Sp1_7"
+		area 196 285 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(1,7)"
+		text point 10
+		text align left center
+		text color 86 180 233 255
+	}
+
+	label
+	{
+		name "GSCS_Sp1_8"
+		area 196 294 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(1,8)"
+		text point 10
+		text align left center
+		text color 86 180 233 255
+	}
+
+	label
+	{
+		name "GSCS_Sp1_9"
+		area 196 303 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(1,9)"
+		text point 10
+		text align left center
+		text color 86 180 233 255
+	}
+
+	label
+	{
+		name "GSCS_Sp1_10"
+		area 196 312 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(1,10)"
+		text point 10
+		text align left center
+		text color 86 180 233 255
+	}
+
+	label
+	{
+		name "GSCS_Sp1_11"
+		area 196 321 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(1,11)"
+		text point 10
+		text align left center
+		text color 86 180 233 255
+	}
+
+	label
+	{
+		name "GSCS_Sp1_12"
+		area 196 330 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(1,12)"
+		text point 10
+		text align left center
+		text color 86 180 233 255
+	}
+
+	label
+	{
+		name "GSCS_Sp1_13"
+		area 196 339 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(1,13)"
+		text point 10
+		text align left center
+		text color 86 180 233 255
+	}
+
+	label
+	{
+		name "GSCS_Sp1_14"
+		area 196 348 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(1,14)"
+		text point 10
+		text align left center
+		text color 86 180 233 255
+	}
+
+	label
+	{
+		name "GSCS_Sp1_15"
+		area 196 357 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(1,15)"
+		text point 10
+		text align left center
+		text color 86 180 233 255
+	}
+
+	label
+	{
+		name "GSCS_Sp2_0"
+		area 196 222 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(2,0)"
+		text point 10
+		text align left center
+		text color 0 158 115 255
+	}
+
+	label
+	{
+		name "GSCS_Sp2_1"
+		area 196 231 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(2,1)"
+		text point 10
+		text align left center
+		text color 0 158 115 255
+	}
+
+	label
+	{
+		name "GSCS_Sp2_2"
+		area 196 240 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(2,2)"
+		text point 10
+		text align left center
+		text color 0 158 115 255
+	}
+
+	label
+	{
+		name "GSCS_Sp2_3"
+		area 196 249 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(2,3)"
+		text point 10
+		text align left center
+		text color 0 158 115 255
+	}
+
+	label
+	{
+		name "GSCS_Sp2_4"
+		area 196 258 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(2,4)"
+		text point 10
+		text align left center
+		text color 0 158 115 255
+	}
+
+	label
+	{
+		name "GSCS_Sp2_5"
+		area 196 267 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(2,5)"
+		text point 10
+		text align left center
+		text color 0 158 115 255
+	}
+
+	label
+	{
+		name "GSCS_Sp2_6"
+		area 196 276 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(2,6)"
+		text point 10
+		text align left center
+		text color 0 158 115 255
+	}
+
+	label
+	{
+		name "GSCS_Sp2_7"
+		area 196 285 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(2,7)"
+		text point 10
+		text align left center
+		text color 0 158 115 255
+	}
+
+	label
+	{
+		name "GSCS_Sp2_8"
+		area 196 294 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(2,8)"
+		text point 10
+		text align left center
+		text color 0 158 115 255
+	}
+
+	label
+	{
+		name "GSCS_Sp2_9"
+		area 196 303 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(2,9)"
+		text point 10
+		text align left center
+		text color 0 158 115 255
+	}
+
+	label
+	{
+		name "GSCS_Sp2_10"
+		area 196 312 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(2,10)"
+		text point 10
+		text align left center
+		text color 0 158 115 255
+	}
+
+	label
+	{
+		name "GSCS_Sp2_11"
+		area 196 321 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(2,11)"
+		text point 10
+		text align left center
+		text color 0 158 115 255
+	}
+
+	label
+	{
+		name "GSCS_Sp2_12"
+		area 196 330 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(2,12)"
+		text point 10
+		text align left center
+		text color 0 158 115 255
+	}
+
+	label
+	{
+		name "GSCS_Sp2_13"
+		area 196 339 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(2,13)"
+		text point 10
+		text align left center
+		text color 0 158 115 255
+	}
+
+	label
+	{
+		name "GSCS_Sp2_14"
+		area 196 348 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(2,14)"
+		text point 10
+		text align left center
+		text color 0 158 115 255
+	}
+
+	label
+	{
+		name "GSCS_Sp2_15"
+		area 196 357 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(2,15)"
+		text point 10
+		text align left center
+		text color 0 158 115 255
+	}
+
+	label
+	{
+		name "GSCS_Sp3_0"
+		area 196 222 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(3,0)"
+		text point 10
+		text align left center
+		text color 240 228 66 255
+	}
+
+	label
+	{
+		name "GSCS_Sp3_1"
+		area 196 231 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(3,1)"
+		text point 10
+		text align left center
+		text color 240 228 66 255
+	}
+
+	label
+	{
+		name "GSCS_Sp3_2"
+		area 196 240 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(3,2)"
+		text point 10
+		text align left center
+		text color 240 228 66 255
+	}
+
+	label
+	{
+		name "GSCS_Sp3_3"
+		area 196 249 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(3,3)"
+		text point 10
+		text align left center
+		text color 240 228 66 255
+	}
+
+	label
+	{
+		name "GSCS_Sp3_4"
+		area 196 258 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(3,4)"
+		text point 10
+		text align left center
+		text color 240 228 66 255
+	}
+
+	label
+	{
+		name "GSCS_Sp3_5"
+		area 196 267 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(3,5)"
+		text point 10
+		text align left center
+		text color 240 228 66 255
+	}
+
+	label
+	{
+		name "GSCS_Sp3_6"
+		area 196 276 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(3,6)"
+		text point 10
+		text align left center
+		text color 240 228 66 255
+	}
+
+	label
+	{
+		name "GSCS_Sp3_7"
+		area 196 285 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(3,7)"
+		text point 10
+		text align left center
+		text color 240 228 66 255
+	}
+
+	label
+	{
+		name "GSCS_Sp3_8"
+		area 196 294 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(3,8)"
+		text point 10
+		text align left center
+		text color 240 228 66 255
+	}
+
+	label
+	{
+		name "GSCS_Sp3_9"
+		area 196 303 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(3,9)"
+		text point 10
+		text align left center
+		text color 240 228 66 255
+	}
+
+	label
+	{
+		name "GSCS_Sp3_10"
+		area 196 312 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(3,10)"
+		text point 10
+		text align left center
+		text color 240 228 66 255
+	}
+
+	label
+	{
+		name "GSCS_Sp3_11"
+		area 196 321 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(3,11)"
+		text point 10
+		text align left center
+		text color 240 228 66 255
+	}
+
+	label
+	{
+		name "GSCS_Sp3_12"
+		area 196 330 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(3,12)"
+		text point 10
+		text align left center
+		text color 240 228 66 255
+	}
+
+	label
+	{
+		name "GSCS_Sp3_13"
+		area 196 339 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(3,13)"
+		text point 10
+		text align left center
+		text color 240 228 66 255
+	}
+
+	label
+	{
+		name "GSCS_Sp3_14"
+		area 196 348 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(3,14)"
+		text point 10
+		text align left center
+		text color 240 228 66 255
+	}
+
+	label
+	{
+		name "GSCS_Sp3_15"
+		area 196 357 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(3,15)"
+		text point 10
+		text align left center
+		text color 240 228 66 255
+	}
+
+	label
+	{
+		name "GSCS_Sp4_0"
+		area 196 222 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(4,0)"
+		text point 10
+		text align left center
+		text color 204 121 167 255
+	}
+
+	label
+	{
+		name "GSCS_Sp4_1"
+		area 196 231 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(4,1)"
+		text point 10
+		text align left center
+		text color 204 121 167 255
+	}
+
+	label
+	{
+		name "GSCS_Sp4_2"
+		area 196 240 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(4,2)"
+		text point 10
+		text align left center
+		text color 204 121 167 255
+	}
+
+	label
+	{
+		name "GSCS_Sp4_3"
+		area 196 249 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(4,3)"
+		text point 10
+		text align left center
+		text color 204 121 167 255
+	}
+
+	label
+	{
+		name "GSCS_Sp4_4"
+		area 196 258 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(4,4)"
+		text point 10
+		text align left center
+		text color 204 121 167 255
+	}
+
+	label
+	{
+		name "GSCS_Sp4_5"
+		area 196 267 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(4,5)"
+		text point 10
+		text align left center
+		text color 204 121 167 255
+	}
+
+	label
+	{
+		name "GSCS_Sp4_6"
+		area 196 276 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(4,6)"
+		text point 10
+		text align left center
+		text color 204 121 167 255
+	}
+
+	label
+	{
+		name "GSCS_Sp4_7"
+		area 196 285 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(4,7)"
+		text point 10
+		text align left center
+		text color 204 121 167 255
+	}
+
+	label
+	{
+		name "GSCS_Sp4_8"
+		area 196 294 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(4,8)"
+		text point 10
+		text align left center
+		text color 204 121 167 255
+	}
+
+	label
+	{
+		name "GSCS_Sp4_9"
+		area 196 303 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(4,9)"
+		text point 10
+		text align left center
+		text color 204 121 167 255
+	}
+
+	label
+	{
+		name "GSCS_Sp4_10"
+		area 196 312 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(4,10)"
+		text point 10
+		text align left center
+		text color 204 121 167 255
+	}
+
+	label
+	{
+		name "GSCS_Sp4_11"
+		area 196 321 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(4,11)"
+		text point 10
+		text align left center
+		text color 204 121 167 255
+	}
+
+	label
+	{
+		name "GSCS_Sp4_12"
+		area 196 330 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(4,12)"
+		text point 10
+		text align left center
+		text color 204 121 167 255
+	}
+
+	label
+	{
+		name "GSCS_Sp4_13"
+		area 196 339 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(4,13)"
+		text point 10
+		text align left center
+		text color 204 121 167 255
+	}
+
+	label
+	{
+		name "GSCS_Sp4_14"
+		area 196 348 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(4,14)"
+		text point 10
+		text align left center
+		text color 204 121 167 255
+	}
+
+	label
+	{
+		name "GSCS_Sp4_15"
+		area 196 357 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(4,15)"
+		text point 10
+		text align left center
+		text color 204 121 167 255
+	}
+
+	label
+	{
+		name "GSCS_Sp5_0"
+		area 196 222 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(5,0)"
+		text point 10
+		text align left center
+		text color 255 255 255 255
+	}
+
+	label
+	{
+		name "GSCS_Sp5_1"
+		area 196 231 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(5,1)"
+		text point 10
+		text align left center
+		text color 255 255 255 255
+	}
+
+	label
+	{
+		name "GSCS_Sp5_2"
+		area 196 240 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(5,2)"
+		text point 10
+		text align left center
+		text color 255 255 255 255
+	}
+
+	label
+	{
+		name "GSCS_Sp5_3"
+		area 196 249 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(5,3)"
+		text point 10
+		text align left center
+		text color 255 255 255 255
+	}
+
+	label
+	{
+		name "GSCS_Sp5_4"
+		area 196 258 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(5,4)"
+		text point 10
+		text align left center
+		text color 255 255 255 255
+	}
+
+	label
+	{
+		name "GSCS_Sp5_5"
+		area 196 267 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(5,5)"
+		text point 10
+		text align left center
+		text color 255 255 255 255
+	}
+
+	label
+	{
+		name "GSCS_Sp5_6"
+		area 196 276 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(5,6)"
+		text point 10
+		text align left center
+		text color 255 255 255 255
+	}
+
+	label
+	{
+		name "GSCS_Sp5_7"
+		area 196 285 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(5,7)"
+		text point 10
+		text align left center
+		text color 255 255 255 255
+	}
+
+	label
+	{
+		name "GSCS_Sp5_8"
+		area 196 294 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(5,8)"
+		text point 10
+		text align left center
+		text color 255 255 255 255
+	}
+
+	label
+	{
+		name "GSCS_Sp5_9"
+		area 196 303 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(5,9)"
+		text point 10
+		text align left center
+		text color 255 255 255 255
+	}
+
+	label
+	{
+		name "GSCS_Sp5_10"
+		area 196 312 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(5,10)"
+		text point 10
+		text align left center
+		text color 255 255 255 255
+	}
+
+	label
+	{
+		name "GSCS_Sp5_11"
+		area 196 321 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(5,11)"
+		text point 10
+		text align left center
+		text color 255 255 255 255
+	}
+
+	label
+	{
+		name "GSCS_Sp5_12"
+		area 196 330 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(5,12)"
+		text point 10
+		text align left center
+		text color 255 255 255 255
+	}
+
+	label
+	{
+		name "GSCS_Sp5_13"
+		area 196 339 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(5,13)"
+		text point 10
+		text align left center
+		text color 255 255 255 255
+	}
+
+	label
+	{
+		name "GSCS_Sp5_14"
+		area 196 348 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(5,14)"
+		text point 10
+		text align left center
+		text color 255 255 255 255
+	}
+
+	label
+	{
+		name "GSCS_Sp5_15"
+		area 196 357 660 28
+		enabled true
+		text lua "gsCombatStats_Spark(5,15)"
+		text point 10
+		text align left center
+		text color 255 255 255 255
+	}
+
+	--------------- 分人曲线：纵轴刻度 / 横轴刻度 / 图例 ---------------
+	-- 单幅 11 行（87 档），4 个纵轴刻度按 1 / 2/3 / 1/3 / 0 放在 level 87 / 58 / 29 / 0 对应的行上
+
+	label
+	{
+		area 132 222 60 28
+		enabled true
+		text lua "gsCombatStats_SparkY(0)"
+		text point 12
+		text align right center
+		text color 170 170 170 255
+	}
+
+	label
+	{
+		area 132 267 60 28
+		enabled true
+		text lua "gsCombatStats_SparkY(1)"
+		text point 12
+		text align right center
+		text color 170 170 170 255
+	}
+
+	label
+	{
+		area 132 312 60 28
+		enabled true
+		text lua "gsCombatStats_SparkY(2)"
+		text point 12
+		text align right center
+		text color 170 170 170 255
+	}
+
+	label
+	{
+		area 132 357 60 28
+		enabled true
+		text lua "gsCombatStats_SparkY(3)"
+		text point 12
+		text align right center
+		text color 170 170 170 255
+	}
+
+	label
+	{
+		area 196 391 660 18
+		enabled true
+		text lua "gsCombatStats_SparkX(0)"
+		text point 10
+		text align left center
+		text color 170 170 170 255
+	}
+
+	label
+	{
+		area 196 391 660 18
+		enabled true
+		text lua "gsCombatStats_SparkX(1)"
+		text point 10
+		text align left center
+		text color 170 170 170 255
+	}
+
+	label
+	{
+		area 196 391 660 18
+		enabled true
+		text lua "gsCombatStats_SparkX(2)"
+		text point 10
+		text align left center
+		text color 170 170 170 255
+	}
+
+
+	--------------- 队员行（固定 6 行，空位整行不画）---------------
+	-- 输出 / 承伤（物理·非物·召唤）/ 治疗（队·其他·被治）各占固定格子并右对齐，
+	-- 数字才像表格一样逐列对齐；数值超过 4 位由 gsCombatStats_Num 换成「K / M / B」。
+	text
+	{
+		area 268 218 160 28
+		enabled "gsCombatStats_NotTypeVis()"
+		text lua "gsCombatStats_PanelOut(0)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 436 218 72 28
+		enabled true
+		text lua "gsCombatStats_PanelTakenK(0, 1)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 512 218 72 28
+		enabled true
+		text lua "gsCombatStats_PanelTakenK(0, 2)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 588 218 72 28
+		enabled true
+		text lua "gsCombatStats_PanelTakenK(0, 3)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 672 218 72 28
+		enabled true
+		text lua "gsCombatStats_PanelHealK(0, 1)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 748 218 72 28
+		enabled true
+		text lua "gsCombatStats_PanelHealK(0, 2)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 824 218 72 28
+		enabled true
+		text lua "gsCombatStats_PanelHealK(0, 3)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+
+	text
+	{
+		area 140 218 756 28
+		enabled true
+		action "gsCombatStats_Focus(0)"
+		actionAlt "gsCombatStats_Focus(0)"
+		text lua "gsCombatStats_PanelName(0)"
+		text point 16
+		text align left center
+		text color 255 255 255 255
+	}
+
+	text
+	{
+		area 268 250 160 28
+		enabled "gsCombatStats_NotTypeVis()"
+		text lua "gsCombatStats_PanelOut(1)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 436 250 72 28
+		enabled true
+		text lua "gsCombatStats_PanelTakenK(1, 1)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 512 250 72 28
+		enabled true
+		text lua "gsCombatStats_PanelTakenK(1, 2)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 588 250 72 28
+		enabled true
+		text lua "gsCombatStats_PanelTakenK(1, 3)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 672 250 72 28
+		enabled true
+		text lua "gsCombatStats_PanelHealK(1, 1)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 748 250 72 28
+		enabled true
+		text lua "gsCombatStats_PanelHealK(1, 2)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 824 250 72 28
+		enabled true
+		text lua "gsCombatStats_PanelHealK(1, 3)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+
+	text
+	{
+		area 140 250 756 28
+		enabled true
+		action "gsCombatStats_Focus(1)"
+		actionAlt "gsCombatStats_Focus(1)"
+		text lua "gsCombatStats_PanelName(1)"
+		text point 16
+		text align left center
+		text color 255 255 255 255
+	}
+
+	text
+	{
+		area 268 282 160 28
+		enabled "gsCombatStats_NotTypeVis()"
+		text lua "gsCombatStats_PanelOut(2)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 436 282 72 28
+		enabled true
+		text lua "gsCombatStats_PanelTakenK(2, 1)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 512 282 72 28
+		enabled true
+		text lua "gsCombatStats_PanelTakenK(2, 2)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 588 282 72 28
+		enabled true
+		text lua "gsCombatStats_PanelTakenK(2, 3)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 672 282 72 28
+		enabled true
+		text lua "gsCombatStats_PanelHealK(2, 1)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 748 282 72 28
+		enabled true
+		text lua "gsCombatStats_PanelHealK(2, 2)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 824 282 72 28
+		enabled true
+		text lua "gsCombatStats_PanelHealK(2, 3)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+
+	text
+	{
+		area 140 282 756 28
+		enabled true
+		action "gsCombatStats_Focus(2)"
+		actionAlt "gsCombatStats_Focus(2)"
+		text lua "gsCombatStats_PanelName(2)"
+		text point 16
+		text align left center
+		text color 255 255 255 255
+	}
+
+	text
+	{
+		area 268 314 160 28
+		enabled "gsCombatStats_NotTypeVis()"
+		text lua "gsCombatStats_PanelOut(3)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 436 314 72 28
+		enabled true
+		text lua "gsCombatStats_PanelTakenK(3, 1)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 512 314 72 28
+		enabled true
+		text lua "gsCombatStats_PanelTakenK(3, 2)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 588 314 72 28
+		enabled true
+		text lua "gsCombatStats_PanelTakenK(3, 3)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 672 314 72 28
+		enabled true
+		text lua "gsCombatStats_PanelHealK(3, 1)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 748 314 72 28
+		enabled true
+		text lua "gsCombatStats_PanelHealK(3, 2)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 824 314 72 28
+		enabled true
+		text lua "gsCombatStats_PanelHealK(3, 3)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+
+	text
+	{
+		area 140 314 756 28
+		enabled true
+		action "gsCombatStats_Focus(3)"
+		actionAlt "gsCombatStats_Focus(3)"
+		text lua "gsCombatStats_PanelName(3)"
+		text point 16
+		text align left center
+		text color 255 255 255 255
+	}
+
+	text
+	{
+		area 268 346 160 28
+		enabled "gsCombatStats_NotTypeVis()"
+		text lua "gsCombatStats_PanelOut(4)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 436 346 72 28
+		enabled true
+		text lua "gsCombatStats_PanelTakenK(4, 1)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 512 346 72 28
+		enabled true
+		text lua "gsCombatStats_PanelTakenK(4, 2)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 588 346 72 28
+		enabled true
+		text lua "gsCombatStats_PanelTakenK(4, 3)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 672 346 72 28
+		enabled true
+		text lua "gsCombatStats_PanelHealK(4, 1)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 748 346 72 28
+		enabled true
+		text lua "gsCombatStats_PanelHealK(4, 2)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 824 346 72 28
+		enabled true
+		text lua "gsCombatStats_PanelHealK(4, 3)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+
+	text
+	{
+		area 140 346 756 28
+		enabled true
+		action "gsCombatStats_Focus(4)"
+		actionAlt "gsCombatStats_Focus(4)"
+		text lua "gsCombatStats_PanelName(4)"
+		text point 16
+		text align left center
+		text color 255 255 255 255
+	}
+
+	text
+	{
+		area 268 378 160 28
+		enabled "gsCombatStats_NotTypeVis()"
+		text lua "gsCombatStats_PanelOut(5)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 436 378 72 28
+		enabled true
+		text lua "gsCombatStats_PanelTakenK(5, 1)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 512 378 72 28
+		enabled true
+		text lua "gsCombatStats_PanelTakenK(5, 2)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 588 378 72 28
+		enabled true
+		text lua "gsCombatStats_PanelTakenK(5, 3)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 672 378 72 28
+		enabled true
+		text lua "gsCombatStats_PanelHealK(5, 1)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 748 378 72 28
+		enabled true
+		text lua "gsCombatStats_PanelHealK(5, 2)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 824 378 72 28
+		enabled true
+		text lua "gsCombatStats_PanelHealK(5, 3)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+
+	text
+	{
+		area 140 378 756 28
+		enabled true
+		action "gsCombatStats_Focus(5)"
+		actionAlt "gsCombatStats_Focus(5)"
+		text lua "gsCombatStats_PanelName(5)"
+		text point 16
+		text align left center
+		text color 255 255 255 255
+	}
+
+	--------------- 明细页左右两列数据（只在明细视图存在）---------------
+	-- 左列名字复用上面的 PanelName 行，右列名字/数值和左列数值用独立格子；
+	-- 声明在队员行之后，明细页它们压在整行热区上面，其它视图整块不画也不吃点击。
+
+	text
+	{
+		area 336 218 160 28
+		enabled "gsCombatStats_TypeVis()"
+		text lua "gsCombatStats_PanelOut(0)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 540 218 184 28
+		enabled "gsCombatStats_TypeVis()"
+		text lua "gsCombatStats_PanelTypeNameR(0)"
+		text point 16
+		text align left center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 736 218 160 28
+		enabled "gsCombatStats_TypeVis()"
+		text lua "gsCombatStats_PanelTypeValR(0)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+
+	text
+	{
+		area 336 250 160 28
+		enabled "gsCombatStats_TypeVis()"
+		text lua "gsCombatStats_PanelOut(1)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 540 250 184 28
+		enabled "gsCombatStats_TypeVis()"
+		text lua "gsCombatStats_PanelTypeNameR(1)"
+		text point 16
+		text align left center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 736 250 160 28
+		enabled "gsCombatStats_TypeVis()"
+		text lua "gsCombatStats_PanelTypeValR(1)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+
+	text
+	{
+		area 336 282 160 28
+		enabled "gsCombatStats_TypeVis()"
+		text lua "gsCombatStats_PanelOut(2)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 540 282 184 28
+		enabled "gsCombatStats_TypeVis()"
+		text lua "gsCombatStats_PanelTypeNameR(2)"
+		text point 16
+		text align left center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 736 282 160 28
+		enabled "gsCombatStats_TypeVis()"
+		text lua "gsCombatStats_PanelTypeValR(2)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+
+	text
+	{
+		area 336 314 160 28
+		enabled "gsCombatStats_TypeVis()"
+		text lua "gsCombatStats_PanelOut(3)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 540 314 184 28
+		enabled "gsCombatStats_TypeVis()"
+		text lua "gsCombatStats_PanelTypeNameR(3)"
+		text point 16
+		text align left center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 736 314 160 28
+		enabled "gsCombatStats_TypeVis()"
+		text lua "gsCombatStats_PanelTypeValR(3)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+
+	text
+	{
+		area 336 346 160 28
+		enabled "gsCombatStats_TypeVis()"
+		text lua "gsCombatStats_PanelOut(4)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 540 346 184 28
+		enabled "gsCombatStats_TypeVis()"
+		text lua "gsCombatStats_PanelTypeNameR(4)"
+		text point 16
+		text align left center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 736 346 160 28
+		enabled "gsCombatStats_TypeVis()"
+		text lua "gsCombatStats_PanelTypeValR(4)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+
+	text
+	{
+		area 336 378 160 28
+		enabled "gsCombatStats_TypeVis()"
+		text lua "gsCombatStats_PanelOut(5)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 540 378 184 28
+		enabled "gsCombatStats_TypeVis()"
+		text lua "gsCombatStats_PanelTypeNameR(5)"
+		text point 16
+		text align left center
+		text color 255 255 255 255
+	}
+	text
+	{
+		area 736 378 160 28
+		enabled "gsCombatStats_TypeVis()"
+		text lua "gsCombatStats_PanelTypeValR(5)"
+		text point 16
+		text align right center
+		text color 255 255 255 255
+	}
+
+	--------------- 底部：召唤物合计 + 视图按钮 ---------------
+
+	label
+	{
+		area 140 412 460 24
+		enabled true
+		text lua "gsCombatStats_PanelFooter()"
+		text point 14
+		text align left center
+		text color 200 200 200 255
+	}
+
+	text
+	{
+		area 140 440 92 24
+		enabled true
+		action "gsCombatStats_SetView('acc')"
+		actionAlt "gsCombatStats_SetView('acc')"
+		text lua "gsCombatStats_T('view.acc')"
+		text point 15
+		text align center center
+		text color 255 255 255 255
+	}
+
+	text
+	{
+		area 236 440 92 24
+		enabled true
+		action "gsCombatStats_SetView('cur')"
+		actionAlt "gsCombatStats_SetView('cur')"
+		text lua "gsCombatStats_T('view.cur')"
+		text point 15
+		text align center center
+		text color 255 255 255 255
+	}
+
+	text
+	{
+		area 332 440 92 24
+		enabled true
+		action "gsCombatStats_SetView('last')"
+		actionAlt "gsCombatStats_SetView('last')"
+		text lua "gsCombatStats_T('view.last')"
+		text point 15
+		text align center center
+		text color 255 255 255 255
+	}
+
+	text
+	{
+		area 428 440 92 24
+		enabled true
+		action "gsCombatStats_SetView('type')"
+		actionAlt "gsCombatStats_SetView('type')"
+		text lua "gsCombatStats_T('view.type')"
+		text point 15
+		text align center center
+		text color 255 255 255 255
+	}
+
+	text
+	{
+		area 524 440 92 24
+		enabled true
+		action "gsCombatStats_SetView('graph')"
+		actionAlt "gsCombatStats_SetView('graph')"
+		text lua "gsCombatStats_T('view.graph')"
+		text point 15
+		text align center center
+		text color 255 255 255 255
+	}
+
+	label
+	{
+		area 620 440 170 24
+		enabled true
+		text lua "gsCombatStats_T('menu.hotkey')"
+		text point 11
+		text align right center
+		text color 160 160 160 255
+	}
+
+	--------------- 关闭（右上角，别放右下）---------------
+
+	label
+	{
+		name "GSCS_CloseBg"
+		area 800 138 110 30
+		enabled true
+		rectangle 1
+		rectangle opacity 1000
+	}
+
+	text
+	{
+		name "GSCS_Close"
+		area 800 138 110 30
+		enabled true
+		action "gsCombatStats_PanelClose()"
+		actionAlt "gsCombatStats_PanelClose()"
+		text lua "gsCombatStats_T('menu.close')"
+		text point 15
+		text align center center
+		text color 255 255 255 255
+	}
+
+	--------------- 帮助（右下角 ? 按钮；帮助页 = 左侧 4 子项 + 右侧正文）---------------
+
+	text
+	{
+		name "GSCS_Help"
+		area 800 438 44 28
+		enabled true
+		action "gsCombatStats_ToggleHelp()"
+		actionAlt "gsCombatStats_ToggleHelp()"
+		text lua "gsCombatStats_HelpButton()"
+		text point 20
+		text align center center
+		text color 220 200 160 255
+	}
+
+	--------------- 帮助页左侧子项（4 个，只有帮助页存在）---------------
+	-- 必须排在队员行之后才能吃到点击；enabled lua 让它们在表格页整个消失，
+	-- 否则这 4 块会盖住队员名（z 序 = 声明顺序）。
+
+	text
+	{
+		name "GSCS_HelpTab1"
+		area 140 178 190 30
+		enabled "gsCombatStats_HelpVis()"
+		action "gsCombatStats_HelpPick('views')"
+		actionAlt "gsCombatStats_HelpPick('views')"
+		text lua "gsCombatStats_HelpTab('views')"
+		text point 15
+		text align left center
+		text color 240 220 160 255
+	}
+
+	text
+	{
+		name "GSCS_HelpTab2"
+		area 140 216 190 30
+		enabled "gsCombatStats_HelpVis()"
+		action "gsCombatStats_HelpPick('controls')"
+		actionAlt "gsCombatStats_HelpPick('controls')"
+		text lua "gsCombatStats_HelpTab('controls')"
+		text point 15
+		text align left center
+		text color 240 220 160 255
+	}
+
+	text
+	{
+		name "GSCS_HelpTab3"
+		area 140 254 190 30
+		enabled "gsCombatStats_HelpVis()"
+		action "gsCombatStats_HelpPick('defs')"
+		actionAlt "gsCombatStats_HelpPick('defs')"
+		text lua "gsCombatStats_HelpTab('defs')"
+		text point 15
+		text align left center
+		text color 240 220 160 255
+	}
+
+	text
+	{
+		name "GSCS_HelpTab4"
+		area 140 292 190 30
+		enabled "gsCombatStats_HelpVis()"
+		action "gsCombatStats_HelpPick('notes')"
+		actionAlt "gsCombatStats_HelpPick('notes')"
+		text lua "gsCombatStats_HelpTab('notes')"
+		text point 15
+		text align left center
+		text color 240 220 160 255
+	}
+
+	-- 图例：一行 6 格放在 footer 那条带子（y=410，曲线横轴刻度之下、按钮之上）。
+-- 图例文字用 label 画（label 不吃点击），点击交给同位置 6 个不带 bam 的 button 热区。
+-- 这一整块声明在文件最末：.menu 的声明顺序就是 z 序，footer 的 label 虽然不响应点击，
+-- 但只要排在它后面就会把热区吃掉（0.18.1 之前图例在 y=174/196，既压住列头又被帮助页压住）。
+	label
+	{
+		area  150 410 116 22
+		enabled true
+		text lua "gsCombatStats_SparkLegend(0)"
+		text point 13
+		text align left center
+		text color 230 159 0 255
+	}
+
+	label
+	{
+		area  268 410 116 22
+		enabled true
+		text lua "gsCombatStats_SparkLegend(1)"
+		text point 13
+		text align left center
+		text color 86 180 233 255
+	}
+
+	label
+	{
+		area  386 410 116 22
+		enabled true
+		text lua "gsCombatStats_SparkLegend(2)"
+		text point 13
+		text align left center
+		text color 0 158 115 255
+	}
+
+	label
+	{
+		area  504 410 116 22
+		enabled true
+		text lua "gsCombatStats_SparkLegend(3)"
+		text point 13
+		text align left center
+		text color 240 228 66 255
+	}
+
+	label
+	{
+		area  622 410 116 22
+		enabled true
+		text lua "gsCombatStats_SparkLegend(4)"
+		text point 13
+		text align left center
+		text color 204 121 167 255
+	}
+
+	label
+	{
+		area  740 410 116 22
+		enabled true
+		text lua "gsCombatStats_SparkLegend(5)"
+		text point 13
+		text align left center
+		text color 255 255 255 255
+	}
+
+	-- 无 bam 的 button 只提供点击热区（原版 UI.MENU 也是这样用的），不画任何东西。
+	button
+	{
+		area  150 410 116 22
+		action "gsCombatStats_SparkSolo(0)"
+		actionAlt "gsCombatStats_SparkSolo(0)"
+	}
+
+	button
+	{
+		area  268 410 116 22
+		action "gsCombatStats_SparkSolo(1)"
+		actionAlt "gsCombatStats_SparkSolo(1)"
+	}
+
+	button
+	{
+		area  386 410 116 22
+		action "gsCombatStats_SparkSolo(2)"
+		actionAlt "gsCombatStats_SparkSolo(2)"
+	}
+
+	button
+	{
+		area  504 410 116 22
+		action "gsCombatStats_SparkSolo(3)"
+		actionAlt "gsCombatStats_SparkSolo(3)"
+	}
+
+	button
+	{
+		area  622 410 116 22
+		action "gsCombatStats_SparkSolo(4)"
+		actionAlt "gsCombatStats_SparkSolo(4)"
+	}
+
+	button
+	{
+		area  740 410 116 22
+		action "gsCombatStats_SparkSolo(5)"
+		actionAlt "gsCombatStats_SparkSolo(5)"
+	}
+
+	-- 明细页换人按钮：声明在最后，盖住 footer 的图例热区；其它视图整块不画
+	text
+	{
+		area 604 412 94 24
+		enabled "gsCombatStats_TypeVis()"
+		action "gsCombatStats_TypePrev()"
+		actionAlt "gsCombatStats_TypePrev()"
+		text lua "gsCombatStats_T('col.prev')"
+		text point 14
+		text align right center
+		text color 220 200 160 255
+	}
+
+	text
+	{
+		area 704 412 94 24
+		enabled "gsCombatStats_TypeVis()"
+		action "gsCombatStats_TypeNext()"
+		actionAlt "gsCombatStats_TypeNext()"
+		text lua "gsCombatStats_T('col.next')"
+		text point 14
+		text align left center
+		text color 220 200 160 255
+	}
+}

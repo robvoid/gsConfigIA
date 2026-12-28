@@ -614,6 +614,13 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   或文件缺失时跳过。沙箱安装、卸载回滚、重装均通过，未进游戏实测。详见
   [damage-shield-resonance.md](damage-shield-resonance.md)。
 
+- **gsCombatStats 0.91.1 移植（2026-12-28 `u009_20261227_gscombatstats_v0911`）**：
+  用 `lua/gscs/` 下的新版 `M_GSCS.lua` / `M_GSCSZH.lua` / `M_GSCSEN.lua` /
+  `gscsui.menu` 覆盖 `override`（未装 gsCombatStats、找不到 `M_GSCS.lua` 时跳过），
+  把战斗统计面板更新到 0.91.1：承伤 / 治疗改为两行表头并支持点分组 `+/-` 切紧凑模式
+  （开关写 `gsdmg_ui_tkc` / `gsdmg_ui_hlc` 随存档保存）、明细视图改左右两列 Top 12、
+  换人箭头移到底部。覆盖后校验版本号与新控件 / 文案特征，不符时打印警告。
+
 - **任务硬限时放宽（2026-12-27 `u008_20261227_timer_*`）**：只放宽超时会失败 / 离队的硬限时，
   任务起始 / 阶段触发、据点后续等待、催促对话与恋爱计时均不改。四个子函数分别处理：
   `timer_npc_personal`（`MAZZYJ.DLG` `PalaDead` 2 倍、`GERHAR.DLG` `JaellaDead` 10→20 天）、
