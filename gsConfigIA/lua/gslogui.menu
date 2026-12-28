@@ -1,0 +1,341 @@
+menu
+{
+	name "GSCLF_TEMPLATES"
+	ignoreesc
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 0 and gsLogBtnVisible(1)"
+			text lua "gsLogBtnLabel(1)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(1)"
+		}
+		name "GSCLF_PC_1"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 0 and gsLogBtnVisible(2)"
+			text lua "gsLogBtnLabel(2)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(2)"
+		}
+		name "GSCLF_PC_2"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 0 and gsLogBtnVisible(3)"
+			text lua "gsLogBtnLabel(3)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(3)"
+		}
+		name "GSCLF_PC_3"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 0 and gsLogBtnVisible(4)"
+			text lua "gsLogBtnLabel(4)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(4)"
+		}
+		name "GSCLF_PC_4"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 0 and gsLogBtnVisible(5)"
+			text lua "gsLogBtnLabel(5)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(5)"
+		}
+		name "GSCLF_PC_5"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 0 and gsLogBtnVisible(6)"
+			text lua "gsLogBtnLabel(6)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(6)"
+		}
+		name "GSCLF_PC_6"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 0 and gsLogBtnVisible(7)"
+			text lua "gsLogBtnLabel(7)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(7)"
+		}
+		name "GSCLF_PC_7"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 0 and gsLogBtnVisible(8)"
+			text lua "gsLogBtnLabel(8)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(8)"
+		}
+		name "GSCLF_PC_8"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 1 and gsLogBtnVisible(1)"
+			text lua "gsLogBtnLabel(1)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(1)"
+		}
+		name "GSCLF_MOD_1"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 1 and gsLogBtnVisible(2)"
+			text lua "gsLogBtnLabel(2)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(2)"
+		}
+		name "GSCLF_MOD_2"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 1 and gsLogBtnVisible(3)"
+			text lua "gsLogBtnLabel(3)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(3)"
+		}
+		name "GSCLF_MOD_3"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 1 and gsLogBtnVisible(4)"
+			text lua "gsLogBtnLabel(4)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(4)"
+		}
+		name "GSCLF_MOD_4"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 1 and gsLogBtnVisible(5)"
+			text lua "gsLogBtnLabel(5)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(5)"
+		}
+		name "GSCLF_MOD_5"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 1 and gsLogBtnVisible(6)"
+			text lua "gsLogBtnLabel(6)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(6)"
+		}
+		name "GSCLF_MOD_6"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 1 and gsLogBtnVisible(7)"
+			text lua "gsLogBtnLabel(7)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(7)"
+		}
+		name "GSCLF_MOD_7"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 1 and gsLogBtnVisible(8)"
+			text lua "gsLogBtnLabel(8)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(8)"
+		}
+		name "GSCLF_MOD_8"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 1 and gsLogBtnVisible(1)"
+			text lua "gsLogBtnLabel(1)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(1)"
+		}
+		name "GSCLF_UNL_1"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 1 and gsLogBtnVisible(2)"
+			text lua "gsLogBtnLabel(2)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(2)"
+		}
+		name "GSCLF_UNL_2"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 1 and gsLogBtnVisible(3)"
+			text lua "gsLogBtnLabel(3)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(3)"
+		}
+		name "GSCLF_UNL_3"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 1 and gsLogBtnVisible(4)"
+			text lua "gsLogBtnLabel(4)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(4)"
+		}
+		name "GSCLF_UNL_4"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 1 and gsLogBtnVisible(5)"
+			text lua "gsLogBtnLabel(5)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(5)"
+		}
+		name "GSCLF_UNL_5"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 1 and gsLogBtnVisible(6)"
+			text lua "gsLogBtnLabel(6)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(6)"
+		}
+		name "GSCLF_UNL_6"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 1 and gsLogBtnVisible(7)"
+			text lua "gsLogBtnLabel(7)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(7)"
+		}
+		name "GSCLF_UNL_7"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 1 and gsLogBtnVisible(8)"
+			text lua "gsLogBtnLabel(8)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickBtn(8)"
+		}
+		name "GSCLF_UNL_8"
+	}
+}

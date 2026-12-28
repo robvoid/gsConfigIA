@@ -1,0 +1,53 @@
+// ============================================================================
+// u010_20261228：消息记录（战斗日志）按人员筛选
+// ----------------------------------------------------------------------------
+//   - u010_20261228_combatlog_filter_ui：
+//     游戏消息记录（InfinityUI 的 combatLog）新增按人员筛选：全部 / 队员（最多 6 人，
+//     按头像顺序）/ 其它（不含任何队员名的行）。最多 8 个按钮平铺在消息框顶部，
+//     选中项用 [] 标出，解锁框宽度不足时折两行。队员相关判定用名字子串匹配，
+//     主动（行前缀/来源是队员）与被动（行前缀是队员）都包含。
+//     做法：UI.MENU 三个消息框列表的 table/text 改读阴影表 gsLogView，消息框顶部
+//     留出一条筛选按钮位（列表上移并缩高）；M_GSLOG.lua 每帧重建 gsLogView、维护
+//     过滤状态，gslogui.menu 定义模板由 EEex 注入到三个消息菜单。未装 InfinityUI 时跳过。
+// ============================================================================
+
+DEFINE_ACTION_FUNCTION u010_20261228_combatlog_filter_ui BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~my__RDR.lua~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~UI.MENU~ BEGIN
+			COPY ~%mod_root%/lua/M_GSLOG.lua~ ~override/M_GSLOG.lua~
+			COPY ~%mod_root%/lua/gslogui.menu~ ~override/gslogui.menu~
+			ACTION_IF NOT FILE_CONTAINS_EVALUATED (~M_GSLOG.lua~ ~gsLogFilterTick~) BEGIN
+				PRINT ~[gsConfigIA] u010_20261228/消息记录筛选：警告：override/M_GSLOG.lua 未找到 gsLogFilterTick~
+			END
+			ACTION_IF FILE_CONTAINS_EVALUATED (~UI.MENU~ ~gsLogView~) BEGIN
+				PRINT ~[gsConfigIA] u010_20261228/消息记录筛选：override/UI.MENU 已含筛选补丁，跳过~
+			END ELSE BEGIN
+				PRINT ~[gsConfigIA] u010_20261228/消息记录筛选：绑定 gsLogView，安装 M_GSLOG.lua 与筛选按钮模板 gslogui.menu~
+				COPY_EXISTING ~UI.MENU~ ~override~
+					REPLACE_TEXTUALLY EXACT_MATCH ~text lua "combatLog[rowNumber]"~ ~text lua "gsLogView[rowNumber]"~
+					REPLACE_TEXTUALLY EXACT_MATCH ~table "combatLog"~ ~table "gsLogView"~
+					REPLACE_TEXTUALLY ~^\([ %TAB%]*\)area 12 12 640 176$~ ~\1area 12 28 640 160~
+					REPLACE_TEXTUALLY ~^\([ %TAB%]*\)area 10 8 474 102$~ ~\1area 10 28 474 82~
+					REPLACE_TEXTUALLY ~^\([ %TAB%]*\)area 39 50 453 165$~ ~\1area 39 66 453 149~
+					REPLACE_TEXTUALLY EXACT_MATCH ~enabled "rgBestiaryTick()"~ ~enabled "gsLogFilterTick() or rgBestiaryTick()"~
+					COUNT_REGEXP_INSTANCES ~gsLogView\[rowNumber\]~ gs_u010_lf_text
+					COUNT_REGEXP_INSTANCES ~table "gsLogView"~ gs_u010_lf_tbl
+					COUNT_REGEXP_INSTANCES ~gsLogFilterTick() or rgBestiaryTick()~ gs_u010_lf_tick
+					COUNT_REGEXP_INSTANCES ~area 12 28 640 160~ gs_u010_lf_a1
+					COUNT_REGEXP_INSTANCES ~area 10 28 474 82~ gs_u010_lf_a2
+					COUNT_REGEXP_INSTANCES ~area 39 66 453 149~ gs_u010_lf_a3
+					PATCH_IF (gs_u010_lf_text != 4) OR (gs_u010_lf_tbl != 3) OR (gs_u010_lf_tick != 1) OR (gs_u010_lf_a1 != 1) OR (gs_u010_lf_a2 != 1) OR (gs_u010_lf_a3 != 1) BEGIN
+						PATCH_WARN ~[gsConfigIA] u010_20261228/消息记录筛选：UI.MENU 替换计数 text=%gs_u010_lf_text%（预期 4） table=%gs_u010_lf_tbl%（预期 3） tick=%gs_u010_lf_tick%（预期 1） area=%gs_u010_lf_a1%/%gs_u010_lf_a2%/%gs_u010_lf_a3%（预期 1/1/1）~
+					END
+			END
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u010_20261228/消息记录筛选：找不到 UI.MENU（InfinityUI 安装不完整？），跳过~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u010_20261228/消息记录筛选：未安装 InfinityUI（找不到 my__RDR.lua），跳过~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u010_20261228 BEGIN
+	LAF u010_20261228_combatlog_filter_ui END
+END

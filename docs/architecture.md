@@ -621,6 +621,28 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   （开关写 `gsdmg_ui_tkc` / `gsdmg_ui_hlc` 随存档保存）、明细视图改左右两列 Top 12、
   换人箭头移到底部。覆盖后校验版本号与新控件 / 文案特征，不符时打印警告。
 
+- **消息记录按人员筛选（2026-12-28 `u010_20261228_combatlog_filter_ui`）**：
+  InfinityUI 的 `UI.MENU` 三个消息框列表（`WORLD_MESSAGES` / `RGWORLD_MESSAGES` /
+  `RGWORLD_MESSAGES_UNLOCKED`）原本读取引擎维护的全局 `combatLog`；安装期把列表的
+  `table` / `text lua` 改读阴影表 `gsLogView`，并在列表顶部留出一条 20 px 的按钮位
+  （三条 `area` 行同时缩小列表高度）。`lua/M_GSLOG.lua`（复制到 `override/M_GSLOG.lua`）
+  在 `WORLD_ACTIONBAR` 的逐帧 `enabled "gsLogFilterTick() or rgBestiaryTick()"` 里运行：
+  按 250 ms 节流读取 0..#队员 头像 tooltip 第一行作为队员名（`gsLogView` 表变更检测
+  只在 `combatLog` 行数 / 首尾行变化时重建），过滤状态为「全部 / 某队员 / 其它」；
+  命中判定先去 `^0x........` / `^-` 颜色标签再做名字子串匹配（主动行前缀或正文来源
+  含队员名、被动行前缀含队员名都算命中，「其它」= 不含任何队员名）。筛选按钮在消息框
+  顶部平铺：槽位 1=`全部`、2..N+1=各队员（头像顺序，最多 6 人）、N+2=`其它`，最多
+  8 个；`gslogui.menu` 为三种模式各定义 8 个 `text` 模板（`GSCLF_PC_n` / `GSCLF_MOD_n` /
+  `GSCLF_UNL_n`，各自 `enabled` 带 `RgMessageboxUnlocked` / `RgIsModernHud` 条件 +
+  `gsLogBtnVisible(n)`），经 `EEex_Menu_InjectTemplateInstance` 注入三个消息菜单；
+  按钮文本由 `gsLogBtnLabel(slot)` 动态给出（选中项加 `[]`，按格子像素宽度截断），
+  点击 `gsLogClickBtn(slot)` 直接设过滤目标。每帧按列表 `Infinity_GetArea` 把可见槽位
+  等分平铺在列表上方；解锁消息框宽度不足（`innerW < n*40+(n-1)*4`）时折成两行，
+  列表几何在 tick 中按 `rgMessagesRectUnlocked` 重算（单行 `+12/+28/-24/-40`，两行
+  顶部再加 22 px）。切换时重置滚动到底部；队员更换后若当前筛选对象已不在队中自动
+  回到「全部」。未装 InfinityUI 时跳过，未进游戏实测（桩测覆盖平铺标签、`[]` 选中态、
+  窄框两行布局、各槽位点击过滤 + 颜色标签 + 主动/被动行；沙箱安装/卸载通过）。
+
 - **任务硬限时放宽（2026-12-27 `u008_20261227_timer_*`）**：只放宽超时会失败 / 离队的硬限时，
   任务起始 / 阶段触发、据点后续等待、催促对话与恋爱计时均不改。四个子函数分别处理：
   `timer_npc_personal`（`MAZZYJ.DLG` `PalaDead` 2 倍、`GERHAR.DLG` `JaellaDead` 10→20 天）、

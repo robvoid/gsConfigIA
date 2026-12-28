@@ -149,3 +149,13 @@ BEGIN @9
 REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
 
 LAF gs_upgrade_install END
+
+// ----------------------------------------------------------------------------
+// 组件 10（#9）：增量升级补丁组件（u010_20261228 批次，2026-12-28 追加）
+// 消息记录（战斗日志）按人员筛选（全部 / 队员 / 其它）。
+// build_patch.py 取最后一个 BEGIN 的 0 基编号作为目标编号。
+// ----------------------------------------------------------------------------
+BEGIN @10
+REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
+
+LAF gs_upgrade_install END
