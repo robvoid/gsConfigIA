@@ -1,6 +1,27 @@
 // ============================================================================
-// u009_20261227：盲眼邪教（BeholderPlot）神殿联系人卡对话修复
+// u009_20261227：盲眼邪教（BeholderPlot）神殿联系人卡对话修复 + 伤害类型颜色修复
+// + 火焰盾类反伤防无限互弹
 // ----------------------------------------------------------------------------
+//   - u009_20261227_damage_type_color_template_order：
+//     中文 dialog.tlk 的伤害反馈模板把 <DAMAGER> 放在 <AMOUNT>/<TYPE> 前面，
+//     而 cdtweaks #250（NPC名字和提示信息赋予颜色）把可入队 NPC 的 CRE 名字
+//     strref 改成 ^0x...名字^-。引擎 CGameEffectDamage::DisplayDamageAmount
+//     给整段伤害消息套伤害类型颜色，名字里的 ^- 会提前结束颜色，导致后面的
+//     伤害类型文字失去原版颜色。只精确匹配中文原版 1254/1255/3805 三条模板，
+//     把 <DAMAGER> 挪到句尾（"…，来自<DAMAGER>"）；不改英文/其它语言，
+//     不动名字颜色，重复执行/已修改的模板自动跳过。
+//   - u009_20261227_damage_shield_resonance_guard：
+//     BG2EE 2.6 起因 opcode 232 移入外部 EFF，火焰盾类反伤会互相触发形成
+//     无限互弹。按 EE Fixpack / IA 既有做法，给反击伤害法术补一条
+//     Protection from spell (206)，Duration=1、Target=Preset target、
+//     Resource=自身：第一次命中后目标短时间免疫同一反击，循环断开。
+//     对象：SPWI403D（蓝火盾）、SPWI418D（红火盾）、SPWII33（普通天鹅女
+//     羽翼拍击，对齐 SPWII35/36）、Q6XDS4A（荆棘术反击，覆盖 Q6XDS4/B）。
+//     强酸护盾 SPPR418：IA 原本想指向 SPPR953D 但 2.6 把 232 移进
+//     SPWI418D.EFF 后改写落空；这里复制一份 SPWI418D 反击为 GSU9ACD.SPL
+//     （保持红火盾的范围/投射物/穿透镜影不变，仅把伤害类型从 FIRE 改成
+//     ACID，同样追加 206 自防护），并用新 EFF GSU9ACE.EFF 接管 SPPR418 的
+//     Use EFF，让强酸护盾的反伤回到酸伤且不再互弹。
 //   - u009_20261227_beholderplot_temple_contact_area_guard：
 //     cdtweaks #1160（Multiple Strongholds 无限制）的 stronghold_temples.d 把
 //     BHARVAL.DLG / BHNALLA.DLG 的 state 0（街头初遇）顶层触发器改成只有
@@ -39,6 +60,111 @@ DEFINE_ACTION_FUNCTION u009_20261227_beholderplot_temple_contact_area_guard BEGI
 	END
 END
 
+DEFINE_ACTION_FUNCTION u009_20261227_damage_type_color_template_order BEGIN
+	ACTION_GET_STRREF 1254 gs_u009_cur_1254
+	ACTION_IF ("%gs_u009_cur_1254%" STRING_COMPARE_CASE "受到<DAMAGER>的<AMOUNT>点<TYPE>伤害（<RESISTED>点伤害被抗性抵消）" = 0) BEGIN
+		STRING_SET_EVALUATE 1254 ~受到<AMOUNT>点<TYPE>伤害（<RESISTED>点伤害被抗性抵消），来自<DAMAGER>~
+		ACTION_GET_STRREF 1254 gs_u009_new_1254
+		ACTION_IF ("%gs_u009_new_1254%" STRING_COMPARE_CASE "受到<AMOUNT>点<TYPE>伤害（<RESISTED>点伤害被抗性抵消），来自<DAMAGER>" = 0) BEGIN
+			PRINT ~[gsConfigIA] u009_20261227/伤害类型颜色：1254 模板已改为伤害在前、来源在后~
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u009_20261227/伤害类型颜色：警告：1254 模板改写后校验不一致~
+		END
+	END ELSE BEGIN
+		ACTION_IF ("%gs_u009_cur_1254%" STRING_COMPARE_CASE "受到<AMOUNT>点<TYPE>伤害（<RESISTED>点伤害被抗性抵消），来自<DAMAGER>" = 0) BEGIN
+			PRINT ~[gsConfigIA] u009_20261227/伤害类型颜色：1254 已是目标模板，跳过~
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u009_20261227/伤害类型颜色：1254 不是预期中文模板，跳过~
+		END
+	END
+
+	ACTION_GET_STRREF 1255 gs_u009_cur_1255
+	ACTION_IF ("%gs_u009_cur_1255%" STRING_COMPARE_CASE "受到<DAMAGER>的<AMOUNT>点<TYPE>伤害（<RESISTED>点额外伤害）" = 0) BEGIN
+		STRING_SET_EVALUATE 1255 ~受到<AMOUNT>点<TYPE>伤害（<RESISTED>点额外伤害），来自<DAMAGER>~
+		ACTION_GET_STRREF 1255 gs_u009_new_1255
+		ACTION_IF ("%gs_u009_new_1255%" STRING_COMPARE_CASE "受到<AMOUNT>点<TYPE>伤害（<RESISTED>点额外伤害），来自<DAMAGER>" = 0) BEGIN
+			PRINT ~[gsConfigIA] u009_20261227/伤害类型颜色：1255 模板已改为伤害在前、来源在后~
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u009_20261227/伤害类型颜色：警告：1255 模板改写后校验不一致~
+		END
+	END ELSE BEGIN
+		ACTION_IF ("%gs_u009_cur_1255%" STRING_COMPARE_CASE "受到<AMOUNT>点<TYPE>伤害（<RESISTED>点额外伤害），来自<DAMAGER>" = 0) BEGIN
+			PRINT ~[gsConfigIA] u009_20261227/伤害类型颜色：1255 已是目标模板，跳过~
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u009_20261227/伤害类型颜色：1255 不是预期中文模板，跳过~
+		END
+	END
+
+	ACTION_GET_STRREF 3805 gs_u009_cur_3805
+	ACTION_IF ("%gs_u009_cur_3805%" STRING_COMPARE_CASE "受到<DAMAGER>的<AMOUNT>点<TYPE>伤害" = 0) BEGIN
+		STRING_SET_EVALUATE 3805 ~受到<AMOUNT>点<TYPE>伤害，来自<DAMAGER>~
+		ACTION_GET_STRREF 3805 gs_u009_new_3805
+		ACTION_IF ("%gs_u009_new_3805%" STRING_COMPARE_CASE "受到<AMOUNT>点<TYPE>伤害，来自<DAMAGER>" = 0) BEGIN
+			PRINT ~[gsConfigIA] u009_20261227/伤害类型颜色：3805 模板已改为伤害在前、来源在后~
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u009_20261227/伤害类型颜色：警告：3805 模板改写后校验不一致~
+		END
+	END ELSE BEGIN
+		ACTION_IF ("%gs_u009_cur_3805%" STRING_COMPARE_CASE "受到<AMOUNT>点<TYPE>伤害，来自<DAMAGER>" = 0) BEGIN
+			PRINT ~[gsConfigIA] u009_20261227/伤害类型颜色：3805 已是目标模板，跳过~
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u009_20261227/伤害类型颜色：3805 不是预期中文模板，跳过~
+		END
+	END
+END
+
+DEFINE_ACTION_FUNCTION u009_20261227_add_self_206 STR_VAR spell = ~~ BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~%spell%.spl~ BEGIN
+		ACTION_IF FILE_CONTAINS_EVALUATED (~%spell%.spl~ ~%spell%~) BEGIN
+			PRINT ~[gsConfigIA] u009_20261227/防互弹：%spell%.spl 已含自身免疫（206），跳过~
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u009_20261227/防互弹：%spell%.spl 追加 Protection from spell (206)（Resource=%spell%，Duration=1）~
+			COPY_EXISTING ~%spell%.spl~ ~override~
+				LPF ADD_SPELL_EFFECT INT_VAR opcode=206 target=2 timing=0 duration=1 probability1=100 STR_VAR resource=~%spell%~ END
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u009_20261227/防互弹：找不到 %spell%.spl，跳过~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u009_20261227_acid_shield_retaliation_fix BEGIN
+	ACTION_IF FILE_EXISTS_IN_GAME ~SPPR418.SPL~ BEGIN
+		ACTION_IF FILE_CONTAINS_EVALUATED (~SPPR418.SPL~ ~GSU9ACE~) BEGIN
+			PRINT ~[gsConfigIA] u009_20261227/强酸护盾：SPPR418.SPL 已指向 GSU9ACE.EFF，跳过~
+		END ELSE BEGIN
+			ACTION_IF FILE_EXISTS_IN_GAME ~SPWI418D.SPL~ BEGIN
+				ACTION_IF FILE_EXISTS_IN_GAME ~SPWI418D.EFF~ BEGIN
+					PRINT ~[gsConfigIA] u009_20261227/强酸护盾：复制红火盾反击为 GSU9ACD.SPL，改成 1d8+2 酸伤并加 206 自防护；SPPR418 改用 GSU9ACE.EFF~
+					COPY_EXISTING ~SPWI418D.SPL~ ~override/GSU9ACD.SPL~
+						LPF ALTER_SPELL_EFFECT INT_VAR check_headers=1 match_opcode=12 parameter2=65536 END
+						LPF DELETE_SPELL_EFFECT INT_VAR opcode_to_delete=206 END
+						LPF ADD_SPELL_EFFECT INT_VAR opcode=206 target=2 timing=0 duration=1 probability1=100 STR_VAR resource=~GSU9ACD~ END
+					COPY_EXISTING ~SPWI418D.EFF~ ~override/GSU9ACE.EFF~
+						WRITE_ASCII 0x30 ~GSU9ACD~ #8
+					COPY_EXISTING ~SPPR418.SPL~ ~override~
+						LPF ALTER_SPELL_EFFECT INT_VAR check_headers=1 match_opcode=177 STR_VAR resource=~GSU9ACE~ END
+				END ELSE BEGIN
+					PRINT ~[gsConfigIA] u009_20261227/强酸护盾：找不到 SPWI418D.EFF，跳过~
+				END
+			END ELSE BEGIN
+				PRINT ~[gsConfigIA] u009_20261227/强酸护盾：找不到 SPWI418D.SPL，跳过~
+			END
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u009_20261227/强酸护盾：找不到 SPPR418.SPL（未安装强化铁砧？），跳过~
+	END
+END
+
+DEFINE_ACTION_FUNCTION u009_20261227_damage_shield_resonance_guard BEGIN
+	LAF u009_20261227_acid_shield_retaliation_fix END
+	LAF u009_20261227_add_self_206 STR_VAR spell=~SPWI403D~ END
+	LAF u009_20261227_add_self_206 STR_VAR spell=~SPWI418D~ END
+	LAF u009_20261227_add_self_206 STR_VAR spell=~SPWII33~ END
+	LAF u009_20261227_add_self_206 STR_VAR spell=~Q6XDS4A~ END
+END
+
 DEFINE_ACTION_FUNCTION u009_20261227 BEGIN
 	LAF u009_20261227_beholderplot_temple_contact_area_guard END
+	LAF u009_20261227_damage_type_color_template_order END
+	LAF u009_20261227_damage_shield_resonance_guard END
 END

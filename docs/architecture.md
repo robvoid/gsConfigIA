@@ -591,6 +591,29 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   安装两次（首次安装 + 重装回滚重跑）均 `SUCCESSFULLY INSTALLED`、无警告，DLG 顶层
   触发恢复正确；未进游戏实测。
 
+- **伤害类型文字颜色修复（2026-12-27 `u009_20261227_damage_type_color_template_order`）**：
+  中文 `dialog.tlk` 的三条原版伤害反馈模板（`1254` / `1255` / `3805`）把 `<DAMAGER>` 放在
+  `<AMOUNT>` / `<TYPE>` 前面；cdtweaks #250（NPC 名字和提示信息赋予颜色）把可入队 NPC / 魔宠等的
+  CRE 名字 strref 改写成 `^0xFFxxxxxx名字^-`（主环境如 `MINSC7.CRE` 的 Name/Tooltip = strref
+  112086 = `^0xFF996774明斯克^-`）。引擎 `CGameEffectDamage::DisplayDamageAmount` 把伤害类型颜色
+  存到 `CMessageDisplayText` 的 `m_textColor`，`CMessageDisplayText::Run` → `CScreenWorld::DisplayText`
+  用 `^%#010x%s^-` 包整段文本；`<DAMAGER>` 代入的彩色名字里的 `^-` 会提前结束外层伤害颜色，
+  后面的 `<TYPE>` 回到默认色；英文模板 `<TYPE>` 在 `<DAMAGER>` 前所以不受影响。u009 用
+  `ACTION_GET_STRREF` 精确匹配原版中文文本后 `STRING_SET_EVALUATE` 改成
+  「受到<AMOUNT>点<TYPE>伤害（…），来自<DAMAGER>」；非中文 / 已被其它 mod 改过 / 已是目标文本都跳过，
+  卸载时 WeiDU 还原旧字符串。详见 [damage-type-colors.md](damage-type-colors.md)。
+
+- **火焰盾类反伤防无限互弹（2026-12-27 `u009_20261227_damage_shield_resonance_guard`）**：
+  BG2EE 2.6 起 opcode 232 移入外部 EFF，火焰盾类反击会互相触发；按 EE Fixpack / IA 的做法，
+  在反击伤害法术末尾追加 `Protection from spell (206)`（Target=Preset target、Duration=1、
+  Resource=自身）。对 `SPWI403D`、`SPWI418D`、`SPWII33`、`Q6XDS4A` 各追加一条；`Q6XDS4` /
+  `Q6XDS4B` 共用 `Q6XDS4A`。强酸护盾 `SPPR418` 因 IA 的 232 改写落在 2.6 外部 EFF 重构后落空，
+  补丁复制 `SPWI418D.SPL` 为 `GSU9ACD.SPL`（`Damage (12)` parameter2 从 FIRE 改 ACID，保留范围 /
+  投射物 / 穿透镜影，删旧 206 后加一条 `Resource=GSU9ACD.SPL` 的 206），复制 `SPWI418D.EFF`
+  为 `GSU9ACE.EFF` 并把 `SPPR418` 全部 14 个能力头的 `Use EFF file (177)` 改指它；已有防互弹资源
+  或文件缺失时跳过。沙箱安装、卸载回滚、重装均通过，未进游戏实测。详见
+  [damage-shield-resonance.md](damage-shield-resonance.md)。
+
 - **任务硬限时放宽（2026-12-27 `u008_20261227_timer_*`）**：只放宽超时会失败 / 离队的硬限时，
   任务起始 / 阶段触发、据点后续等待、催促对话与恋爱计时均不改。四个子函数分别处理：
   `timer_npc_personal`（`MAZZYJ.DLG` `PalaDead` 2 倍、`GERHAR.DLG` `JaellaDead` 10→20 天）、
