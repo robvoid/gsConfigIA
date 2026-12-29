@@ -25,8 +25,9 @@
 //     字段把物品替换成 MISC56（坏掉的武器）或移除。清空这 4 个 ITM 的
 //     Used up item（仅原值为 MISC56 时改，已是空则跳过），到期直接移除不留下坏武器。
 //   - u010_20261228_dispel_remove_report：
-//     移除魔法/解除魔法（opcode 58）与破魔类法术（secondary type = 4 MagicAttack
-//     的 opcode 221 / 230）实际移除效果时，在消息记录播出目标失去了哪些法术。
+//     移除魔法/解除魔法（opcode 58）、破魔类法术（secondary type = 4 MagicAttack
+//     的 opcode 221 / 230）与移除学派（opcode 220 / 229）实际移除效果时，
+//     在消息记录播出目标失去了哪些法术。
 //     入口钩子快照目标两个效果列表（按 sourceRes 统计，过滤纯显示类 opcode），
 //     列表结算回调对比差额后经 CMessageDisplayText 写入消息栏；只播报与玩家
 //     队伍相关的事件，没移除任何效果时不播报。未安装 EEex 时跳过。
@@ -103,7 +104,7 @@ END
 DEFINE_ACTION_FUNCTION u010_20261228_dispel_remove_report BEGIN
 	ACTION_IF (FILE_EXISTS_IN_GAME ~EEex_Sprite.lua~) OR (FILE_EXISTS_IN_GAME ~M___EEex.lua~) BEGIN
 		COPY ~%mod_root%/lua/M_GSDSP.lua~ ~override/M_GSDSP.lua~
-		PRINT ~[gsConfigIA] u010_20261228/驱散移除播报：安装 M_GSDSP.lua（移除魔法/解除魔法与 MagicAttack 破魔的移除效果播报）~
+		PRINT ~[gsConfigIA] u010_20261228/驱散移除播报：安装 M_GSDSP.lua（移除魔法/解除魔法、MagicAttack 破魔与移除学派 220/229 的移除效果播报）~
 	END ELSE BEGIN
 		PRINT ~[gsConfigIA] u010_20261228/驱散移除播报：未安装 EEex（找不到 EEex_Sprite.lua / M___EEex.lua），跳过~
 	END

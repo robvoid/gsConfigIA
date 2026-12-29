@@ -148,7 +148,7 @@
   - `伤害`：正文匹配 `点…伤害` 或 `takes … damage`（不会把「施法 伤害术」算进来）；
   - `无效`：正文整句为 `武器无效` / `法术无效`（英文 `Weapon Ineffective` / `Spell Ineffective`，忽略结尾标点），不会把「法术无效结界」算进来；
   - `施法`：正文以 `施法` / `施放` / `施展` / `Casts` / `Cast Spell` 开头且不含失败字样；
-  - `效果移除`：只收 `M_GSDSP.lua` 的驱散 / 破魔移除播报行——正文含 `→` 且含 `：失去 `（`施法者：法术 → 目标：失去 …`），或正文以 `被 ` 开头且含 ` 移除了 `（`目标：被 法术 移除了 …`）。
+  - `效果移除`：只收 `M_GSDSP.lua` 的驱散 / 破魔 / 移除学派移除播报行——正文含 `→` 且含 `：失去 `（`施法者：法术 → 目标：失去 …`），或正文以 `被 ` 开头且含 ` 移除了 `（`目标：被 法术 移除了 …`）。
   切另一名队员保留二级选择；切到 `全部` / `其它` 或队员离队时二级重置为 `all`；切换筛选时重置 `chatboxScrollToBottom=1` / `chatboxScrollTimeLast`。
 - **按钮平铺与自动折行**：第一行槽位 1=`全部`，2..N+1=各队员（按头像顺序，最多 6），N+2=`其它`，最多 8 个；第二行槽位 9..13 固定 5 个 `全部 / 施法 / 无效 / 伤害 / 效果移除`，仅选中具体队员时可见（未选中时预留空行，避免列表跳动）。按钮块在列表上方等分平铺（间距 4、高 20、行距 2），总行数 = 第一行行数 + 1 行二级；经典 / 现代 HUD 第一行单行；解锁消息框按 `rgMessagesRectUnlocked` 内宽计算，若 `innerW < n*40+(n-1)*4` 则第一行自动折两行（每行 `ceil(n/2)` 个），第二行顺延在其下，列表顶部偏移基准为 50 px（`+12/+50`，第一行两行时再 +22），高度相应减去。按钮文本由 `gsLogBtnLabel(slot)` / `gsLogSubBtnLabel(i)` 提供：当前筛选项用 `[]` 包住，按格子像素宽度估算截断（CJK ≈13 px、ASCII ≈6 px，超出加 `..`）；点击 `gsLogClickBtn(slot)` / `gsLogClickSubBtn(i)` 直接设置对应过滤目标。
 - **按钮注入**：`gslogui.menu` 的 `GSCLF_TEMPLATES` 为三种模式各定义 8 个第一行 `text` 模板（`GSCLF_PC_1..8` / `GSCLF_MOD_1..8` / `GSCLF_UNL_1..8`）+ 5 个第二行模板（`GSCLF2_PC_1..5` / `GSCLF2_MOD_1..5` / `GSCLF2_UNL_1..5`）；`enabled` 分别为模式条件 + `gsLogBtnVisible(n)` / `gsLogSubBtnVisible(n)`，`text lua "gsLogBtnLabel(n)"` / `"gsLogSubBtnLabel(n)"`，`action "gsLogClickBtn(n)"` / `"gsLogClickSubBtn(n)"`，`text align center center`。`M_GSLOG.lua` 在 `EEex_Menu_AddAfterMainFileLoadedListener` 回调里 `EEex_Menu_LoadFile("gslogui")` 后对三个消息菜单各注入 13 个实例（第一行 instanceId 1..8，第二行 9..13），每帧按 `Infinity_GetArea` 定位。没有 EEex 模板 API 时只保留消息列表绑定（默认全部）。

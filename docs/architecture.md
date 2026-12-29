@@ -667,7 +667,7 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
 
 - **驱散 / 破魔移除播报（2026-12-28 `u010_20261228_dispel_remove_report`）**：
   `lua/M_GSDSP.lua`（复制到 `override/M_GSDSP.lua`）在
-  `EEex_Menu_AddAfterMainFileLoadedListener` 回调里给三个移除函数入口打 EEex 自装汇编钩子
+  `EEex_Menu_AddAfterMainFileLoadedListener` 回调里给五个移除函数入口打 EEex 自装汇编钩子
   （`EEex_HookShimFunctionMaintainOriginal` + `EEex_GenLuaCall`，搬运前 5 字节、`#STACK_MOD(8)`
   处理函数入口返回地址造成的栈偏移）：
   - opcode 58（解除魔法 / 移除魔法）：`CGameEffectDispelEffects::ApplyEffect`
@@ -675,12 +675,16 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   - opcode 221（破魔，Remove Secondary Type）：`CGameEffectDispelSecondaryType::ApplyEffect`
     2.6.6.0 `0x1401B2770` / 2.7.3.0 `0x1401B2980`，prologue `40 53 55 41 56`；
   - opcode 230（破魔，Remove One Secondary Type）：`CGameEffectDispelSecondaryTypeOne::ApplyEffect`
-    2.6.6.0 `0x1401B2970` / 2.7.3.0 `0x1401B2B80`，prologue `40 53 55 41 56`。
+    2.6.6.0 `0x1401B2970` / 2.7.3.0 `0x1401B2B80`，prologue `40 53 55 41 56`；
+  - opcode 220（移除学派，Remove School）：`CGameEffectDispelSchool::ApplyEffect`
+    2.6.6.0 `0x1401B2390` / 2.7.3.0 `0x1401B25A0`，prologue `40 53 55 41 56`；
+  - opcode 229（移除单一学派，Remove One School）：`CGameEffectDispelSchoolOne::ApplyEffect`
+    2.6.6.0 `0x1401B2580` / 2.7.3.0 `0x1401B2790`，prologue `40 53 55 41 56`。
   版本判定复用 `M_GSLEG.lua` 的 Unmarshal 签名（两版本钩子函数 prologue 恰好相同），装前逐字节校验
   prologue，不符整套禁用。入口回调 `gsConfigIA_DispelReport_OnRemoveBegin(effect, sprite, kind)`
   先按「目标或施法者（`effect.m_sourceId` → `EEex_GameObject_Get` → `EEex_Sprite_GetPortraitIndex
   >= 0`）至少一方是队员」过滤；opcode 221/230 要求 `effect.m_secondaryType == 4`（MagicAttack），
-  opcode 58 不按 msectype 过滤。随后快照目标 `m_timedEffectList` + `m_equipedEffectList`：按
+  opcode 58 / 220 / 229 不按 msectype 过滤。随后快照目标 `m_timedEffectList` + `m_equipedEffectList`：按
   `m_sourceRes`（大写）统计非纯显示类 opcode 效果数，跳过空 sourceRes 与触发效果自身来源；
   纯显示 opcode 过滤表为 `7,8,9,41,50,51,52,61,66,114,139,140,141,142,174,215,240`。
   在 `EEex_Opcode_AddListsResolvedListener` 注册的回调 `gsConfigIA_DispelReport_OnListsResolved`
@@ -691,7 +695,7 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   `EEex_NewUD("CMessageDisplayText")` + `m_overHead = 0` 写入消息栏（与 `M_GSQ6.lua` 同款，
   失败 fallback `Infinity_DisplayString`）：施法者是队员时 `施法者：法术 → 目标：失去 ...`，
   否则归在目标名下 `目标：被 法术 移除了 ...`。离线单测 `scripts/test_gsdsp.lua` 双运行时
-  35 checks 通过（含 2.6.6.0 钩子安装路径 stub 与药水 ITM 已鉴定名解析）；沙箱安装/卸载/重装通过；未进游戏实测
+  41 checks 通过（含 2.6.6.0 五个钩子安装路径 stub、220/229 播报与药水 ITM 已鉴定名解析）；沙箱安装/卸载/重装通过；未进游戏实测
   （钩子时序、`AddListsResolved` 回调与消息栏显示待实机验证）。
 
 - **任务硬限时放宽（2026-12-27 `u008_20261227_timer_*`）**：只放宽超时会失败 / 离队的硬限时，

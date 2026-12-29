@@ -1,13 +1,14 @@
 -- gsConfigIA u010: 驱散 / 破魔移除播报
 --
--- 需求：移除魔法 / 解除魔法（opcode 58）与破魔类法术（secondary type = 4
--- MagicAttack 的 opcode 221 / 230）实际移除效果时，在消息记录里播报
--- 「目标失去了哪些法术」。只播报与玩家队伍相关的事件（施法者或目标是队员），
--- 过滤纯显示类 opcode；什么都没移除时不播报。
+-- 需求：移除魔法 / 解除魔法（opcode 58）、破魔类法术（secondary type = 4
+-- MagicAttack 的 opcode 221 / 230）与移除学派（opcode 220 / 229）实际移除
+-- 效果时，在消息记录里播报「目标失去了哪些法术」。只播报与玩家队伍相关的事件
+-- （施法者或目标是队员），过滤纯显示类 opcode；什么都没移除时不播报。
 --
 -- 做法：
---   1) 在三个引擎移除函数入口装轻量汇编钩子（CGameEffectDispelEffects /
---      CGameEffectDispelSecondaryType / CGameEffectDispelSecondaryTypeOne 的
+--   1) 在五个引擎移除函数入口装轻量汇编钩子（CGameEffectDispelEffects /
+--      CGameEffectDispelSecondaryType / CGameEffectDispelSecondaryTypeOne /
+--      CGameEffectDispelSchool / CGameEffectDispelSchoolOne 的
 --      ApplyEffect），入口处调用 Lua 快照目标 m_timedEffectList +
 --      m_equipedEffectList（按 sourceRes 聚合法术效果数量，忽略纯显示 opcode
 --      与触发效果自身来源）。
@@ -66,6 +67,10 @@ local GSDR_TARGETS = {
 				sig = { 0x40, 0x53, 0x55, 0x41, 0x56 } },
 			{ addr = 0x1401B2B80, kind = 230, origLabel = "GSDSP-Orig-DispelSecondaryTypeOne",
 				sig = { 0x40, 0x53, 0x55, 0x41, 0x56 } },
+			{ addr = 0x1401B25A0, kind = 220, origLabel = "GSDSP-Orig-DispelSchool",
+				sig = { 0x40, 0x53, 0x55, 0x41, 0x56 } },
+			{ addr = 0x1401B2790, kind = 229, origLabel = "GSDSP-Orig-DispelSchoolOne",
+				sig = { 0x40, 0x53, 0x55, 0x41, 0x56 } },
 		},
 	},
 	["2.6"] = {
@@ -82,6 +87,10 @@ local GSDR_TARGETS = {
 			{ addr = 0x1401B2770, kind = 221, origLabel = "GSDSP-Orig-DispelSecondaryType",
 				sig = { 0x40, 0x53, 0x55, 0x41, 0x56 } },
 			{ addr = 0x1401B2970, kind = 230, origLabel = "GSDSP-Orig-DispelSecondaryTypeOne",
+				sig = { 0x40, 0x53, 0x55, 0x41, 0x56 } },
+			{ addr = 0x1401B2390, kind = 220, origLabel = "GSDSP-Orig-DispelSchool",
+				sig = { 0x40, 0x53, 0x55, 0x41, 0x56 } },
+			{ addr = 0x1401B2580, kind = 229, origLabel = "GSDSP-Orig-DispelSchoolOne",
 				sig = { 0x40, 0x53, 0x55, 0x41, 0x56 } },
 		},
 	},
@@ -253,7 +262,7 @@ local pending = {}
 local function onRemoveBeginImpl(effect, sprite, kind)
 	if not effect or not sprite then return end
 	local k = tonumber(kind) or 0
-	if k ~= 58 and k ~= 221 and k ~= 230 then return end
+	if k ~= 58 and k ~= 221 and k ~= 230 and k ~= 220 and k ~= 229 then return end
 
 	-- 严格 MagicAttack：仅播报 secondary type = 4 的破魔类法术
 	if k == 221 or k == 230 then
