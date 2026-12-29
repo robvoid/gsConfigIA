@@ -338,4 +338,214 @@ menu
 		}
 		name "GSCLF_UNL_8"
 	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 0 and gsLogSubBtnVisible(1)"
+			text lua "gsLogSubBtnLabel(1)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickSubBtn(1)"
+		}
+		name "GSCLF2_PC_1"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 0 and gsLogSubBtnVisible(2)"
+			text lua "gsLogSubBtnLabel(2)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickSubBtn(2)"
+		}
+		name "GSCLF2_PC_2"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 0 and gsLogSubBtnVisible(3)"
+			text lua "gsLogSubBtnLabel(3)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickSubBtn(3)"
+		}
+		name "GSCLF2_PC_3"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 0 and gsLogSubBtnVisible(4)"
+			text lua "gsLogSubBtnLabel(4)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickSubBtn(4)"
+		}
+		name "GSCLF2_PC_4"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 0 and gsLogSubBtnVisible(5)"
+			text lua "gsLogSubBtnLabel(5)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickSubBtn(5)"
+		}
+		name "GSCLF2_PC_5"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 1 and gsLogSubBtnVisible(1)"
+			text lua "gsLogSubBtnLabel(1)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickSubBtn(1)"
+		}
+		name "GSCLF2_MOD_1"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 1 and gsLogSubBtnVisible(2)"
+			text lua "gsLogSubBtnLabel(2)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickSubBtn(2)"
+		}
+		name "GSCLF2_MOD_2"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 1 and gsLogSubBtnVisible(3)"
+			text lua "gsLogSubBtnLabel(3)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickSubBtn(3)"
+		}
+		name "GSCLF2_MOD_3"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 1 and gsLogSubBtnVisible(4)"
+			text lua "gsLogSubBtnLabel(4)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickSubBtn(4)"
+		}
+		name "GSCLF2_MOD_4"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 0 and RgIsModernHud == 1 and gsLogSubBtnVisible(5)"
+			text lua "gsLogSubBtnLabel(5)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickSubBtn(5)"
+		}
+		name "GSCLF2_MOD_5"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 1 and gsLogSubBtnVisible(1)"
+			text lua "gsLogSubBtnLabel(1)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickSubBtn(1)"
+		}
+		name "GSCLF2_UNL_1"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 1 and gsLogSubBtnVisible(2)"
+			text lua "gsLogSubBtnLabel(2)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickSubBtn(2)"
+		}
+		name "GSCLF2_UNL_2"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 1 and gsLogSubBtnVisible(3)"
+			text lua "gsLogSubBtnLabel(3)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickSubBtn(3)"
+		}
+		name "GSCLF2_UNL_3"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 1 and gsLogSubBtnVisible(4)"
+			text lua "gsLogSubBtnLabel(4)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickSubBtn(4)"
+		}
+		name "GSCLF2_UNL_4"
+	}
+
+	template
+	{
+		text
+		{
+			enabled "RgMessageboxUnlocked == 1 and gsLogSubBtnVisible(5)"
+			text lua "gsLogSubBtnLabel(5)"
+			text style "normal"
+			text shadow 1
+			text align center center
+			action "gsLogClickSubBtn(5)"
+		}
+		name "GSCLF2_UNL_5"
+	}
 }

@@ -135,18 +135,23 @@
   2. 只在「单角色模式」复用缓存（当前角色在 `INVENTORY.onOpen` 已由 `Infinity_ActivateInventory()` 刷新，但需先确认队伍面板 / 切人 / 换装等路径不会读到旧表）；
   3. 每次关闭物品栏时强制置脏（只能减少同一次打开期间外的刷新，实际收益接近每次重建，且仍需靠引擎/操作通知区分变化）。
 
-### 2.7 消息记录按人员筛选（`u010_20261228_combatlog_filter_ui`）
+### 2.7 消息记录按人员筛选 + 二级分类（`u010_20261228_combatlog_filter_ui`）
 
-- **目标**：游戏消息记录（InfinityUI 的 `combatLog`）按「队员（最多 6 人）/ 其它」过滤；队员的主动（造成伤害、施法）与被动（挨打）行都包含。不按每个敌人/任意名字过滤，避免无限选项。
-- **数据源**：`UI.MENU` 的 `combatLog` 是引擎维护的格式化行数组（行前缀 `名字: 正文`，颜色为 `^0xFFxxxxxx名字^-`），三个消息框菜单（`WORLD_MESSAGES` / `RGWORLD_MESSAGES` / `RGWORLD_MESSAGES_UNLOCKED`）通过 `table "combatLog"` + `text lua "combatLog[rowNumber]"` 渲染，各自带 `enabled` 模式条件；`rgBestiaryTick()` 每帧在 `WORLD_ACTIONBAR` 的 `enabled` 表达式里运行。
+- **目标**：游戏消息记录（InfinityUI 的 `combatLog`）按「队员（最多 6 人）/ 其它」过滤；队员的主动（造成伤害、施法）与被动（挨打）行都包含。选中具体队员后，下方第二行再按「全部 / 施法 / 无效 / 伤害 / 效果移除」做二级过滤（默认 `全部`＝全显示），与人员筛选 AND 组合。不按每个敌人/任意名字过滤，避免无限选项。
+- **数据源**：`UI.MENU` 的 `combatLog` 是引擎维护的格式化行数组（行前缀 `名字: 正文`，颜色为 `^0xFFxxxxxx名字^-`），三个消息框菜单（`WORLD_MESSAGES` / `RGWORLD_MESSAGES` / `RGWORLD_MESSAGES_UNLOCKED`）通过 `table "combatLog"` + `text lua "combatLog[rowNumber]"` 渲染，各自带 `enabled` 模式条件；`rgBestiaryTick()` 每帧在 `WORLD_ACTIONBAR` 的 `enabled` 表达式里运行。**`combatLog` 只有格式化文字，没有事件类型字段**，二级分类只能按文字模板判定。
 - **安装期改动**（仅当存在 `my__RDR.lua` + `UI.MENU`）：
   - 4 处 `text lua "combatLog[rowNumber]"` 改 `gsLogView[rowNumber]`；3 处 `table "combatLog"` 改 `gsLogView`；
-  - 三条列表 `area` 缩小顶部留按钮条：`area 12 12 640 176 → 12 28 640 160`（经典）、`10 8 474 102 → 10 28 474 82`（现代）、`39 50 453 165 → 39 66 453 149`（解锁）；
+  - 三条列表 `area` 缩小顶部留两行按钮位（第一行人员、第二行二级）：`area 12 12 640 176 → 12 50 640 138`（经典）、`10 8 474 102 → 10 50 474 60`（现代）、`39 50 453 165 → 39 88 453 127`（解锁）；
   - `enabled "rgBestiaryTick()"` 改 `enabled "gsLogFilterTick() or rgBestiaryTick()"`，给过滤刷新挂逐帧入口（两函数都返回 false，行为和原来一致）；
   - 复制 `lua/M_GSLOG.lua → override/M_GSLOG.lua`、`lua/gslogui.menu → override/gslogui.menu`。
-- **运行时**（`M_GSLOG.lua`）：顶层纯 Lua；`gsLogView` 原地清空重建（不换表对象），依据 `combatLog` 的行数 / 首行 / 尾行变化才重建，每 250 ms 节流用 `Infinity_GetPortraitTooltip(0..n-1)` 第一行刷新队员名（去掉颜色标签）；过滤状态 `all / member(name) / other`，判定为去色后子串匹配队员名（`other` = 一个队员名都不含）；切换筛选时重置 `chatboxScrollToBottom=1` / `chatboxScrollTimeLast`；队员离队导致当前筛选对象消失时自动回到 `all`。
-- **按钮平铺与自动折行**：槽位 1=`全部`，2..N+1=各队员（按头像顺序，最多 6），N+2=`其它`，最多 8 个；可见槽位按列表宽度等分平铺在列表上方（间距 4、高 20、行距 2）。经典 / 现代 HUD 固定单行；解锁消息框按 `rgMessagesRectUnlocked` 内宽计算，若 `innerW < n*40+(n-1)*4` 则自动折两行（每行 `ceil(n/2)` 个），列表顶部偏移由 28 增加到 50（`+12/+28` 改为 `+12/+50`，高度相应减去 22）。按钮文本由 `gsLogBtnLabel(slot)` 提供：当前筛选项用 `[]` 包住，按格子像素宽度估算截断（CJK ≈13 px、ASCII ≈6 px，超出加 `..`）；点击 `gsLogClickBtn(slot)` 直接设置对应过滤目标（不再循环）。
-- **按钮注入**：`gslogui.menu` 的 `GSCLF_TEMPLATES` 为三种模式各定义 8 个 `text` 模板（`GSCLF_PC_1..8` / `GSCLF_MOD_1..8` / `GSCLF_UNL_1..8`），`enabled` 为模式条件 + `gsLogBtnVisible(n)`，`text lua "gsLogBtnLabel(n)"`、`action "gsLogClickBtn(n)"`，`text align center center`。`M_GSLOG.lua` 在 `EEex_Menu_AddAfterMainFileLoadedListener` 回调里 `EEex_Menu_LoadFile("gslogui")` 后对三个消息菜单各注入 8 个实例（instanceId 1..8），每帧按 `Infinity_GetArea` 定位。没有 EEex 模板 API 时只保留消息列表绑定（默认全部）。
+- **运行时**（`M_GSLOG.lua`）：顶层纯 Lua；`gsLogView` 原地清空重建（不换表对象），依据 `combatLog` 的行数 / 首行 / 尾行 + 过滤状态变化才重建，每 250 ms 节流用 `Infinity_GetPortraitTooltip(0..n-1)` 第一行刷新队员名（去掉颜色标签）；人员状态 `all / member(name) / other`，二级状态 `all / cast / invalid / damage / removed`（默认 `all`）。人员判定为去色后子串匹配队员名（`other` = 一个队员名都不含）；二级分类在去色后的 `名字: 正文` 上判定：
+  - `伤害`：正文匹配 `点…伤害` 或 `takes … damage`（不会把「施法 伤害术」算进来）；
+  - `无效`：正文整句为 `武器无效` / `法术无效`（英文 `Weapon Ineffective` / `Spell Ineffective`，忽略结尾标点），不会把「法术无效结界」算进来；
+  - `施法`：正文以 `施法` / `施放` / `施展` / `Casts` / `Cast Spell` 开头且不含失败字样；
+  - `效果移除`：只收 `M_GSDSP.lua` 的驱散 / 破魔移除播报行——正文含 `→` 且含 `：失去 `（`施法者：法术 → 目标：失去 …`），或正文以 `被 ` 开头且含 ` 移除了 `（`目标：被 法术 移除了 …`）。
+  切另一名队员保留二级选择；切到 `全部` / `其它` 或队员离队时二级重置为 `all`；切换筛选时重置 `chatboxScrollToBottom=1` / `chatboxScrollTimeLast`。
+- **按钮平铺与自动折行**：第一行槽位 1=`全部`，2..N+1=各队员（按头像顺序，最多 6），N+2=`其它`，最多 8 个；第二行槽位 9..13 固定 5 个 `全部 / 施法 / 无效 / 伤害 / 效果移除`，仅选中具体队员时可见（未选中时预留空行，避免列表跳动）。按钮块在列表上方等分平铺（间距 4、高 20、行距 2），总行数 = 第一行行数 + 1 行二级；经典 / 现代 HUD 第一行单行；解锁消息框按 `rgMessagesRectUnlocked` 内宽计算，若 `innerW < n*40+(n-1)*4` 则第一行自动折两行（每行 `ceil(n/2)` 个），第二行顺延在其下，列表顶部偏移基准为 50 px（`+12/+50`，第一行两行时再 +22），高度相应减去。按钮文本由 `gsLogBtnLabel(slot)` / `gsLogSubBtnLabel(i)` 提供：当前筛选项用 `[]` 包住，按格子像素宽度估算截断（CJK ≈13 px、ASCII ≈6 px，超出加 `..`）；点击 `gsLogClickBtn(slot)` / `gsLogClickSubBtn(i)` 直接设置对应过滤目标。
+- **按钮注入**：`gslogui.menu` 的 `GSCLF_TEMPLATES` 为三种模式各定义 8 个第一行 `text` 模板（`GSCLF_PC_1..8` / `GSCLF_MOD_1..8` / `GSCLF_UNL_1..8`）+ 5 个第二行模板（`GSCLF2_PC_1..5` / `GSCLF2_MOD_1..5` / `GSCLF2_UNL_1..5`）；`enabled` 分别为模式条件 + `gsLogBtnVisible(n)` / `gsLogSubBtnVisible(n)`，`text lua "gsLogBtnLabel(n)"` / `"gsLogSubBtnLabel(n)"`，`action "gsLogClickBtn(n)"` / `"gsLogClickSubBtn(n)"`，`text align center center`。`M_GSLOG.lua` 在 `EEex_Menu_AddAfterMainFileLoadedListener` 回调里 `EEex_Menu_LoadFile("gslogui")` 后对三个消息菜单各注入 13 个实例（第一行 instanceId 1..8，第二行 9..13），每帧按 `Infinity_GetArea` 定位。没有 EEex 模板 API 时只保留消息列表绑定（默认全部）。
 - **自检**：`UI.MENU` 已含 `gsLogView` 时跳过（幂等）；替换后计数 `text=4 / table=3 / tick=1 / area=1+1+1`，不符 `PATCH_WARN`；`M_GSLOG.lua` 复制后确认含 `gsLogFilterTick`；未装 InfinityUI 或找不到 `UI.MENU` 时打印并跳过。
-- **验证**：Lua 5.2.4 与 LuaJIT 2.1 语法检查通过；桩测试（3 名队员、带颜色标签的主动/被动/其它行 + 假注入）两种运行输出一致：平铺标签与 `[]` 选中态正确、点击槽位过滤结果正确、窄解锁框（内宽 176）自动折两行且列表区落到 91 起 87 高（槽位 1–3 每格 56、4–5 每格 86）；WeiDU 25100 沙箱（真实 `UI.MENU`）组件 8 安装 `SUCCESSFULLY INSTALLED`、无 `PATCH_WARN`，卸载 `SUCCESSFULLY REMOVED` 且 `UI.MENU` 恢复原样、新增文件删除；**未进游戏实测**（按钮注入与字串匹配效果待实机确认）。
-- **注意**：名字用子串匹配（单字名/常见名可能误命中；同名生物无法区分；召唤物按自身名字归类为「其它」；无名字的通用消息归「其它」）；被引擎反馈选项关掉的消息本来就不在 `combatLog` 里。
+- **验证**：`scripts/test_gslog.lua` 在 Lua 5.2.4 与 LuaJIT 2.1 下输出一致（58 checks / 0 failure）：13 个按钮注入与两行布局、二级行仅选队员可见、`[]` 选中态、人员 + 四类二级 AND 过滤、法术名不误判（法术无效结界 / 伤害术）、效果移除两种播报格式命中且不误收普通带「移除了」字样消息、切队员保留 / 切全部或其它重置 / 离队回退、窄解锁框折行（两行一级 + 二级，列表 `y=132 / h=66`）；WeiDU 沙箱（真实 `UI.MENU`）组件安装成功、无 `PATCH_WARN`，卸载后恢复原样；**未进游戏实测**（按钮注入与真实消息文本匹配效果待实机确认）。
+- **注意**：名字与分类都靠文字匹配：单字名/常见名可能误命中；同名生物无法区分；召唤物按自身名字归类为「其它」；无名字的通用消息归「其它」；二级分类依赖引擎/播报措辞，未知的新提示行只在二级「全部」显示；被引擎反馈选项关掉的消息本来就不在 `combatLog` 里。

@@ -5,9 +5,11 @@
 //     游戏消息记录（InfinityUI 的 combatLog）新增按人员筛选：全部 / 队员（最多 6 人，
 //     按头像顺序）/ 其它（不含任何队员名的行）。最多 8 个按钮平铺在消息框顶部，
 //     选中项用 [] 标出，解锁框宽度不足时折两行。队员相关判定用名字子串匹配，
-//     主动（行前缀/来源是队员）与被动（行前缀是队员）都包含。
+//     主动（行前缀/来源是队员）与被动（行前缀是队员）都包含。选中具体队员后，
+//     下方出现第二行 5 个筛选按钮（全部 / 施法 / 无效 / 伤害 / 效果移除），
+//     默认全显示；分类按消息文字模板判定，与人员筛选 AND 组合。
 //     做法：UI.MENU 三个消息框列表的 table/text 改读阴影表 gsLogView，消息框顶部
-//     留出一条筛选按钮位（列表上移并缩高）；M_GSLOG.lua 每帧重建 gsLogView、维护
+//     留出两行筛选按钮位（列表上移并缩高）；M_GSLOG.lua 每帧重建 gsLogView、维护
 //     过滤状态，gslogui.menu 定义模板由 EEex 注入到三个消息菜单。未装 InfinityUI 时跳过。
 //   - u010_20261228_legacy_save_clamp：
 //     移植 bg-eeex-ExpandedLegacy 的「原版遗产模式豁免修复」：原版遗产模式给
@@ -17,6 +19,17 @@
 //     251..255 的回绕值加载时一并修正为 0。Baldur.lua
 //     [Game Options] ExpandedLegacyFixSaves=0 可恢复原版回绕（默认 1）。
 //     未安装 EEex 时跳过。
+//   - u010_20261228_enchanted_weapon_expire_remove：
+//     SPWI417 附魔武器创造的 4 件临时武器（ENSW1H01 长剑 / ENSW1H02 短剑 /
+//     ENSW2H 斧 / ENMACE 钉头锤）到期时，引擎按 ITM 头部 0x10 的 Used up item
+//     字段把物品替换成 MISC56（坏掉的武器）或移除。清空这 4 个 ITM 的
+//     Used up item（仅原值为 MISC56 时改，已是空则跳过），到期直接移除不留下坏武器。
+//   - u010_20261228_dispel_remove_report：
+//     移除魔法/解除魔法（opcode 58）与破魔类法术（secondary type = 4 MagicAttack
+//     的 opcode 221 / 230）实际移除效果时，在消息记录播出目标失去了哪些法术。
+//     入口钩子快照目标两个效果列表（按 sourceRes 统计，过滤纯显示类 opcode），
+//     列表结算回调对比差额后经 CMessageDisplayText 写入消息栏；只播报与玩家
+//     队伍相关的事件，没移除任何效果时不播报。未安装 EEex 时跳过。
 // ============================================================================
 
 DEFINE_ACTION_FUNCTION u010_20261228_legacy_save_clamp BEGIN
@@ -44,16 +57,16 @@ DEFINE_ACTION_FUNCTION u010_20261228_combatlog_filter_ui BEGIN
 				COPY_EXISTING ~UI.MENU~ ~override~
 					REPLACE_TEXTUALLY EXACT_MATCH ~text lua "combatLog[rowNumber]"~ ~text lua "gsLogView[rowNumber]"~
 					REPLACE_TEXTUALLY EXACT_MATCH ~table "combatLog"~ ~table "gsLogView"~
-					REPLACE_TEXTUALLY ~^\([ %TAB%]*\)area 12 12 640 176$~ ~\1area 12 28 640 160~
-					REPLACE_TEXTUALLY ~^\([ %TAB%]*\)area 10 8 474 102$~ ~\1area 10 28 474 82~
-					REPLACE_TEXTUALLY ~^\([ %TAB%]*\)area 39 50 453 165$~ ~\1area 39 66 453 149~
+					REPLACE_TEXTUALLY ~^\([ %TAB%]*\)area 12 12 640 176$~ ~\1area 12 50 640 138~
+					REPLACE_TEXTUALLY ~^\([ %TAB%]*\)area 10 8 474 102$~ ~\1area 10 50 474 60~
+					REPLACE_TEXTUALLY ~^\([ %TAB%]*\)area 39 50 453 165$~ ~\1area 39 88 453 127~
 					REPLACE_TEXTUALLY EXACT_MATCH ~enabled "rgBestiaryTick()"~ ~enabled "gsLogFilterTick() or rgBestiaryTick()"~
 					COUNT_REGEXP_INSTANCES ~gsLogView\[rowNumber\]~ gs_u010_lf_text
 					COUNT_REGEXP_INSTANCES ~table "gsLogView"~ gs_u010_lf_tbl
 					COUNT_REGEXP_INSTANCES ~gsLogFilterTick() or rgBestiaryTick()~ gs_u010_lf_tick
-					COUNT_REGEXP_INSTANCES ~area 12 28 640 160~ gs_u010_lf_a1
-					COUNT_REGEXP_INSTANCES ~area 10 28 474 82~ gs_u010_lf_a2
-					COUNT_REGEXP_INSTANCES ~area 39 66 453 149~ gs_u010_lf_a3
+					COUNT_REGEXP_INSTANCES ~area 12 50 640 138~ gs_u010_lf_a1
+					COUNT_REGEXP_INSTANCES ~area 10 50 474 60~ gs_u010_lf_a2
+					COUNT_REGEXP_INSTANCES ~area 39 88 453 127~ gs_u010_lf_a3
 					PATCH_IF (gs_u010_lf_text != 4) OR (gs_u010_lf_tbl != 3) OR (gs_u010_lf_tick != 1) OR (gs_u010_lf_a1 != 1) OR (gs_u010_lf_a2 != 1) OR (gs_u010_lf_a3 != 1) BEGIN
 						PATCH_WARN ~[gsConfigIA] u010_20261228/消息记录筛选：UI.MENU 替换计数 text=%gs_u010_lf_text%（预期 4） table=%gs_u010_lf_tbl%（预期 3） tick=%gs_u010_lf_tick%（预期 1） area=%gs_u010_lf_a1%/%gs_u010_lf_a2%/%gs_u010_lf_a3%（预期 1/1/1）~
 					END
@@ -66,7 +79,39 @@ DEFINE_ACTION_FUNCTION u010_20261228_combatlog_filter_ui BEGIN
 	END
 END
 
+DEFINE_ACTION_FUNCTION u010_20261228_enchanted_weapon_expire_remove BEGIN
+	PRINT ~[gsConfigIA] u010_20261228/附魔武器到期移除：清空 4 件临时武器（ENSW1H01 / ENSW1H02 / ENSW2H / ENMACE）的 Used up item，到期直接消失而非变成坏掉的武器~
+	ACTION_FOR_EACH gs_u010_ew_item IN ~ENSW1H01~ ~ENSW1H02~ ~ENSW2H~ ~ENMACE~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%gs_u010_ew_item%.ITM~ BEGIN
+			COPY_EXISTING ~%gs_u010_ew_item%.ITM~ ~override~
+				READ_ASCII 0x10 gs_u010_ew_used
+				PATCH_IF ("%gs_u010_ew_used%" STRING_COMPARE_CASE "MISC56") = 0 BEGIN
+					WRITE_LONG 0x10 0
+					WRITE_LONG 0x14 0
+				END ELSE BEGIN
+					PATCH_IF ("%gs_u010_ew_used%" STRING_COMPARE_CASE "") != 0 BEGIN
+						PATCH_WARN ~[gsConfigIA] u010_20261228/附魔武器到期移除：%gs_u010_ew_item%.ITM 的 Used up item=%gs_u010_ew_used%（预期 MISC56 或空），未修改~
+					END
+				END
+			BUT_ONLY_IF_IT_CHANGES
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u010_20261228/附魔武器到期移除：找不到 %gs_u010_ew_item%.ITM，跳过~
+		END
+	END
+END
+
+DEFINE_ACTION_FUNCTION u010_20261228_dispel_remove_report BEGIN
+	ACTION_IF (FILE_EXISTS_IN_GAME ~EEex_Sprite.lua~) OR (FILE_EXISTS_IN_GAME ~M___EEex.lua~) BEGIN
+		COPY ~%mod_root%/lua/M_GSDSP.lua~ ~override/M_GSDSP.lua~
+		PRINT ~[gsConfigIA] u010_20261228/驱散移除播报：安装 M_GSDSP.lua（移除魔法/解除魔法与 MagicAttack 破魔的移除效果播报）~
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u010_20261228/驱散移除播报：未安装 EEex（找不到 EEex_Sprite.lua / M___EEex.lua），跳过~
+	END
+END
+
 DEFINE_ACTION_FUNCTION u010_20261228 BEGIN
 	LAF u010_20261228_legacy_save_clamp END
 	LAF u010_20261228_combatlog_filter_ui END
+	LAF u010_20261228_enchanted_weapon_expire_remove END
+	LAF u010_20261228_dispel_remove_report END
 END

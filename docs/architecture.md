@@ -624,24 +624,75 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
 - **消息记录按人员筛选（2026-12-28 `u010_20261228_combatlog_filter_ui`）**：
   InfinityUI 的 `UI.MENU` 三个消息框列表（`WORLD_MESSAGES` / `RGWORLD_MESSAGES` /
   `RGWORLD_MESSAGES_UNLOCKED`）原本读取引擎维护的全局 `combatLog`；安装期把列表的
-  `table` / `text lua` 改读阴影表 `gsLogView`，并在列表顶部留出一条 20 px 的按钮位
-  （三条 `area` 行同时缩小列表高度）。`lua/M_GSLOG.lua`（复制到 `override/M_GSLOG.lua`）
-  在 `WORLD_ACTIONBAR` 的逐帧 `enabled "gsLogFilterTick() or rgBestiaryTick()"` 里运行：
-  按 250 ms 节流读取 0..#队员 头像 tooltip 第一行作为队员名（`gsLogView` 表变更检测
-  只在 `combatLog` 行数 / 首尾行变化时重建），过滤状态为「全部 / 某队员 / 其它」；
-  命中判定先去 `^0x........` / `^-` 颜色标签再做名字子串匹配（主动行前缀或正文来源
-  含队员名、被动行前缀含队员名都算命中，「其它」= 不含任何队员名）。筛选按钮在消息框
-  顶部平铺：槽位 1=`全部`、2..N+1=各队员（头像顺序，最多 6 人）、N+2=`其它`，最多
-  8 个；`gslogui.menu` 为三种模式各定义 8 个 `text` 模板（`GSCLF_PC_n` / `GSCLF_MOD_n` /
-  `GSCLF_UNL_n`，各自 `enabled` 带 `RgMessageboxUnlocked` / `RgIsModernHud` 条件 +
-  `gsLogBtnVisible(n)`），经 `EEex_Menu_InjectTemplateInstance` 注入三个消息菜单；
-  按钮文本由 `gsLogBtnLabel(slot)` 动态给出（选中项加 `[]`，按格子像素宽度截断），
-  点击 `gsLogClickBtn(slot)` 直接设过滤目标。每帧按列表 `Infinity_GetArea` 把可见槽位
-  等分平铺在列表上方；解锁消息框宽度不足（`innerW < n*40+(n-1)*4`）时折成两行，
-  列表几何在 tick 中按 `rgMessagesRectUnlocked` 重算（单行 `+12/+28/-24/-40`，两行
-  顶部再加 22 px）。切换时重置滚动到底部；队员更换后若当前筛选对象已不在队中自动
-  回到「全部」。未装 InfinityUI 时跳过，未进游戏实测（桩测覆盖平铺标签、`[]` 选中态、
-  窄框两行布局、各槽位点击过滤 + 颜色标签 + 主动/被动行；沙箱安装/卸载通过）。
+  `table` / `text lua` 改读阴影表 `gsLogView`，并在列表顶部留出两行 20 px 的按钮位
+  （第一行人员筛选，第二行选中具体队员后显示的二级分类；三条 `area` 行同时缩小列表
+  高度）。`lua/M_GSLOG.lua`（复制到 `override/M_GSLOG.lua`）在 `WORLD_ACTIONBAR` 的
+  逐帧 `enabled "gsLogFilterTick() or rgBestiaryTick()"` 里运行：按 250 ms 节流读取
+  0..#队员 头像 tooltip 第一行作为队员名（`gsLogView` 表变更检测只在 `combatLog`
+  行数 / 首尾行变化时重建），过滤状态为「全部 / 某队员 / 其它」+ 二级状态
+  「全部 / 施法 / 无效 / 伤害 / 效果移除」；命中判定先去 `^0x........` / `^-`
+  颜色标签再做名字子串匹配（主动行前缀或正文来源含队员名、被动行前缀含队员名都算
+  命中，「其它」= 不含任何队员名）。二级分类按去色后的文字模板判定（伤害 `点…伤害`
+  / `takes … damage`；无效为整句 `武器无效` / `法术无效`；施法为 `施法/施放/施展/Casts`
+  开头且排除失败；效果移除要求正文含 `→` 且含 `：失去 `，或正文以 `被 ` 开头且含
+  ` 移除了 `），与人员筛选 AND 组合。第一行按钮槽位 1=`全部`、2..N+1=各队员（头像顺序，
+  最多 6 人）、N+2=`其它`，最多 8 个；第二行槽位 9..13 为 5 个二级按钮（窄解锁框
+  `innerW=156` 时每格约 28 px，放不下第 6 格；第 5 格为 `效果移除`，取代原
+  `以我为目标`），仅选中具体队员时显示；切另一名队员保留二级选择，切 `全部`/`其它`
+  或离队时重置为二级「全部」。
+  `gslogui.menu` 为三种模式各定义 8+5 个 `text` 模板（`GSCLF_PC_n` / `GSCLF_MOD_n` /
+  `GSCLF_UNL_n` 与 `GSCLF2_*`，各自 `enabled` 带 `RgMessageboxUnlocked` / `RgIsModernHud`
+  条件 + `gsLogBtnVisible(n)` / `gsLogSubBtnVisible(n)`），经
+  `EEex_Menu_InjectTemplateInstance` 注入三个消息菜单；按钮文本由 `gsLogBtnLabel(slot)` /
+  `gsLogSubBtnLabel(i)` 动态给出（选中项加 `[]`，按格子像素宽度截断），点击
+  `gsLogClickBtn(slot)` / `gsLogClickSubBtn(i)` 设过滤目标。每帧按列表 `Infinity_GetArea`
+  把可见槽位等分平铺在列表上方（第一行 primary 行数 + 第二行）；解锁消息框宽度不足
+  （`innerW < n*40+(n-1)*4`）时第一行折成两行，第二行顺延在其下，列表几何在 tick 中按
+  `rgMessagesRectUnlocked` 重算（顶部基准 50 px，第一行两行时再加 22 px）。切换时重置
+  滚动到底部；队员更换后若当前筛选对象已不在队中自动回到「全部」并清二级选择。未装
+  InfinityUI 时跳过，未进游戏实测（`scripts/test_gslog.lua` 58 checks 覆盖两行按钮注入、
+  `[]` 选中态、人员 + 四类二级 AND 过滤、效果移除两种播报格式与窄框折行布局；
+  沙箱安装/重装/卸载通过）。
+
+- **附魔武器临时武器到期直接消失（2026-12-28 `u010_20261228_enchanted_weapon_expire_remove`）**：
+  SPWI417 附魔武器经 `SPWI417.2DA` / `SPWI485`–`SPWI488` 创造 4 件临时武器：
+  `ENSW1H01.ITM`（长剑+3）、`ENSW1H02.ITM`（短剑+3）、`ENSW2H.ITM`（斧+3）、
+  `ENMACE.ITM`（钉头锤+3）。4 个 ITM 头部 `0x10` 的 `Used up item` 字段都指向
+  `MISC56`（「坏掉的武器」），引擎在物品到期时按该字段替换物品（字段为空则直接移除）。
+  u010 新增 `u010_20261228_enchanted_weapon_expire_remove`：对 4 个 ITM 做
+  `COPY_EXISTING ... BUT_ONLY_IF_IT_CHANGES`，读 `0x10` 的 ResRef，仅当原值为
+  `MISC56` 时把 `0x10`/`0x14` 两个 long 清零（已是空则跳过，其它值打 `PATCH_WARN`
+  不改）；不改 `MISC56.ITM` 本身，旧存档里已有的坏掉的武器不清理。沙箱安装/重装/卸载
+  通过，`ni info` 核对 4 个 ITM 的 `Used up item` 为空；未进游戏实测。
+
+- **驱散 / 破魔移除播报（2026-12-28 `u010_20261228_dispel_remove_report`）**：
+  `lua/M_GSDSP.lua`（复制到 `override/M_GSDSP.lua`）在
+  `EEex_Menu_AddAfterMainFileLoadedListener` 回调里给三个移除函数入口打 EEex 自装汇编钩子
+  （`EEex_HookShimFunctionMaintainOriginal` + `EEex_GenLuaCall`，搬运前 5 字节、`#STACK_MOD(8)`
+  处理函数入口返回地址造成的栈偏移）：
+  - opcode 58（解除魔法 / 移除魔法）：`CGameEffectDispelEffects::ApplyEffect`
+    2.6.6.0 `0x1401B1BD0` / 2.7.3.0 `0x1401B1DE0`，prologue `48 89 4C 24 08`；
+  - opcode 221（破魔，Remove Secondary Type）：`CGameEffectDispelSecondaryType::ApplyEffect`
+    2.6.6.0 `0x1401B2770` / 2.7.3.0 `0x1401B2980`，prologue `40 53 55 41 56`；
+  - opcode 230（破魔，Remove One Secondary Type）：`CGameEffectDispelSecondaryTypeOne::ApplyEffect`
+    2.6.6.0 `0x1401B2970` / 2.7.3.0 `0x1401B2B80`，prologue `40 53 55 41 56`。
+  版本判定复用 `M_GSLEG.lua` 的 Unmarshal 签名（两版本钩子函数 prologue 恰好相同），装前逐字节校验
+  prologue，不符整套禁用。入口回调 `gsConfigIA_DispelReport_OnRemoveBegin(effect, sprite, kind)`
+  先按「目标或施法者（`effect.m_sourceId` → `EEex_GameObject_Get` → `EEex_Sprite_GetPortraitIndex
+  >= 0`）至少一方是队员」过滤；opcode 221/230 要求 `effect.m_secondaryType == 4`（MagicAttack），
+  opcode 58 不按 msectype 过滤。随后快照目标 `m_timedEffectList` + `m_equipedEffectList`：按
+  `m_sourceRes`（大写）统计非纯显示类 opcode 效果数，跳过空 sourceRes 与触发效果自身来源；
+  纯显示 opcode 过滤表为 `7,8,9,41,50,51,52,61,66,114,139,140,141,142,174,215,240`。
+  在 `EEex_Opcode_AddListsResolvedListener` 注册的回调 `gsConfigIA_DispelReport_OnListsResolved`
+  中（无 pending 时直接 return）重新统计当前列表，差额即本次被移除的效果：按来源法术名
+  （`EEex_Resource_Demand` → `genericName` / `identifiedName` → `Infinity_FetchString`，失败退化
+  resref；法术取 `genericName` 优先，物品/药水取 `identifiedName` 优先——`POTN02` 的
+  `genericName` 是泛称「药水」、`identifiedName` 才是「抗火药水」）归并；若该法术仍有非显示效果残留则标「（部分 x/y）」；无移除则不出消息。消息通过
+  `EEex_NewUD("CMessageDisplayText")` + `m_overHead = 0` 写入消息栏（与 `M_GSQ6.lua` 同款，
+  失败 fallback `Infinity_DisplayString`）：施法者是队员时 `施法者：法术 → 目标：失去 ...`，
+  否则归在目标名下 `目标：被 法术 移除了 ...`。离线单测 `scripts/test_gsdsp.lua` 双运行时
+  35 checks 通过（含 2.6.6.0 钩子安装路径 stub 与药水 ITM 已鉴定名解析）；沙箱安装/卸载/重装通过；未进游戏实测
+  （钩子时序、`AddListsResolved` 回调与消息栏显示待实机验证）。
 
 - **任务硬限时放宽（2026-12-27 `u008_20261227_timer_*`）**：只放宽超时会失败 / 离队的硬限时，
   任务起始 / 阶段触发、据点后续等待、催促对话与恋爱计时均不改。四个子函数分别处理：
