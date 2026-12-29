@@ -9,7 +9,25 @@
 //     做法：UI.MENU 三个消息框列表的 table/text 改读阴影表 gsLogView，消息框顶部
 //     留出一条筛选按钮位（列表上移并缩高）；M_GSLOG.lua 每帧重建 gsLogView、维护
 //     过滤状态，gslogui.menu 定义模板由 EEex 注入到三个消息菜单。未装 InfinityUI 时跳过。
+//   - u010_20261228_legacy_save_clamp：
+//     移植 bg-eeex-ExpandedLegacy 的「原版遗产模式豁免修复」：原版遗产模式给
+//     五个 base 豁免各 -5，遇到 <=4 的豁免会按无符号 byte 回绕成 249..255；
+//     M_GSLEG.lua 接管 Unmarshal 的噩梦数值块（仅原版档位 1，不含扩展三档与
+//     难度选单 UI），按原版公式重算并把豁免写入钳到 0；旧存档里已被写成
+//     251..255 的回绕值加载时一并修正为 0。Baldur.lua
+//     [Game Options] ExpandedLegacyFixSaves=0 可恢复原版回绕（默认 1）。
+//     未安装 EEex 时跳过。
 // ============================================================================
+
+DEFINE_ACTION_FUNCTION u010_20261228_legacy_save_clamp BEGIN
+	ACTION_IF (FILE_EXISTS_IN_GAME ~EEex_Sprite.lua~) OR (FILE_EXISTS_IN_GAME ~M___EEex.lua~) BEGIN
+		COPY ~%mod_root%/lua/M_GSLEG.lua~ ~override/M_GSLEG.lua~
+		COPY ~%mod_root%/lua/M_GSLCFG.lua~ ~override/M_GSLCFG.lua~
+		PRINT ~[gsConfigIA] u010_20261228/遗产豁免修复：安装 M_GSLEG.lua 与 M_GSLCFG.lua（ExpandedLegacyFixSaves 默认 1）~
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u010_20261228/遗产豁免修复：未安装 EEex（找不到 EEex_Sprite.lua / M___EEex.lua），跳过~
+	END
+END
 
 DEFINE_ACTION_FUNCTION u010_20261228_combatlog_filter_ui BEGIN
 	ACTION_IF FILE_EXISTS_IN_GAME ~my__RDR.lua~ BEGIN
@@ -49,5 +67,6 @@ DEFINE_ACTION_FUNCTION u010_20261228_combatlog_filter_ui BEGIN
 END
 
 DEFINE_ACTION_FUNCTION u010_20261228 BEGIN
+	LAF u010_20261228_legacy_save_clamp END
 	LAF u010_20261228_combatlog_filter_ui END
 END
