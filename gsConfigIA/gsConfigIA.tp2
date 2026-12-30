@@ -159,3 +159,13 @@ BEGIN @10
 REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
 
 LAF gs_upgrade_install END
+
+// ----------------------------------------------------------------------------
+// 组件 11（#10）：增量升级补丁组件（u011_20261230 批次，2026-12-30 追加）
+// cdtweaks #3430 石肤层数播报兜底（归零时补一条 0 层）。
+// build_patch.py 取最后一个 BEGIN 的 0 基编号作为目标编号。
+// ----------------------------------------------------------------------------
+BEGIN @11
+REQUIRE_PREDICATE FILE_EXISTS ~_gsmods_external/gsConfigIA_markers/base.mrk~ @23
+
+LAF gs_upgrade_install END

@@ -698,6 +698,67 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   41 checks 通过（含 2.6.6.0 五个钩子安装路径 stub、220/229 播报与药水 ITM 已鉴定名解析）；沙箱安装/卸载/重装通过；未进游戏实测
   （钩子时序、`AddListsResolved` 回调与消息栏显示待实机验证）。
 
+- **石肤消失兜底（2026-12-30 `u011_20261230_stoneskin_fallback`）**：
+  `lua/M_GSSKN.lua`（复制到 `override/M_GSSKN.lua`，仅当 `m_gttwks.lua` 含 `GTSTNSKN`
+  且 `m_gtsprt.lua` 含 `GT_Sprite_DisplayMessage` 时安装，即 cdtweaks #3430 存在）。
+  在延迟初始化时包一层 `GTSTNSKN` 与 `GT_Sprite_DisplayMessage`：从 cdtweaks 实际发出的
+  `%s : %d %s` 消息里记录最近播报层数与前后缀模板；再用
+  `EEex_Opcode_AddListsResolvedListener` 跟踪每个精灵 `m_derivedStats.m_nStoneSkins`，
+  由 >0 变 0 时若上次实际播报既存在又不是 0，就用同一模板把数字换成 0 经原
+  `GT_Sprite_DisplayMessage` 补发（已报过 0 / 从未播报不补）；`EEex_GameState_AddDestroyedListener`
+  清空跟踪表。离线单测 `scripts/test_gsskn.lua` 双运行时 21 checks 通过（正常归零补 0、
+  已报 0 不补、漏报后补 0、从未播报不补、异常吞掉后仍补、英文模板、重放、清理）；
+  沙箱安装通过；未进游戏实测。
+
+- **队伍闲聊频率（2026-12-30 `u011_20261230_banter_timing`）**：
+  `COPY_EXISTING BANTTIMG.2DA ~override~`，按行名把 `FREQUENCY` 从 600 改为 300、
+  `PROBABILITY` 从 10 改为 50，保留 `REPLAYDELAY` / `SPECIALPROBABILITY`；
+  行缺失时告警且不完整修改。
+
+- **毁灭魔剑熟练度修复（2026-12-30 `u011_20261230_black_blade_proficiency`）**：
+  `BLAKBLAD.ITM` 原来在全局装备效果里用 `op233`（长剑 5 星、Set if higher）给熟练度；
+  角色自带的长剑点数以 CRE 永久 `op233` 存在，结算时会把物品那条覆盖回去，所以已有点数
+  的人装备后仍保持自己的点数。修法参照 EE Fixpack：
+  - 删除 `BLAKBLAD.ITM` 全局效果里的 `op233`，改为全局 `op272`（Use EFF file on condition，
+    target self、parameter1=1、parameter2=0 每秒触发、timing=2）→ 新 `GSBBOEFF.EFF`
+    （`op146` Cast spell，instant/ignore level）→ 新 `GSBBOSPL.SPL`（普通法术效果列表）：
+    `op321` 移除自身旧效果防叠加 + `op233` 长剑 5 星（`parameter1=5`、
+    `PROFICIENCYLONGSWORD=90`、duration 2；Slow 会翻倍 op272 周期所以留 2 秒）+ `op142`
+    显示状态图标（duration 2）。
+  - 在 `STATDESC.2DA` 追加一行（`GSBBOICO`，提示文字 `@25110266`「武器熟练度修改」），
+    图标 BAM 复制自现成 `SPWI417D.BAM` 并改名 `GSBBOICO.BAM`（失败则用 `SPPR750D.BAM`）。
+  - `M_GSBB.lua`（自动加载）定义 `gsBBoDClassUIAllowed()`：检查 `statusEffects` 里
+    `GSBBOICO` / `SPPR750D` 图标或 `current=143`（迷宫图标）
+    时返回 false，其余返回 true；死亡（HP<=0）也返回 false。
+  - 安装期给 `UI.MENU` 的两类调用套上 guard：
+    `characterScreen:IsLevelUpButtonClickable()` 与 `characterScreen:IsDualClassButtonClickable()`
+    → `(gsBBoDClassUIAllowed() and ...)`。原版 UI（chitin.key）各有 1 处；InfinityUI
+    （`my__RDR.lua` + override `UI.MENU`）是升级 2 处（glow + clickable）+ 转职 1 处；
+    安装时按计数 1/2 + 1 校验，不符只告警不改。已有锁定（`gsBBoDClassUIAllowed` 或
+    EE Fixpack 的 `AreWeaponProficienciesModified`）时跳过。
+  - 若已安装 EE Fixpack 的物品侧修复（`cdbblade.spl` / `blakblad.eff` 存在、且
+    `m_cdprof.lua` 含 `AreWeaponProficienciesModified`），跳过物品侧，只在 UI.MENU
+    缺少锁定时用 `AreWeaponProficienciesModified` 补（InfinityUI 会整份覆盖 UI.MENU）。
+  - 未改 EE Fixpack 的其它 BBoD 调整（法术保护/魔抗、IWDEE 专用分支等）。离线单测
+    `scripts/test_gsbb.lua` 双运行时 12 checks 通过；沙箱安装验证原版 UI、InfinityUI、
+    模拟 EE Fixpack 共存三条路径及卸载恢复；未进游戏实测（op272 刷新时序、op142 图标、
+    InfinityUI / 原版 UI 按钮禁用待实机确认）。
+
+- **营地「烤鱼宗师」NPC（编年史官）+ 铁砧新增任务编年史（2026-12-30 `u011_20261230_camp_chronicle`）**：
+  依赖 SadoEE 营地（`SQCAMP.ARE` + `M_SQCAMP.lua`）与 EEex，缺任一则跳过。安装内容：
+  `COPY_EXISTING SQCAIN.CRE`（缺失时退回 `AMTCLE01.CRE`）→ `override/GSQCHRN.CRE`：名字/工具提示
+  `@25110301`、Dialogue 与 script name 改 `GSQCHRN`、清空五个脚本槽、`REMOVE_CRE_ITEMS`；
+  `COMPILE dlg/gsqc.d` → `GSQCHRN.DLG`（`EEex_LuaTrigger("return(GSQC_Installed())")` +
+  `EEex_LuaAction("GSQC_Open()")`）；复制 `lua/M_GSQC.lua` 与 `lua/GSQC.menu`。
+  `M_GSQC.lua` 顶层只定义数据与函数：`GSQC_QUESTS`（11 个任务：标题、职业/宗派资格触发器、
+  进度求值函数、阶段文案；老人党另有 `Iaoldonefailed` 失败状态）、`GSQC_*` 菜单回调
+  （按 GLOBAL 值取已达成阶段显示，未达成阶段作「下一目标」提示）、营地钩子
+  `SQCamp_Hooks.gsqc`（仿 SadoEE `SQCamp_Hooks.cain`：只读 `EEex_Area_GetVisible()` 确认 SQCAMP、
+  查重后在 `SQCamp.spawnArea/spawnSince >= 3000ms` 且 `SQCamp_LeaderHere()` 时用
+  `SQCamp_Create` 生成；缺 SadoEE 包装函数时自行包装 `SQCamp_Tick`）。数据来源与逐阶段条件见
+  [ia-quest-chronicle.md](ia-quest-chronicle.md)。离线单测 `scripts/test_gsqc_lua.lua`
+  双运行时 0 failure；沙箱安装并核对 CRE 字段/DLG 内容（未进游戏实测 UI 与 NPC 生成）。
+
 - **任务硬限时放宽（2026-12-27 `u008_20261227_timer_*`）**：只放宽超时会失败 / 离队的硬限时，
   任务起始 / 阶段触发、据点后续等待、催促对话与恋爱计时均不改。四个子函数分别处理：
   `timer_npc_personal`（`MAZZYJ.DLG` `PalaDead` 2 倍、`GERHAR.DLG` `JaellaDead` 10→20 天）、

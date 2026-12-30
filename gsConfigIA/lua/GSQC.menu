@@ -1,0 +1,125 @@
+menu
+{
+	name "GSQC_PAGE"
+	align center center
+	size 760 560
+	ignoreesc
+	onOpen "GSQC_OnOpen()"
+
+	label
+	{
+		area 0 0 760 560
+		fill 214 196 158 245
+	}
+
+	label
+	{
+		area 0 0 760 54
+		fill 160 132 88 255
+	}
+
+	label
+	{
+		area 24 12 400 32
+		text lua "GSQC_Title()"
+		text style "label_parchment"
+		text align left center
+	}
+
+	label
+	{
+		area 420 12 316 32
+		text lua "GSQC_CountText()"
+		text style "normal_parchment"
+		text align right center
+	}
+
+	label
+	{
+		area 24 56 712 2
+		fill 90 70 40 200
+	}
+
+	list
+	{
+		column
+		{
+			width 74
+			label
+			{
+				enabled "GSQC_ListSelected(rowNumber)"
+				area 0 0 -1 -1
+				fill 120 96 56 120
+			}
+			label
+			{
+				area 0 0 -1 -1
+				text lua "GSQC_StatusText(rowNumber)"
+				text style "normal_parchment"
+				text align left center
+			}
+		}
+		column
+		{
+			width 638
+			label
+			{
+				enabled "GSQC_ListSelected(rowNumber)"
+				area 0 0 -1 -1
+				fill 120 96 56 120
+			}
+			label
+			{
+				area 6 0 -1 -1
+				text lua "GSQC_ListText(rowNumber)"
+				text style "normal_parchment"
+				text align left center
+			}
+		}
+		area 24 64 712 264
+		rowheight 26
+		table "gsqListRows"
+		var gsqListRow
+		hidehighlight
+		scrollbar 'GUISCRP'
+		action "GSQC_ListClick()"
+	}
+
+	label
+	{
+		area 24 334 712 2
+		fill 90 70 40 200
+	}
+
+	label
+	{
+		area 24 342 712 26
+		text lua "GSQC_DetailTitle()"
+		text style "label_parchment"
+		text align left center
+	}
+
+	text
+	{
+		area 24 372 712 126
+		text lua "GSQC_DetailText()"
+		text style "normal_parchment"
+		text align left top
+		scrollbar 'GUISCRP'
+	}
+
+	button
+	{
+		area 300 506 160 34
+		on esc
+		action "GSQC_Close()"
+	}
+
+	label
+	{
+		area 300 506 160 34
+		text lua "GSQC_CloseText()"
+		text style "label_parchment"
+		text align center center
+	}
+}

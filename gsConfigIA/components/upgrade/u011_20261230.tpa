@@ -1,0 +1,364 @@
+// ============================================================================
+// u011_20261230：石肤层数播报兜底（cdtweaks #3430）+ 毁灭魔剑熟练度修复
+// ----------------------------------------------------------------------------
+//   - u011_20261230_stoneskin_fallback：
+//     cdtweaks #3430「More Stoneskin Feedback」的 GTSTNSKN 只在命中者可解析且
+//     m_lHitter.m_targetId == 自身 m_id 时才播报，远程/箭矢命中或最后一层耗尽时
+//     可能漏掉播报，消息记录里最后一行的石肤层数会停在旧值（实际已 0 层）。
+//     安装 M_GSSKN.lua：包装 GTSTNSKN / GT_Sprite_DisplayMessage 记录最近一次
+//     实际播报的层数与文本模板；监听 m_nStoneSkins 从 >0 变 0，若该角色上次实际
+//     播报的层数不是 0，就用同一模板补发一条 0 层消息（已报过 0 或从未播报不补）。
+//     未安装 cdtweaks #3430（m_gttwks.lua 找不到 GTSTNSKN / m_gtsprt.lua 找不到
+//     GT_Sprite_DisplayMessage）时跳过。
+//   - u011_20261230_black_blade_proficiency：
+//     SPWI915.SPL 创造的 BLAKBLAD.ITM 把「长剑 5 星」写在物品装备效果 op233 上；
+//     角色创建/升级分配的熟练度是 CRE 的永久 op233，结算时会把物品那条覆盖回去，
+//     所以已有长剑点数的人装备后仍保持自己的点数。修复做法（参照 EE Fixpack）：
+//       1) 删除 BLAKBLAD.ITM 全局装备效果里的 op233；
+//       2) 加全局 op272「Use EFF file on condition」（装备期每秒触发）→
+//          GSBBOEFF.EFF → GSBBOSPL.SPL；
+//       3) GSBBOSPL 在普通法术效果列表里：op321 移除自身旧效果（防叠加）+
+//          op233 长剑 5 星（duration 2）+ op142 自定义图标 GSBBOICO（duration 2）；
+//       4) 新增 STATDESC.2DA 一行（图标 GSBBOICO）并复制图标 BAM；
+//       5) 装备期间（图标存在时）锁定角色记录页的升级/转职按钮，防止把临时
+//          5 星带进升级或转职；兼容原版 UI 与 InfinityUI（都改 UI.MENU）。
+//     若检测到 EE Fixpack 已做物品侧修复（cdbblade.spl / blakblad.eff 且
+//     m_cdprof.lua 含 AreWeaponProficienciesModified），跳过物品侧，只在
+//     UI.MENU 缺少锁定时补上（InfinityUI 会整份覆盖 UI.MENU）。
+//   - u011_20261230_banter_timing：
+//     COPY_EXISTING BANTTIMG.2DA 到 override，把 FREQUENCY 改为 300、
+//     PROBABILITY 改为 50（其余行保持原值）。
+//   - u011_20261230_camp_chronicle：
+//     在 SadoEE 营地（SQCAMP）生成 NPC GSQCHRN（「烤鱼宗师」/编年史官，由
+//     M_GSQC.lua 的 SQCamp_Hooks.gsqc 生成），对话打开 GSQC_PAGE（GSQC.menu +
+//     M_GSQC.lua）：列出 Improved Anvil 的新增任务（除《埋藏的野心》外都没有
+//     journal 写入），进度按 GLOBAL 变量重组，阶段文案为静态数据（见
+//     docs/ia-quest-chronicle.md）。依赖 SadoEE 营地（SQCAMP.ARE + M_SQCAMP.lua）
+//     与 EEex，缺少时跳过。
+// ============================================================================
+
+// 追加 STATDESC.2DA 一行并返回行号；按 BAM 名复用已有行。
+// （EE Fixpack 同款做法；改名避免与其它 mod 的 AddStatdescEntry 冲突。）
+DEFINE_DIMORPHIC_FUNCTION GS_U011_ADD_STATDESC_ENTRY
+INT_VAR
+	"description" = "-1"
+STR_VAR
+	"bam_file" = "****"
+RET
+	"index"
+BEGIN
+	OUTER_SET "index" = "-1"
+	COPY_EXISTING "statdesc.2da" "override"
+		COUNT_2DA_COLS "cols"
+		READ_2DA_ENTRIES_NOW "gs_u011_sd_read" "%cols%"
+		FOR ("i" = 0 ; "%i%" < "%gs_u011_sd_read%" ; "i" += 1) BEGIN
+			READ_2DA_ENTRY_FORMER "gs_u011_sd_read" "%i%" 0 "idx"
+			PATCH_IF ("%bam_file%" STRING_EQUAL_CASE "%gs_u011_sd_read_%i%_2%") BEGIN
+				SET "index" = "%gs_u011_sd_read_%i%_0%"
+				SET "i" = "%gs_u011_sd_read%" + 1
+			END
+		END
+		PATCH_IF ("%index%" == "-1") BEGIN
+			SET "index" = "%idx%" + 1
+			INSERT_2DA_ROW "%gs_u011_sd_read%" "%cols%" "%index% %description% %bam_file%"
+			PRETTY_PRINT_2DA
+		END
+	BUT_ONLY_IF_IT_CHANGES
+END
+
+DEFINE_ACTION_FUNCTION u011_20261230_stoneskin_fallback BEGIN
+	ACTION_IF (FILE_EXISTS_IN_GAME ~m_gttwks.lua~) AND (FILE_CONTAINS_EVALUATED (~m_gttwks.lua~ ~GTSTNSKN~)) AND (FILE_EXISTS_IN_GAME ~m_gtsprt.lua~) AND (FILE_CONTAINS_EVALUATED (~m_gtsprt.lua~ ~GT_Sprite_DisplayMessage~)) BEGIN
+		COPY ~%mod_root%/lua/M_GSSKN.lua~ ~override/M_GSSKN.lua~
+		PRINT ~[gsConfigIA] u011_20261230/石肤消失兜底：安装 M_GSSKN.lua（cdtweaks #3430 石肤播报漏 0 层时补一条）~
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u011_20261230/石肤消失兜底：未安装 cdtweaks #3430（找不到含 GTSTNSKN 的 m_gttwks.lua / GT_Sprite_DisplayMessage），跳过~
+	END
+END
+
+// 给 UI.MENU 的角色记录页升级/转职按钮加上 guard 检测；同时兼容原版 UI
+// （1 处升级 + 1 处转职）与 InfinityUI（升级有 glow + clickable 两处，共 2+1）。
+DEFINE_ACTION_FUNCTION u011_20261230_black_blade_ui_lock
+STR_VAR guard = ~gsBBoDClassUIAllowed~
+BEGIN
+	ACTION_IF NOT FILE_EXISTS_IN_GAME ~UI.MENU~ BEGIN
+		PRINT ~[gsConfigIA] u011_20261230/毁灭魔剑熟练度：找不到 UI.MENU，跳过升级/转职按钮锁定~
+	END ELSE BEGIN
+		ACTION_IF (FILE_CONTAINS_EVALUATED (~UI.MENU~ ~gsBBoDClassUIAllowed~)) OR (FILE_CONTAINS_EVALUATED (~UI.MENU~ ~AreWeaponProficienciesModified~)) BEGIN
+			PRINT ~[gsConfigIA] u011_20261230/毁灭魔剑熟练度：UI.MENU 已含升级/转职锁定，跳过~
+		END ELSE BEGIN
+			COPY_EXISTING ~UI.MENU~ ~override~
+				COUNT_REGEXP_INSTANCES ~characterScreen:IsLevelUpButtonClickable~ gs_u011_bb_lv_before
+				COUNT_REGEXP_INSTANCES ~characterScreen:IsDualClassButtonClickable~ gs_u011_bb_dc_before
+				PATCH_IF (((gs_u011_bb_lv_before = 1) OR (gs_u011_bb_lv_before = 2)) AND (gs_u011_bb_dc_before = 1)) BEGIN
+					REPLACE_TEXTUALLY EXACT_MATCH ~characterScreen:IsLevelUpButtonClickable()~ ~(%guard%() and characterScreen:IsLevelUpButtonClickable())~
+					REPLACE_TEXTUALLY EXACT_MATCH ~characterScreen:IsDualClassButtonClickable()~ ~(%guard%() and characterScreen:IsDualClassButtonClickable())~
+				END
+				COUNT_REGEXP_INSTANCES ~%guard%~ gs_u011_bb_lock_after
+				COUNT_REGEXP_INSTANCES ~characterScreen:IsLevelUpButtonClickable~ gs_u011_bb_lv_after
+				COUNT_REGEXP_INSTANCES ~characterScreen:IsDualClassButtonClickable~ gs_u011_bb_dc_after
+				PATCH_IF (((gs_u011_bb_lv_before = 1) OR (gs_u011_bb_lv_before = 2)) AND (gs_u011_bb_dc_before = 1)) BEGIN
+					PATCH_IF ((gs_u011_bb_lock_after != gs_u011_bb_lv_before + gs_u011_bb_dc_before) OR (gs_u011_bb_lv_after != gs_u011_bb_lv_before) OR (gs_u011_bb_dc_after != gs_u011_bb_dc_before)) BEGIN
+						PATCH_WARN ~[gsConfigIA] u011_20261230/毁灭魔剑熟练度：UI.MENU 锁定计数 lock=%gs_u011_bb_lock_after%（预期 %gs_u011_bb_lv_before%+%gs_u011_bb_dc_before%） level=%gs_u011_bb_lv_after%/%gs_u011_bb_lv_before% dual=%gs_u011_bb_dc_after%/%gs_u011_bb_dc_before%~
+					END
+				END ELSE BEGIN
+					PATCH_WARN ~[gsConfigIA] u011_20261230/毁灭魔剑熟练度：UI.MENU 锚点计数 level=%gs_u011_bb_lv_before%（预期 1 或 2） dual=%gs_u011_bb_dc_before%（预期 1），未修改~
+				END
+			BUT_ONLY_IF_IT_CHANGES
+			ACTION_IF ((gs_u011_bb_lv_before = 1) OR (gs_u011_bb_lv_before = 2)) AND (gs_u011_bb_dc_before = 1) AND (gs_u011_bb_lock_after = gs_u011_bb_lv_before + gs_u011_bb_dc_before) AND (gs_u011_bb_lv_after = gs_u011_bb_lv_before) AND (gs_u011_bb_dc_after = gs_u011_bb_dc_before) BEGIN
+				PRINT ~[gsConfigIA] u011_20261230/毁灭魔剑熟练度：UI.MENU 已锁定升级/转职按钮（%guard% 检测）~
+			END
+		END
+	END
+END
+
+DEFINE_ACTION_FUNCTION u011_20261230_black_blade_proficiency BEGIN
+	ACTION_IF NOT FILE_EXISTS_IN_GAME ~BLAKBLAD.ITM~ BEGIN
+		PRINT ~[gsConfigIA] u011_20261230/毁灭魔剑熟练度：找不到 BLAKBLAD.ITM，跳过~
+	END ELSE BEGIN
+		// EE Fixpack 的物品侧修复使用 cdbblade.spl / blakblad.eff
+		ACTION_IF (FILE_EXISTS_IN_GAME ~cdbblade.spl~) OR (FILE_EXISTS_IN_GAME ~blakblad.eff~) BEGIN
+			ACTION_IF (FILE_EXISTS_IN_GAME ~m_cdprof.lua~) AND (FILE_CONTAINS_EVALUATED (~m_cdprof.lua~ ~AreWeaponProficienciesModified~)) BEGIN
+				PRINT ~[gsConfigIA] u011_20261230/毁灭魔剑熟练度：已存在 EE Fixpack 物品侧修复（cdbblade.spl / blakblad.eff），跳过物品部分，只检查 UI.MENU 升级/转职锁定~
+				LAF u011_20261230_black_blade_ui_lock STR_VAR guard = ~AreWeaponProficienciesModified~ END
+			END ELSE BEGIN
+				PRINT ~[gsConfigIA] u011_20261230/毁灭魔剑熟练度：已存在 cdbblade.spl / blakblad.eff，但找不到含 AreWeaponProficienciesModified 的 m_cdprof.lua，跳过~
+			END
+		END ELSE BEGIN
+			ACTION_IF (FILE_EXISTS_IN_GAME ~GSBBOSPL.SPL~) OR (FILE_EXISTS_IN_GAME ~GSBBOEFF.EFF~) BEGIN
+				PRINT ~[gsConfigIA] u011_20261230/毁灭魔剑熟练度：已存在 GSBBO 辅助文件，跳过物品与 UI 修改~
+			END ELSE BEGIN
+				ACTION_IF (NOT FILE_EXISTS_IN_GAME ~SPWI417D.BAM~) AND (NOT FILE_EXISTS_IN_GAME ~SPPR750D.BAM~) BEGIN
+					PRINT ~[gsConfigIA] u011_20261230/毁灭魔剑熟练度：找不到可用的状态图标源 BAM（SPWI417D / SPPR750D），跳过整个修复~
+				END ELSE BEGIN
+					OUTER_SET gs_u011_bb_do = 0
+					COPY_EXISTING ~BLAKBLAD.ITM~ ~override~
+						READ_LONG 0x6a gs_u011_bb_eff_off
+						READ_SHORT 0x70 gs_u011_bb_n
+						SET gs_u011_bb_has233 = 0
+						SET gs_u011_bb_has272 = 0
+						FOR (gs_u011_bb_i = 0; gs_u011_bb_i < gs_u011_bb_n; gs_u011_bb_i += 1) BEGIN
+							READ_SHORT (gs_u011_bb_eff_off + gs_u011_bb_i * 48) gs_u011_bb_op
+							PATCH_IF gs_u011_bb_op = 233 BEGIN
+								SET gs_u011_bb_has233 = 1
+							END
+							PATCH_IF gs_u011_bb_op = 272 BEGIN
+								SET gs_u011_bb_has272 = 1
+							END
+						END
+						PATCH_IF (gs_u011_bb_has233 = 1) AND (gs_u011_bb_has272 = 0) BEGIN
+							LAUNCH_PATCH_FUNCTION ~DELETE_EFFECT~
+							INT_VAR
+								~match_opcode~ = 233
+								~check_headers~ = 0
+							END
+							LAUNCH_PATCH_FUNCTION ~ADD_ITEM_EQEFFECT~
+							INT_VAR
+								~insert_point~ = "-1"
+								~opcode~ = 272
+								~target~ = 1
+								~parameter1~ = 1
+								~parameter2~ = 0
+								~timing~ = 2
+							STR_VAR
+								~resource~ = ~GSBBOEFF~
+							END
+							SET gs_u011_bb_do = 1
+						END
+					BUT_ONLY_IF_IT_CHANGES
+					ACTION_IF gs_u011_bb_do = 1 BEGIN
+						// 状态图标：借用现成的 16x16 图标 BAM，换成独立名字 GSBBOICO 便于检测
+						ACTION_IF FILE_EXISTS_IN_GAME ~SPWI417D.BAM~ BEGIN
+							COPY_EXISTING ~SPWI417D.BAM~ ~override/GSBBOICO.BAM~
+						END ELSE BEGIN
+							COPY_EXISTING ~SPPR750D.BAM~ ~override/GSBBOICO.BAM~
+						END
+						// 辅助 EFF：装备期由 op272 每秒触发 → 施放 GSBBOSPL
+						WITH_SCOPE BEGIN
+							CREATE ~EFF~ ~GSBBOEFF~
+								WRITE_LONG 0x10 146
+								WRITE_LONG 0x20 1
+								WRITE_LONG 0x24 1
+								WRITE_SHORT 0x2C 100
+								WRITE_ASCII 0x30 ~GSBBOSPL~ #8
+						END
+						// 辅助 SPL：普通法术效果列表，所以 op233 会在角色自带熟练度之后结算
+						WITH_SCOPE BEGIN
+							CREATE ~SPL~ ~GSBBOSPL~
+								WRITE_LONG NAME1 ~-1~
+								WRITE_LONG NAME2 ~-1~
+								WRITE_LONG UNIDENTIFIED_DESC ~-1~
+								WRITE_LONG DESC ~-1~
+								WRITE_LONG 0x34 1
+								WRITE_ASCIIE 0x3A ~SPWI915C~ #8
+								WRITE_LONG 0x64 0x72
+								WRITE_SHORT 0x68 1
+								WRITE_LONG 0x6a 0x9a
+								INSERT_BYTES 0x72 0x28
+								WRITE_ASCIIE 0x76 ~SPWI915B~ #8
+								WRITE_SHORT 0x80 32767
+								WRITE_SHORT 0x82 1
+								WRITE_SHORT 0x98 IDS_OF_SYMBOL (~MISSILE~ ~None~)
+								// 先移除上一次刷新的同名效果，防叠加
+								LAUNCH_PATCH_FUNCTION ~ADD_SPELL_EFFECT~
+								INT_VAR
+									~opcode~ = 321
+									~target~ = 1
+									~timing~ = 1
+								STR_VAR
+									~resource~ = ~GSBBOSPL~
+								END
+								// 长剑 5 星（duration 2；Slow 会把 op272 周期翻倍，留出余量）
+								LAUNCH_PATCH_FUNCTION ~ADD_SPELL_EFFECT~
+								INT_VAR
+									~opcode~ = 233
+									~target~ = 1
+									~parameter1~ = 5
+									~parameter2~ = IDS_OF_SYMBOL (~WPROF~ ~PROFICIENCYLONGSWORD~)
+									~duration~ = 2
+								END
+								PATCH_WITH_SCOPE BEGIN
+									LAUNCH_PATCH_FUNCTION ~GS_U011_ADD_STATDESC_ENTRY~
+									INT_VAR
+										~description~ = RESOLVE_STR_REF (@25110266)
+									STR_VAR
+										~bam_file~ = ~GSBBOICO~
+									RET
+										~index~
+									END
+									// 状态图标：供 UI.MENU 的升级/转职锁定检测
+									LAUNCH_PATCH_FUNCTION ~ADD_SPELL_EFFECT~
+									INT_VAR
+										~opcode~ = 142
+										~target~ = 1
+										~parameter2~ = ~%index%~
+										~duration~ = 2
+									END
+								END
+						END
+						COPY ~%mod_root%/lua/M_GSBB.lua~ ~override/M_GSBB.lua~
+						PRINT ~[gsConfigIA] u011_20261230/毁灭魔剑熟练度：已修复 BLAKBLAD.ITM（删 op233，加 op272→GSBBOEFF→GSBBOSPL），安装图标 GSBBOICO 与 M_GSBB.lua~
+						LAF u011_20261230_black_blade_ui_lock STR_VAR guard = ~gsBBoDClassUIAllowed~ END
+					END ELSE BEGIN
+						ACTION_IF gs_u011_bb_has233 = 0 BEGIN
+							PRINT ~[gsConfigIA] u011_20261230/毁灭魔剑熟练度：BLAKBLAD.ITM 已无 op233（可能已由其它 mod 修复），跳过~
+						END ELSE BEGIN
+							PRINT ~[gsConfigIA] u011_20261230/毁灭魔剑熟练度：BLAKBLAD.ITM 已含 op272 或结构不符，未修改，跳过~
+						END
+					END
+				END
+			END
+		END
+	END
+END
+
+DEFINE_ACTION_FUNCTION u011_20261230_banter_timing BEGIN
+	ACTION_IF NOT FILE_EXISTS_IN_GAME ~BANTTIMG.2DA~ BEGIN
+		PRINT ~[gsConfigIA] u011_20261230/闲聊间隔：找不到 BANTTIMG.2DA，跳过~
+	END ELSE BEGIN
+		OUTER_SET gs_u011_bt_freq = 0
+		OUTER_SET gs_u011_bt_prob = 0
+		COPY_EXISTING ~BANTTIMG.2DA~ ~override~
+			READ_2DA_ENTRIES_NOW "gs_u011_bt_read" "2"
+			FOR ("i" = 0 ; "%i%" < "%gs_u011_bt_read%" ; "i" += 1) BEGIN
+				READ_2DA_ENTRY_FORMER "gs_u011_bt_read" "%i%" 0 "key"
+				PATCH_IF ("%key%" STRING_EQUAL_CASE "FREQUENCY") BEGIN
+					SET_2DA_ENTRY "%i%" 1 2 300
+					SET "gs_u011_bt_freq" = "%i%" + 1
+				END
+				PATCH_IF ("%key%" STRING_EQUAL_CASE "PROBABILITY") BEGIN
+					SET_2DA_ENTRY "%i%" 1 2 50
+					SET "gs_u011_bt_prob" = "%i%" + 1
+				END
+			END
+			PATCH_IF ("%gs_u011_bt_freq%" = "0") OR ("%gs_u011_bt_prob%" = "0") BEGIN
+				PATCH_WARN ~[gsConfigIA] u011_20261230/闲聊间隔：BANTTIMG.2DA 行结构不符（FREQUENCY=%gs_u011_bt_freq% PROBABILITY=%gs_u011_bt_prob%），未完整修改~
+			END
+		BUT_ONLY_IF_IT_CHANGES
+		ACTION_IF ("%gs_u011_bt_freq%" > 0) AND ("%gs_u011_bt_prob%" > 0) BEGIN
+			PRINT ~[gsConfigIA] u011_20261230/闲聊间隔：BANTTIMG.2DA FREQUENCY=300、PROBABILITY=50~
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u011_20261230/闲聊间隔：BANTTIMG.2DA 缺少 FREQUENCY / PROBABILITY 行，已跳过~
+		END
+	END
+END
+
+// 营地「烤鱼宗师」NPC（编年史官）+ 铁砧新增任务编年史页面；只铺资源，不改 SadoEE 文件。
+DEFINE_ACTION_FUNCTION u011_20261230_camp_chronicle BEGIN
+	ACTION_IF NOT FILE_EXISTS_IN_GAME ~SQCAMP.ARE~ BEGIN
+		PRINT ~[gsConfigIA] u011_20261230/营地编年史官：找不到 SQCAMP.ARE（未安装 SadoEE 营地），跳过~
+	END ELSE
+	ACTION_IF NOT FILE_EXISTS_IN_GAME ~M_SQCAMP.lua~ BEGIN
+		PRINT ~[gsConfigIA] u011_20261230/营地编年史官：找不到 M_SQCAMP.lua（SadoEE 营地脚本缺失），跳过~
+	END ELSE
+	ACTION_IF NOT FILE_CONTAINS_EVALUATED (~ACTION.IDS~ ~EEex_LuaAction~) BEGIN
+		PRINT ~[gsConfigIA] u011_20261230/营地编年史官：ACTION.IDS 缺少 EEex_LuaAction（未装 EEex？），跳过~
+	END ELSE
+	ACTION_IF NOT FILE_EXISTS_IN_GAME ~SQCAIN.CRE~ AND NOT FILE_EXISTS_IN_GAME ~AMTCLE01.CRE~ BEGIN
+		PRINT ~[gsConfigIA] u011_20261230/营地编年史官：找不到可用的基础 CRE（SQCAIN.CRE / AMTCLE01.CRE），跳过~
+	END ELSE BEGIN
+		// 1) NPC CRE：复制营地老学者（或 AMTCLE01）的外形，换名字/脚本名/对话、清空物品，
+		//    并改用 MONK_MALE_HUMAN 动画 + 不同的配色（别和营地老学者 MONK 0x6402 撞形象）
+		ACTION_IF FILE_EXISTS_IN_GAME ~SQCAIN.CRE~ BEGIN
+			COPY_EXISTING ~SQCAIN.CRE~ ~override/GSQCHRN.CRE~
+				SAY 0x08 @25110301
+				SAY 0x0C @25110301
+				WRITE_LONG 0x28 0x6500
+				WRITE_BYTE 0x2C 63
+				WRITE_BYTE 0x2D 40
+				WRITE_BYTE 0x2E 24
+				WRITE_BYTE 0x2F 12
+				WRITE_BYTE 0x30 8
+				WRITE_BYTE 0x31 24
+				WRITE_BYTE 0x32 63
+				WRITE_ASCII 0x2CC ~GSQCHRN~ #8
+				WRITE_ASCII 0x280 ~GSQCHRN~ #8
+				WRITE_ASCII 0x248 ~~ #8
+				WRITE_ASCII 0x250 ~~ #8
+				WRITE_ASCII 0x258 ~~ #8
+				WRITE_ASCII 0x260 ~~ #8
+				WRITE_ASCII 0x268 ~~ #8
+				REMOVE_CRE_ITEMS
+		END ELSE BEGIN
+			COPY_EXISTING ~AMTCLE01.CRE~ ~override/GSQCHRN.CRE~
+				SAY 0x08 @25110301
+				SAY 0x0C @25110301
+				WRITE_LONG 0x28 0x6500
+				WRITE_BYTE 0x2C 63
+				WRITE_BYTE 0x2D 40
+				WRITE_BYTE 0x2E 24
+				WRITE_BYTE 0x2F 12
+				WRITE_BYTE 0x30 8
+				WRITE_BYTE 0x31 24
+				WRITE_BYTE 0x32 63
+				WRITE_ASCII 0x2CC ~GSQCHRN~ #8
+				WRITE_ASCII 0x280 ~GSQCHRN~ #8
+				WRITE_ASCII 0x248 ~~ #8
+				WRITE_ASCII 0x250 ~~ #8
+				WRITE_ASCII 0x258 ~~ #8
+				WRITE_ASCII 0x260 ~~ #8
+				WRITE_ASCII 0x268 ~~ #8
+				REMOVE_CRE_ITEMS
+		END
+		// 2) 对话：GSQCHRN.DLG（EEex_LuaTrigger / EEex_LuaAction）
+		COMPILE EVALUATE_BUFFER ~%mod_root%/dlg/gsqc.d~
+		// 3) 页面与逻辑
+		COPY ~%mod_root%/lua/M_GSQC.lua~ ~override/M_GSQC.lua~
+		COPY ~%mod_root%/lua/GSQC.menu~ ~override/GSQC.menu~
+		// 4) 安装后核对
+		ACTION_IF FILE_EXISTS_IN_GAME ~GSQCHRN.CRE~ AND FILE_EXISTS_IN_GAME ~GSQCHRN.DLG~ AND FILE_EXISTS_IN_GAME ~M_GSQC.lua~ AND FILE_EXISTS_IN_GAME ~GSQC.menu~ BEGIN
+			PRINT ~[gsConfigIA] u011_20261230/营地编年史官：已安装 GSQCHRN.CRE / GSQCHRN.DLG / M_GSQC.lua / GSQC.menu（营地钩子自动生成 NPC）~
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u011_20261230/营地编年史官：警告：安装后缺少预期文件（CRE/DLG/LUA/MENU），请检查 DEBUG 日志~
+		END
+		ACTION_IF NOT FILE_CONTAINS_EVALUATED (~GSQCHRN.DLG~ ~GSQC_Open~) BEGIN
+			PRINT ~[gsConfigIA] u011_20261230/营地编年史官：警告：GSQCHRN.DLG 未包含 GSQC_Open（对话编译结果异常）~
+		END
+	END
+END
+
+DEFINE_ACTION_FUNCTION u011_20261230 BEGIN
+	LAF u011_20261230_stoneskin_fallback END
+	LAF u011_20261230_black_blade_proficiency END
+	LAF u011_20261230_banter_timing END
+	LAF u011_20261230_camp_chronicle END
+END

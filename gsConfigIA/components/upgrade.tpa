@@ -23,6 +23,7 @@ DEFINE_ACTION_FUNCTION gs_upgrade_install BEGIN
 	INCLUDE ~%mod_root%/components/upgrade/u008_20261227.tpa~
 	INCLUDE ~%mod_root%/components/upgrade/u009_20261227.tpa~
 	INCLUDE ~%mod_root%/components/upgrade/u010_20261228.tpa~
+	INCLUDE ~%mod_root%/components/upgrade/u011_20261230.tpa~
 
 	ACTION_FOR_EACH unit IN
 		~u001_placeholder~
@@ -35,6 +36,7 @@ DEFINE_ACTION_FUNCTION gs_upgrade_install BEGIN
 		~u008_20261227~
 		~u009_20261227~
 		~u010_20261228~
+		~u011_20261230~
 	BEGIN
 		LAF gs_apply_unit STR_VAR group = ~upgrade~ unit = ~%unit%~ END
 	END

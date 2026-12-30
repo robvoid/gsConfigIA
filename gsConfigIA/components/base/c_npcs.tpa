@@ -649,7 +649,7 @@ DEFINE_ACTION_FUNCTION c_npcs BEGIN
 	// 等级：战士 1 / 法师 1（0x234=1、0x235=1，第三字节 0x236 沿用原 CRE 的 1）。
 	// 数值：HP 7（战士 d10 + 法师 d4 平均 = 7）、力量 18/00（0x238=18、0x239=100）、
 	//      敏捷 18、体质 18、智慧 18；其余（INT 17 / CHA 10、阵营 50 混乱中立）保留原值。
-	// 熟练：棍棒 2 星（stat 115）、十字弓 2 星（stat 103），其余熟练清空；original 0。
+	// 熟练：连枷 2 星（stat 100）、武士刀 2 星（stat 94），其余熟练清空；original 0。
 	// 法术：keep_known=1 已知法术全部保留（含 innate SPIN829）；记忆法术清空；
 	//      记忆槽：法师 1 级写 2 格（mxsplwiz.2da 1 级基础 1 + 幻术师专精 +1；
 	//      原版专精法师 CRE 静态就把这 +1 写入 memorization info）；innate 写回 1 格。
@@ -662,16 +662,16 @@ DEFINE_ACTION_FUNCTION c_npcs BEGIN
 		LAF gs_npc_rebuild_cre INT_VAR hp=7 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=18 attr_con=18 attr_wis=18 keep_known=1 STR_VAR cre=~JAN12~ cls=~FIGHTER_MAGE~ kit=~MAGESCHOOL_ILLUSIONIST~ END
 		LAF gs_npc_rebuild_cre INT_VAR hp=7 xp=0 attr_str=18 attr_str_bonus=100 attr_dex=18 attr_con=18 attr_wis=18 keep_known=1 STR_VAR cre=~JAN15~ cls=~FIGHTER_MAGE~ kit=~MAGESCHOOL_ILLUSIONIST~ END
 
-		LAF gs_npc_add_prof INT_VAR stat=115 points=2 STR_VAR cre=~JAN8~ END
-		LAF gs_npc_add_prof INT_VAR stat=103 points=2 STR_VAR cre=~JAN8~ END
-		LAF gs_npc_add_prof INT_VAR stat=115 points=2 STR_VAR cre=~JAN10~ END
-		LAF gs_npc_add_prof INT_VAR stat=103 points=2 STR_VAR cre=~JAN10~ END
-		LAF gs_npc_add_prof INT_VAR stat=115 points=2 STR_VAR cre=~JAN11~ END
-		LAF gs_npc_add_prof INT_VAR stat=103 points=2 STR_VAR cre=~JAN11~ END
-		LAF gs_npc_add_prof INT_VAR stat=115 points=2 STR_VAR cre=~JAN12~ END
-		LAF gs_npc_add_prof INT_VAR stat=103 points=2 STR_VAR cre=~JAN12~ END
-		LAF gs_npc_add_prof INT_VAR stat=115 points=2 STR_VAR cre=~JAN15~ END
-		LAF gs_npc_add_prof INT_VAR stat=103 points=2 STR_VAR cre=~JAN15~ END
+		LAF gs_npc_add_prof INT_VAR stat=100 points=2 STR_VAR cre=~JAN8~ END
+		LAF gs_npc_add_prof INT_VAR stat=94 points=2 STR_VAR cre=~JAN8~ END
+		LAF gs_npc_add_prof INT_VAR stat=100 points=2 STR_VAR cre=~JAN10~ END
+		LAF gs_npc_add_prof INT_VAR stat=94 points=2 STR_VAR cre=~JAN10~ END
+		LAF gs_npc_add_prof INT_VAR stat=100 points=2 STR_VAR cre=~JAN11~ END
+		LAF gs_npc_add_prof INT_VAR stat=94 points=2 STR_VAR cre=~JAN11~ END
+		LAF gs_npc_add_prof INT_VAR stat=100 points=2 STR_VAR cre=~JAN12~ END
+		LAF gs_npc_add_prof INT_VAR stat=94 points=2 STR_VAR cre=~JAN12~ END
+		LAF gs_npc_add_prof INT_VAR stat=100 points=2 STR_VAR cre=~JAN15~ END
+		LAF gs_npc_add_prof INT_VAR stat=94 points=2 STR_VAR cre=~JAN15~ END
 
 		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=1 memorizable=2 STR_VAR cre=~JAN8~ END
 		LAF gs_npc_set_spell_slots INT_VAR spell_level=1 spell_type=2 memorizable=1 STR_VAR cre=~JAN8~ END

@@ -9,6 +9,7 @@
 |---|---|---|---|
 | **Bubb's Spell Menu Extended（BSME）** | 法术格 F1–F11 快捷键与游戏内绑定、快捷键标签点击修复、文本宽度计算缓存、选项齿轮按钮定位、法术列表按队员缓存 | `u003_20261222`、`u004_20261223`、`u005_20261223` | 本文件 §1 |
 | **InfinityUI** | 雷达 / PC 效果组件每帧回调节流（每 5 帧一次）；角色脚本页「高级人工智能」完成按钮修复；「高级人工智能」脚本映射修复（partyai.2da）；物品描述窗 `descPicture` 空值保护；物品栏加速缓存命中修正（去掉战斗日志行数门槛）；物品栏每帧优化（ITM 元数据缓存 / 纸娃娃快路径 / 灰显 strRef 集合 / 负重直读）；物品栏缓存安全化（每次打开重建全队 `characters[]`）；消息记录按人员筛选（全部 / 队员 / 其它） | `u003_20261222`、`u005_20261223`、`u006_20261224`、`u007_20261225`、`u008_20261227`、`u010_20261228` | [stutter-troubleshooting.md](stutter-troubleshooting.md) §7、本文件 §2 |
+| **原版 UI / InfinityUI（毁灭魔剑）** | 装备毁灭魔剑期间锁定角色记录页的升级 / 转职按钮（`GSBBOICO` 状态图标检测；与 EE Fixpack 的 `m_cdprof.lua` 兼容） | `u011_20261230` | 本文件 §3 |
 
 ---
 
@@ -155,3 +156,20 @@
 - **自检**：`UI.MENU` 已含 `gsLogView` 时跳过（幂等）；替换后计数 `text=4 / table=3 / tick=1 / area=1+1+1`，不符 `PATCH_WARN`；`M_GSLOG.lua` 复制后确认含 `gsLogFilterTick`；未装 InfinityUI 或找不到 `UI.MENU` 时打印并跳过。
 - **验证**：`scripts/test_gslog.lua` 在 Lua 5.2.4 与 LuaJIT 2.1 下输出一致（58 checks / 0 failure）：13 个按钮注入与两行布局、二级行仅选队员可见、`[]` 选中态、人员 + 四类二级 AND 过滤、法术名不误判（法术无效结界 / 伤害术）、效果移除两种播报格式命中且不误收普通带「移除了」字样消息、切队员保留 / 切全部或其它重置 / 离队回退、窄解锁框折行（两行一级 + 二级，列表 `y=132 / h=66`）；WeiDU 沙箱（真实 `UI.MENU`）组件安装成功、无 `PATCH_WARN`，卸载后恢复原样；**未进游戏实测**（按钮注入与真实消息文本匹配效果待实机确认）。
 - **注意**：名字与分类都靠文字匹配：单字名/常见名可能误命中；同名生物无法区分；召唤物按自身名字归类为「其它」；无名字的通用消息归「其它」；二级分类依赖引擎/播报措辞，未知的新提示行只在二级「全部」显示；被引擎反馈选项关掉的消息本来就不在 `combatLog` 里。
+
+---
+
+## 3. 原版 UI / InfinityUI（毁灭魔剑熟练度锁定）
+
+**涉及文件**：`override/UI.MENU`（原版 UI 时 `COPY_EXISTING` 从游戏资源读入并写出 override；已装 InfinityUI 时直接改它的 override 版本）、新增 `override/M_GSBB.lua`、`override/GSBBOICO.BAM`、`override/GSBBOEFF.EFF`、`override/GSBBOSPL.SPL`、`STATDESC.2DA` 追加一行。
+
+### 3.1 锁定升级 / 转职按钮（`u011_20261230_black_blade_proficiency` / `u011_20261230_black_blade_ui_lock`）
+
+- **问题**：毁灭魔剑改用普通法术效果列表的 `op233` 加 5 星后，装备期间角色如果升级或转职，可能把临时 5 星带进职业成长/永久保留（EE Fixpack 也专门堵这个漏洞）。
+- **检测方式**：`GSBBOSPL.SPL` 通过 `op142` 显示状态图标 `GSBBOICO`（`STATDESC.2DA` 追加行，BAM 从 `SPWI417D.BAM` 复制；缺失时退回 `SPPR750D.BAM`）。`M_GSBB.lua` 的 `gsBBoDClassUIAllowed()` 扫描 `characters[currentID].statusEffects`：存在 `GSBBOICO` / `SPPR750D` 图标或迷宫图标索引 `143` 时返回 false，死亡（HP<=0）也返回 false，否则返回 true；不依赖 EEex。
+- **安装期改动**：在 `UI.MENU` 中把 `characterScreen:IsLevelUpButtonClickable()` 与 `characterScreen:IsDualClassButtonClickable()` 替换成 `(gsBBoDClassUIAllowed() and ...)`。
+  - 原版 UI / EET 原版界面：升级 1 处 + 转职 1 处（共 2 处）；InfinityUI：升级 2 处（`glow` + `clickable`）+ 转职 1 处（共 3 处）。
+  - 先数锚点：升级必须为 1 或 2、转职必须为 1；不符只 `PATCH_WARN` 不替换。替换后数 guard 与旧调用，确保每处都被包住且原调用数不变。
+  - `UI.MENU` 已含 `gsBBoDClassUIAllowed` 或 `AreWeaponProficienciesModified` 时跳过（幂等，不重复套娃）。
+- **与 EE Fixpack 共存**：检测到 `cdbblade.spl` / `blakblad.eff` 且 `m_cdprof.lua` 含 `AreWeaponProficienciesModified` 时，跳过物品侧修复，只在 UI.MENU 缺少锁定时用 `AreWeaponProficienciesModified` 补包装（因为 InfinityUI 会整份覆盖 UI.MENU，可能冲掉 EE Fixpack 早先写的两行 UI 补丁）。
+- **验证**：Lua 单测 `scripts/test_gsbb.lua` 双运行时 12 checks / 0 failure 通过；WeiDU 沙箱分别用原版 UI.MENU（2 处）与 InfinityUI UI.MENU（3 处）安装，diff 只多出对应包装行，卸载恢复原样；另模拟 EE Fixpack 已装（`cdbblade.spl` + 含 `AreWeaponProficienciesModified` 的 `m_cdprof.lua`）时只补 InfinityUI 的 3 处 UI 包装，不改物品 / `STATDESC`；未进游戏实测（按钮变灰与实际点击拦截、状态图标显示待实机确认）。
