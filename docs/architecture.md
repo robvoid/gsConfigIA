@@ -750,14 +750,29 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   `@25110301`、Dialogue 与 script name 改 `GSQCHRN`、清空五个脚本槽、`REMOVE_CRE_ITEMS`；
   `COMPILE dlg/gsqc.d` → `GSQCHRN.DLG`（`EEex_LuaTrigger("return(GSQC_Installed())")` +
   `EEex_LuaAction("GSQC_Open()")`）；复制 `lua/M_GSQC.lua` 与 `lua/GSQC.menu`。
-  `M_GSQC.lua` 顶层只定义数据与函数：`GSQC_QUESTS`（11 个任务：标题、职业/宗派资格触发器、
-  进度求值函数、阶段文案；老人党另有 `Iaoldonefailed` 失败状态）、`GSQC_*` 菜单回调
-  （按 GLOBAL 值取已达成阶段显示，未达成阶段作「下一目标」提示）、营地钩子
+  `M_GSQC.lua` 顶层只定义数据与函数：`GSQC_QUESTS` 共 14 个任务（11 个 GLOBAL 进度任务：
+  标题、职业/宗派资格触发器、进度求值函数、阶段文案，老人党另有 `Iaoldonefailed` 失败状态；
+  3 个引擎日志型任务：埋藏的野心、阿卡尼斯家族诅咒、西贝尔的家族困境）。两类来源都经
+  各自适配器（`buildGlobalRecord` / `buildJournalRecord`）产出同一记录形状
+  `{ status, unlocked = { 阶段或日志条目逐段 }, nextText?, failedText?, note }`：
+  可见性统一为「已开始 / 失败 / 玩家满足职业宗派条件」（日志型任务未开始也按同一规则显示），
+  状态统一为 `none/active/done/failed`，详情统一按段落拼接（日志条目后的关键提示另起一段、
+  不再加【关键点】标签），只有 GLOBAL 任务有「下一目标」一行；顶部统计分开显示完成 / 进行中 /
+  失败 / 未开始；营地钩子
   `SQCamp_Hooks.gsqc`（仿 SadoEE `SQCamp_Hooks.cain`：只读 `EEex_Area_GetVisible()` 确认 SQCAMP、
   查重后在 `SQCamp.spawnArea/spawnSince >= 3000ms` 且 `SQCamp_LeaderHere()` 时用
   `SQCamp_Create` 生成；缺 SadoEE 包装函数时自行包装 `SQCamp_Tick`）。数据来源与逐阶段条件见
   [ia-quest-chronicle.md](ia-quest-chronicle.md)。离线单测 `scripts/test_gsqc_lua.lua`
   双运行时 0 failure；沙箱安装并核对 CRE 字段/DLG 内容（未进游戏实测 UI 与 NPC 生成）。
+
+- **YF 语音复制（2026-12-30 `u011_20261230_yf_wav`）**：
+  `ACTION_BASH_FOR` 匹配 `%mod_root%/wav` 下 `^YF_.*\.wav$`，把现有 34 个
+  `YF_Cla01`–`YF_Cla34.wav` 逐个 `COPY` 到 `override`（`COPY` 不支持通配符，用
+  `ACTION_BASH_FOR` 只挑 `YF_*.wav`；目录以后新增同前缀 wav 会自动带上）。
+
+- **OH 头像复制（2026-12-30 `u011_20261230_oh_bmp`）**：
+  `ACTION_BASH_FOR` 匹配 `%mod_root%/bmp` 下 `^[Oo][Hh].*\.bmp$`（不区分大小写前缀），
+  把现有 `OHHEXL.bmp` / `OHHEXM.bmp` 逐个 `COPY` 到 `override`。
 
 - **任务硬限时放宽（2026-12-27 `u008_20261227_timer_*`）**：只放宽超时会失败 / 离队的硬限时，
   任务起始 / 阶段触发、据点后续等待、催促对话与恋爱计时均不改。四个子函数分别处理：

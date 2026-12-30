@@ -132,17 +132,18 @@ local function journalEntries(q)
 	return out
 end
 
-local function journalEntryText(def, e)
+local function journalEntryParts(def, e)
 	local t = fetchStr(e.text):gsub('\r', '')
 	local first, rest = t:match('^([^\n]*)\n(.*)$')
 	if first and first:gsub('%s+$', '') == def.title then t = rest:gsub('^%s+', '') end
+	local hint
 	for _, kp in ipairs(def.keyPoints or {}) do
 		if t:find(kp[1], 1, true) then
-			t = t .. '\n【关键点】' .. kp[2]
+			hint = kp[2]
 			break
 		end
 	end
-	return t
+	return t, hint
 end
 
 local QUESTS = {
@@ -392,7 +393,7 @@ local T = {
 	active = '进行中',
 	failed = '失败',
 	not_started = '未开始',
-	count = '共 %d 个任务：%d 个完成，%d 个进行中',
+	count = '共 %d 个：%d 完成，%d 进行中，%d 失败，%d 未开始',
 	next = '下一目标：',
 }
 C.T = T
@@ -408,32 +409,52 @@ local function statusRank(s)
 	return 3
 end
 
+-- 统一记录：无论进度来自 GLOBAL 还是引擎日志，都整理成同一形状
+--   { def, idx, status, unlocked = { 已达成阶段 / 已收到日志条目（逐段）… },
+--     nextText?, failedText?, note, journal? }
+local function buildGlobalRecord(q, idx)
+	local v = q.value()
+	local failed = q.failed and q.failed() or false
+	if not (v > 0 or failed or qualified(q)) then return nil end
+	local st = 'none'
+	if failed then st = 'failed'
+	elseif v >= q.doneAt then st = 'done'
+	elseif v > 0 then st = 'active' end
+	local unlocked = {}
+	local steps = q.steps or {}
+	for i = 1, math.min(v, #steps) do unlocked[#unlocked + 1] = steps[i] end
+	local rec = { def = q, idx = idx, status = st, unlocked = unlocked, note = q.note }
+	if st == 'active' and v < #steps then rec.nextText = steps[v + 1] end
+	if failed then rec.failedText = q.failedText end
+	return rec
+end
+
+local function buildJournalRecord(q, idx, jcache)
+	local jq = findJournalQuest(q, jcache)
+	local st = journalStatus(jq)
+	if not ((jq ~= nil and st ~= 'none') or qualified(q)) then return nil end
+	local unlocked = {}
+	for _, e in ipairs(journalEntries(jq)) do
+		local t, hint = journalEntryParts(q, e)
+		if t ~= '' then unlocked[#unlocked + 1] = t end
+		if hint then unlocked[#unlocked + 1] = hint end
+	end
+	return { def = q, idx = idx, status = st, unlocked = unlocked, note = q.note, journal = jq }
+end
+
 local function rebuild()
 	qualCache = {}
 	entryStrCache = {}
 	local out = {}
 	local jcache = {}
 	for i, q in ipairs(QUESTS) do
+		local rec
 		if q.journalMatch then
-			local jq = findJournalQuest(q, jcache)
-			local st = journalStatus(jq)
-			if jq ~= nil and (st ~= 'none' or qualified(q)) then
-				out[#out + 1] = {
-					def = q, idx = i, status = st, journal = jq,
-					entries = journalEntries(jq),
-				}
-			end
+			rec = buildJournalRecord(q, i, jcache)
 		else
-			local v = q.value()
-			local failed = q.failed and q.failed() or false
-			if v > 0 or failed or qualified(q) then
-				local st = 'none'
-				if failed then st = 'failed'
-				elseif v >= q.doneAt then st = 'done'
-				elseif v > 0 then st = 'active' end
-				out[#out + 1] = { def = q, idx = i, value = v, status = st }
-			end
+			rec = buildGlobalRecord(q, i)
 		end
+		if rec then out[#out + 1] = rec end
 	end
 	table.sort(out, function(a, b)
 		local ra, rb = statusRank(a.status), statusRank(b.status)
@@ -458,11 +479,14 @@ function GSQC_Title() return T.title end
 function GSQC_CloseText() return T.close end
 
 function GSQC_CountText()
-	local done, active = 0, 0
+	local done, active, failed, none = 0, 0, 0, 0
 	for _, r in ipairs(C.rows or {}) do
-		if r.status == 'done' then done = done + 1 else active = active + 1 end
+		if r.status == 'done' then done = done + 1
+		elseif r.status == 'active' then active = active + 1
+		elseif r.status == 'failed' then failed = failed + 1
+		else none = none + 1 end
 	end
-	return string.format(T.count, #(C.rows or {}), done, active)
+	return string.format(T.count, #(C.rows or {}), done, active, failed, none)
 end
 
 function GSQC_ListText(row)
@@ -501,31 +525,19 @@ end
 function GSQC_DetailText()
 	local r = C.sel
 	if not r then return T.select end
-	local q = r.def
 	local parts = {}
-	if q.journalMatch then
-		for _, e in ipairs(r.entries or {}) do
-			parts[#parts + 1] = journalEntryText(q, e)
-		end
-		if #parts == 0 then parts[1] = T.none end
-		if q.note then parts[#parts + 1] = q.note end
-		return table.concat(parts, '\n\n')
+	for _, line in ipairs(r.unlocked or {}) do
+		if line ~= '' then parts[#parts + 1] = line end
 	end
-	for i = 1, math.min(r.value, #q.steps) do
-		parts[#parts + 1] = q.steps[i]
-	end
-	if r.status == 'failed' and q.failedText then
-		parts[#parts + 1] = q.failedText
+	if r.status == 'failed' and r.failedText then
+		parts[#parts + 1] = r.failedText
 	end
 	if #parts == 0 then
 		parts[1] = T.none
-		if q.note then parts[#parts + 1] = q.note end
-	else
-		if r.status ~= 'done' and r.status ~= 'failed' and r.value < #q.steps and q.steps[r.value + 1] then
-			parts[#parts + 1] = T.next .. q.steps[r.value + 1]
-		end
-		if q.note then parts[#parts + 1] = q.note end
+	elseif r.status == 'active' and r.nextText then
+		parts[#parts + 1] = T.next .. r.nextText
 	end
+	if r.note then parts[#parts + 1] = r.note end
 	return table.concat(parts, '\n\n')
 end
 

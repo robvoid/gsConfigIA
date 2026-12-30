@@ -35,6 +35,10 @@
 //     journal 写入），进度按 GLOBAL 变量重组，阶段文案为静态数据（见
 //     docs/ia-quest-chronicle.md）。依赖 SadoEE 营地（SQCAMP.ARE + M_SQCAMP.lua）
 //     与 EEex，缺少时跳过。
+//   - u011_20261230_yf_wav：
+//     把 wav/ 目录下的全部 YF_*.wav（目前 YF_Cla01..34）复制到 override。
+//   - u011_20261230_oh_bmp：
+//     把 bmp/ 目录下的全部 oh*.bmp（目前 OHHEXL.bmp / OHHEXM.bmp）复制到 override。
 // ============================================================================
 
 // 追加 STATDESC.2DA 一行并返回行号；按 BAM 名复用已有行。
@@ -356,9 +360,25 @@ DEFINE_ACTION_FUNCTION u011_20261230_camp_chronicle BEGIN
 	END
 END
 
+DEFINE_ACTION_FUNCTION u011_20261230_yf_wav BEGIN
+	ACTION_BASH_FOR ~%mod_root%/wav~ ~^YF_.*\.wav$~ BEGIN
+		COPY ~%BASH_FOR_FILESPEC%~ ~override~
+	END
+	PRINT ~[gsConfigIA] u011_20261230/语音：复制 wav/ 下的 YF_*.wav 到 override~
+END
+
+DEFINE_ACTION_FUNCTION u011_20261230_oh_bmp BEGIN
+	ACTION_BASH_FOR ~%mod_root%/bmp~ ~^[Oo][Hh].*\.bmp$~ BEGIN
+		COPY ~%BASH_FOR_FILESPEC%~ ~override~
+	END
+	PRINT ~[gsConfigIA] u011_20261230/头像：复制 bmp/ 下的 oh*.bmp 到 override~
+END
+
 DEFINE_ACTION_FUNCTION u011_20261230 BEGIN
 	LAF u011_20261230_stoneskin_fallback END
 	LAF u011_20261230_black_blade_proficiency END
 	LAF u011_20261230_banter_timing END
 	LAF u011_20261230_camp_chronicle END
+	LAF u011_20261230_yf_wav END
+	LAF u011_20261230_oh_bmp END
 END

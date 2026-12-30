@@ -20,7 +20,7 @@ menu
 
 	label
 	{
-		area 24 12 400 32
+		area 24 12 300 32
 		text lua "GSQC_Title()"
 		text style "label_parchment"
 		text align left center
@@ -28,7 +28,7 @@ menu
 
 	label
 	{
-		area 420 12 316 32
+		area 330 12 406 32
 		text lua "GSQC_CountText()"
 		text style "normal_parchment"
 		text align right center
