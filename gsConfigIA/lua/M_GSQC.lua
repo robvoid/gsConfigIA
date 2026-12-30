@@ -541,13 +541,24 @@ function GSQC_DetailText()
 	return table.concat(parts, '\n\n')
 end
 
+local function onStack(name)
+	local ok, r = pcall(Infinity_IsMenuOnStack, name)
+	return ok and (r == true or r == 1)
+end
+
 function GSQC_Open()
 	rebuild()
-	if not Infinity_IsMenuOnStack('GSQC_PAGE') then Infinity_PushMenu('GSQC_PAGE') end
+	-- 走 SadoEE 的全页助手：游戏暂停 + 世界压暗 + 对话结束后自动抬回世界菜单之上，
+	-- 离开世界时自动关闭（PSXPG，与 SadoEE 的任务书页 PSXQ 一致）
+	if PSXPG_Open then
+		if PSXPG_Open('GSQC_PAGE') then return end
+	end
+	if not onStack('GSQC_PAGE') then Infinity_PushMenu('GSQC_PAGE') end
 end
 
 function GSQC_Close()
-	if Infinity_IsMenuOnStack('GSQC_PAGE') then Infinity_PopMenu('GSQC_PAGE') end
+	if PSXPG_Close then PSXPG_Close('GSQC_PAGE') return end
+	if onStack('GSQC_PAGE') then Infinity_PopMenu('GSQC_PAGE') end
 end
 
 -- 对话入口检查（GSQCHRN.DLG 用；无空格、无 == ：EE/EET 编译器限制同 SadoEE） ------------
@@ -612,10 +623,38 @@ local function wrapCampTick()
 	end
 end
 
+-- 会话切换（读档 / 回主菜单）后残留页面清理：引擎不会清自定义菜单栈，
+-- 残留的 GSQC_PAGE 会在新存档里继续盖着（而且关不掉）。销毁回调里只清纯 Lua 缓存，
+-- 真正的 PopMenu 留到新会话初始化时做（那时界面栈是安全的）。
+local function clearCache()
+	C.sel = nil
+	C.rows = {}
+	qualCache = {}
+	entryStrCache = {}
+	for i = #gsqListRows, 1, -1 do gsqListRows[i] = nil end
+	gsqListRow = 0
+end
+
+local function sweepStalePage()
+	if onStack('GSQC_PAGE') then
+		if PSXPG_Close then PSXPG_Close('GSQC_PAGE')
+		else pcall(Infinity_PopMenu, 'GSQC_PAGE') end
+	end
+end
+
 if not C.listenersAdded then
 	C.listenersAdded = true
 	if EEex_GameState_AddInitializedListener then
-		EEex_GameState_AddInitializedListener(function() pcall(wrapCampTick) end)
+		EEex_GameState_AddInitializedListener(function()
+			pcall(sweepStalePage)
+			clearCache()
+			pcall(wrapCampTick)
+		end)
+	end
+	if EEex_GameState_AddDestroyedListener then
+		EEex_GameState_AddDestroyedListener(function()
+			clearCache()
+		end)
 	end
 	if EEex_Menu_AddMainFileLoadedListener then
 		EEex_Menu_AddMainFileLoadedListener(function() pcall(EEex_Menu_LoadFile, 'GSQC') end)

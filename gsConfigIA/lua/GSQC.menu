@@ -111,15 +111,10 @@ menu
 	button
 	{
 		area 300 506 160 34
-		on esc
-		action "GSQC_Close()"
-	}
-
-	label
-	{
-		area 300 506 160 34
 		text lua "GSQC_CloseText()"
 		text style "label_parchment"
 		text align center center
+		on escape
+		action "GSQC_Close()"
 	}
 }

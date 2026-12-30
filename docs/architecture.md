@@ -774,6 +774,21 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   `ACTION_BASH_FOR` 匹配 `%mod_root%/bmp` 下 `^[Oo][Hh].*\.bmp$`（不区分大小写前缀），
   把现有 `OHHEXL.bmp` / `OHHEXM.bmp` 逐个 `COPY` 到 `override`。
 
+- **烤鱼宗师页面关闭 / 读档残留修复（2026-12-30 `u012_20261230_gsqc_page_fix`）**：
+  仅当 override 已有 `GSQC.menu`（装过 u011 编年史）时重铺 `lua/M_GSQC.lua` 与 `lua/GSQC.menu`。
+  `GSQC.menu` 的关闭按钮原来叠了一层同区域 label（label 默认吞点击）且用了非语法词 `on esc`，
+  现改为单个 `button` 自带 `text lua` + `on escape` + `action "GSQC_Close()"`；
+  `M_GSQC.lua` 的 `GSQC_Open/GSQC_Close` 优先走 SadoEE 的 `PSXPG_Open/PSXPG_Close`
+  （暂停 + 压暗 + 对话结束后抬回世界菜单之上 + 离开世界自动关，与 SadoEE `PSXQ` 同路径），
+  无 PSXPG 时退回普通 Push/Pop；新增 `AddDestroyedListener`（只清纯 Lua 缓存）与
+  `AddInitializedListener`（弹掉残留 `GSQC_PAGE`）。
+
+- **姚恩 1 级武器熟练度（2026-12-30 `u012_20261230_jan_prof`）**：
+  对 `JAN8` / `JAN10` / `JAN11` / `JAN12` / `JAN15` 先 `LPF gs_cre_clear_proficiencies`
+  （清 0x6e..0x75 旧字段与全部 opcode 233），再用 `gs_npc_add_prof` 写入
+  十字弓 1 星（stat 103）、武士刀 2 星（stat 94）、连枷 2 星（stat 100）。
+  旧 base（十字弓 2 / 棍棒 2）与现 base（连枷 2 / 武士刀 2）装过的机器都会收敛到同一结果。
+
 - **任务硬限时放宽（2026-12-27 `u008_20261227_timer_*`）**：只放宽超时会失败 / 离队的硬限时，
   任务起始 / 阶段触发、据点后续等待、催促对话与恋爱计时均不改。四个子函数分别处理：
   `timer_npc_personal`（`MAZZYJ.DLG` `PalaDead` 2 倍、`GERHAR.DLG` `JaellaDead` 10→20 天）、

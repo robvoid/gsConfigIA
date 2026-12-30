@@ -1,0 +1,51 @@
+// ============================================================================
+// u012_20261230 —— 烤鱼宗师页面（铁砧任务编年史）关闭 / 读档残留修复
+// ----------------------------------------------------------------------------
+// u011 装出的 GSQC.menu / M_GSQC.lua 在游戏内关不掉：
+//   - GSQC.menu 的关闭按钮是空 button，上面叠的同区域 label 吞掉了点击；
+//     `on esc` 不是菜单语法的词（应为 `on escape`）。
+//   - 页面没走 SadoEE 的全页助手，对话结束后世界菜单压到页面上方，
+//     且引擎不清自定义菜单栈，读档后页面仍在。
+// 本单元重铺修好的 GSQC.menu 与 M_GSQC.lua：
+//   - 单个 button 自带文本，`on escape` + `action "GSQC_Close()"`；
+//   - GSQC_Open/Close 优先走 PSXPG_Open/PSXPG_Close（暂停 / 压暗 / 抬回栈顶 / 离开世界自动关）；
+//   - 会话销毁只清缓存，新会话初始化时弹掉残留 GSQC_PAGE。
+// 只在已安装编年史页面（override 有 GSQC.menu）的机器上覆盖，其余跳过。
+//
+// u012_20261230_jan_prof —— 姚恩（JAN8/10/11/12/15）1 级武器熟练度改为：
+// 十字弓 1 星（stat 103）、武士刀 2 星（stat 94）、连枷 2 星（stat 100）。
+// 先清空原有熟练度（0x6e..0x75 旧字段 + 全部 opcode 233）再补写，旧 base（十字弓 2 / 棍棒 2）
+// 与改过的 base（连枷 2 / 武士刀 2）都能收敛到同一结果。
+// ============================================================================
+
+DEFINE_ACTION_FUNCTION u012_20261230_gsqc_page_fix BEGIN
+	ACTION_IF NOT FILE_EXISTS_IN_GAME ~GSQC.menu~ BEGIN
+		PRINT ~[gsConfigIA] u012_20261230/编年史页面：override 没有 GSQC.menu（未装 u011 的编年史），跳过~
+	END ELSE BEGIN
+		COPY ~%mod_root%/lua/M_GSQC.lua~ ~override/M_GSQC.lua~
+		COPY ~%mod_root%/lua/GSQC.menu~ ~override/GSQC.menu~
+		ACTION_IF FILE_EXISTS_IN_GAME ~M_GSQC.lua~ AND FILE_EXISTS_IN_GAME ~GSQC.menu~ BEGIN
+			PRINT ~[gsConfigIA] u012_20261230/编年史页面：已更新 M_GSQC.lua / GSQC.menu（关闭按钮 / ESC / 读档残留修复）~
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u012_20261230/编年史页面：警告：覆盖后缺少预期文件（LUA/MENU），请检查 DEBUG 日志~
+		END
+	END
+END
+
+DEFINE_ACTION_FUNCTION u012_20261230_jan_prof BEGIN
+	ACTION_FOR_EACH gs_u012_jan IN ~JAN8~ ~JAN10~ ~JAN11~ ~JAN12~ ~JAN15~ BEGIN
+		ACTION_IF FILE_EXISTS_IN_GAME ~%gs_u012_jan%.CRE~ BEGIN
+			COPY_EXISTING ~%gs_u012_jan%.CRE~ ~override~
+				LPF gs_cre_clear_proficiencies END
+			LAF gs_npc_add_prof INT_VAR stat=103 points=1 STR_VAR cre=~%gs_u012_jan%~ END
+			LAF gs_npc_add_prof INT_VAR stat=94 points=2 STR_VAR cre=~%gs_u012_jan%~ END
+			LAF gs_npc_add_prof INT_VAR stat=100 points=2 STR_VAR cre=~%gs_u012_jan%~ END
+		END
+	END
+	PRINT ~[gsConfigIA] u012_20261230/姚恩熟练度：JAN8/10/11/12/15 → 十字弓 1 星、武士刀 2 星、连枷 2 星~
+END
+
+DEFINE_ACTION_FUNCTION u012_20261230 BEGIN
+	LAF u012_20261230_gsqc_page_fix END
+	LAF u012_20261230_jan_prof END
+END
