@@ -19,6 +19,27 @@ local gscs = gsCombatStats
 
 gscs.VERSION = "0.91.1"
 
+-- gsConfigIA 本地追加：伤害飘字（M_GSFLT.lua）
+-- 暴击标记写在基础武器伤害 effect 的 m_effectAmount5（与 Radar 的 0x52435254 同思路）
+gscs.CRIT_MARK = 0x474D4743
+
+local damageDisplayListeners = {}
+function gsCombatStats_AddDamageDisplayListener(fn)
+	if type(fn) == "function" then
+		damageDisplayListeners[#damageDisplayListeners + 1] = fn
+	end
+end
+
+-- gsConfigIA 本地追加：治疗飘字（M_GSFLT.lua）
+-- 挂在 gscs 表上，避免主 chunk local 数量超 Lua 5.2 的 200 上限
+gscs.healDisplayListeners = gscs.healDisplayListeners or {}
+function gsCombatStats_AddHealDisplayListener(fn)
+	if type(fn) == "function" then
+		local list = gscs.healDisplayListeners
+		list[#list + 1] = fn
+	end
+end
+
 ------------------------------------------------------------
 -- 多语言取词
 --   语言表由 override/M_GSCSZH.lua、M_GSCSEN.lua 注册进 GSCS_L10N_TABLES；
@@ -1582,6 +1603,12 @@ local function onDamageStart(effect, sourceSprite, targetSprite)
 	local res      = resOf(effect)
 	local srcType  = effect.m_sourceType or 0
 	local slotNum  = effect.m_slotNum or -1
+	local mark5 = 0
+	do
+		local okM, v = pcall(function() return effect.m_effectAmount5 end)
+		if okM and type(v) == "number" then mark5 = v end
+	end
+	local critMark = (mark5 == gscs.CRIT_MARK) or (mark5 == 0x52435254)
 
 	-- 白名单补充匹配：EFF 伤害没有 m_sourceRes 时，来源可能留在 m_res/m_res2/m_res3
 	local altRes = ""
@@ -1635,6 +1662,7 @@ local function onDamageStart(effect, sourceSprite, targetSprite)
 		dstSlot  = slotOf(targetSprite),
 		depth    = #stack + 1,
 		diag     = diag,
+		crit     = critMark,
 	})
 end
 
@@ -1819,6 +1847,27 @@ local function onDamageDone(effect, sourceSprite, targetSprite)
 
 	-- 只有「队员造成 / 队员召唤物造成 / 队员承受 / 队员召唤物承受」才续战斗、才入账
 	if srcSlot >= 0 or ownerSlot >= 0 or dstSlot >= 0 or dstOwnerSlot >= 0 then
+		if #damageDisplayListeners > 0 then
+			local ev = {
+				effect = effect,
+				source = sourceSprite,
+				target = targetSprite,
+				amount = effect.m_effectAmount or 0,
+				taken = taken,
+				typeBits = rec.typeBits,
+				mode = rec.mode,
+				srcType = rec.srcType,
+				res = rec.res,
+				fromParty = (srcSlot >= 0 or ownerSlot >= 0),
+				toParty = (dstSlot >= 0 or dstOwnerSlot >= 0),
+				crit = rec.crit == true,
+				tick = now,
+			}
+			for i = 1, #damageDisplayListeners do
+				local okL, errL = pcall(damageDisplayListeners[i], ev)
+				if not okL then reportError("display", errL) end
+			end
+		end
 		if not battle.active then
 			startBattle(now, area)
 			counters.battles = counters.battles + 1
@@ -2109,7 +2158,7 @@ function gsCombatStats_HealStart(effect, targetSprite)
 		maxHp = maxHpOf(targetSprite)
 	end
 
-	local srcId, srcType, amt = -1, 0, 0
+	local srcId, srcType, amt, effId = -1, 0, 0, -1
 	if effect then
 		local v = effect.m_sourceId
 		if type(v) == "number" then srcId = v end
@@ -2117,6 +2166,8 @@ function gsCombatStats_HealStart(effect, targetSprite)
 		if type(v) == "number" then srcType = v end
 		v = effect.m_effectAmount
 		if type(v) == "number" then amt = v end
+		local okE, vE = pcall(function() return effect.m_effectId end)
+		if okE and type(vE) == "number" then effId = vE end
 	end
 	local res = effect and resOf(effect) or ""
 	-- 事件导出用：m_sourceRes 为空时依次看 m_res/m_res2/m_res3（EFF 伤害/治疗常见）
@@ -2127,7 +2178,7 @@ function gsCombatStats_HealStart(effect, targetSprite)
 	end
 
 	healStack[#healStack + 1] = { hp = hp, tid = tid, maxHp = maxHp,
-		srcId = srcId, srcType = srcType, res = res, amt = amt }
+		srcId = srcId, srcType = srcType, res = res, amt = amt, effId = effId }
 	-- 只装入口时没有出口来配对，这里限个长度防止无限增长
 	if #healStack > 64 then healStack = {} end
 	-- 入口不再单独打一行（HL-IN）：出口那行已经带 hp 前→后 / 来源 / tid，信息更全。
@@ -2187,6 +2238,33 @@ function gsCombatStats_HealDone(targetSprite)
 	if rec.srcId <= 0 then
 		if healed > 0 then healCounters.self = healCounters.self + 1 end
 		return
+	end
+
+	-- 治疗飘字监听器（只传「对队员/队员召唤物实际回血」的事件；opcode 98 再生由监听器过滤）
+	local healDispList = gscs.healDisplayListeners
+	if healDispList and #healDispList > 0 and healed > 0 and targetSprite then
+		local dstSlotH = slotOf(targetSprite)
+		local toPartyH = dstSlotH >= 0
+		if not toPartyH then
+			local ownerH = summonOwnerSprite(targetSprite)
+			if ownerH and slotOf(ownerH) >= 0 then toPartyH = true end
+		end
+		if toPartyH then
+			local ev = {
+				target = targetSprite,
+				amount = healed,
+				healed = healed,
+				res = rec.res,
+				srcType = rec.srcType,
+				srcId = rec.srcId,
+				effectId = rec.effId,
+				tick = now,
+			}
+			for i = 1, #healDispList do
+				local okL, errL = pcall(healDispList[i], ev)
+				if not okL then reportError("heal display", errL) end
+			end
+		end
 	end
 
 	if gscs.HEAL_ACCOUNT and healed > 0 and targetSprite then

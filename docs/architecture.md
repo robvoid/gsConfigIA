@@ -736,6 +736,48 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   `DELON.DLG`（4 处 `SEVEN_DAYS` + 4 处 `GSRngDelonSpoke`）、`MAIRYN.DLG`（1 处 `SEVEN_DAYS`）；
   `ni validate` 两个 DLG roundtrip 一致；未进游戏实测。
 
+- **伤害飘字（2026-12-31 `u013_20261231_damage_float`）**：
+  仅当 `override/M_GSCS.lua` 存在（已装 gsCombatStats）时安装；若 `M_GSCS.lua` 已含
+  `gsCombatStats_AddDamageDisplayListener` 且 `override/M_GSFLT.lua` / `GSFLT.menu` 已在则跳过。
+  否则拷贝 `lua/gscs/M_GSCS.lua`（gsCombatStats 0.91.1 加本地接口：入口读 `m_effectAmount5` 的
+  暴击标记 `0x474D4743` / Radar `0x52435254`，出口在「队员或召唤物造成 / 承受」分支把事件交给
+  注册的监听器）、新 `lua/gscs/M_GSFLT.lua` 与 `menu/gsflt.menu`（24 个文字池标签 + 1 个每帧
+  tick 标签）。
+  `M_GSFLT.lua` 逻辑：只接收 `fromParty && !toParty` 且 `amount ~= 0` 的事件（0 跳过，负数按签名
+  显示）；按 `typeBits` 取引擎信息记录同款伤害颜色（IESDP opcode 12 注记：物理 `0xffbed7d7` /
+  毒 `0xff76e4c7` / 火 `0xff002a9c` / 冰 `0xffffbf00` / 电 `0xfffff97d` / 酸 `0xff19bba8` /
+  魔法 `0xff00d7ff`，优先级 火>冰>电>酸>魔法>毒>物理）；字号 =
+  `clamp(FloatBasePoint + FloatPointPerDoubling * log2(|伤害|), FloatMinPoint, FloatMaxPoint)`
+  （默认 12 / +1pt / 上限 19，约 120 点伤害封顶），飘距 = `min(FloatMaxRise, FloatBaseRise + FloatRisePerSqrt *
+  sqrt(|伤害|))`（默认 36 / 4 / 130）；生命周期 `FloatLifetimeMs`（900ms），easeOutQuad 上飘，
+  最后 35% 把打包颜色高字节 alpha 递降到 0（`text color lua` 打包格式 alpha<<24|blue<<16|
+  green<<8|red）；同目标连续中招用左右交替 `±FloatLaneOffset`（14px）错开。位置：每帧对活跃
+  目标用 `sprite.m_pos` + `sprite.m_animation.m_animation.m_nHeightOffset` + `FloatHeadExtra`
+  (55) 取头顶世界坐标，经 `EEex_Menu_TranslateXYFromGame` 转屏幕坐标后 `Infinity_SetArea` 移到
+  `GSFLT_L<i>`；`EEex_Menu_AddBeforeUIItemRenderListener` 每帧写 `item.text.point` 实现动态字号；
+  `EEex_Sprite_AddAlterBaseWeaponDamageListener` 在 `hit.isCritical` 且 `m_effectId == 12` 时
+  给空的 `m_effectAmount5` 写 `0x474D4743`（不覆盖已有值/Radar 标记），出口事件带 `crit=true`
+  时文本追加 `!`。菜单按 SadoEE `SQFPS` 模式常驻：`EEex_Menu_LoadFile("GSFLT")`、
+  `Infinity_PushMenu("GSFLT_TICK")`，标签 `ignoreEvents` / `ignoreesc`，非 worldScreen 时隐藏，
+  `GameState_Destroyed` 只清内存。可调参数见 `[gsCombatStats]` 节（`docs/damage-float.md`）。
+  离线单测桩测（Lua 5.2 与 LuaJIT 2.1 均 97 checks 通过）覆盖
+  配置默认/公式/取色/暴击标记/过滤/池与飘动/淡出/无世界隐藏/销毁清理/菜单结构；
+  gsCombatStats 原 `stage1_smoke.lua` 对存在本地接口的 `M_GSCS.lua` 仍全过；沙箱 WeiDU 只跑
+  `damage_float` 子函数安装成功并核对文件与 marker；未进游戏实测（淡出 alpha 是否生效、头顶
+  锚点高度、每帧 `Infinity_SetArea` 性能、动态字号/颜色渲染、鼠标穿透、原生头顶伤害数字是否
+  叠加待实机确认）。
+
+- **属性查看器（2026-12-31 `u013_20261231_gsinsp`）**：
+  原 `proto/gsinsp` 原型整体并入正式版；仅当 `override` 有 `EEex_Sprite.lua` 或 `M___EEex.lua`
+  （已装 EEex）时 COPY 4 个文件：`lua/M_GSINSP.lua`（主模块）、`lua/M_GSINZH.lua` /
+  `lua/M_GSINEN.lua`（构建期生成的语言表，文件名 ≤8 字符供引擎自动加载，不写 dialog.tlk）、
+  `menu/GSINSP.menu`（8 槽窗口菜单）。
+  交互：鼠标指向活着的生物按 V（`Baldur.lua` `[gsInspector]` `InspectKey` 可改键）弹出属性 /
+  免疫窗口，最多 8 个，可拖动、右上角关闭，目标死亡 / 离场 / 读档 / 回主菜单自动关闭，0.5s 节流刷新。
+  源文案与生成器在 `scripts/gsinsp/`（`build_gsinsp.py`、`test_gsinsp.lua`、`lang/ui_keys.tsv`、
+  `lang/opcodes.tsv`、`lang/{schinese,english}/ui.tra`），生成产物已提交；
+  `build_gsinsp.py --check` 通过，Lua 5.2 / LuaJIT 双运行时单测 141 passed；详见 `docs/gsinspector.md`。
+
 - **石肤消失兜底（2026-12-30 `u011_20261230_stoneskin_fallback`）**：
   `lua/M_GSSKN.lua`（复制到 `override/M_GSSKN.lua`，仅当 `m_gttwks.lua` 含 `GTSTNSKN`
   且 `m_gtsprt.lua` 含 `GT_Sprite_DisplayMessage` 时安装，即 cdtweaks #3430 存在）。

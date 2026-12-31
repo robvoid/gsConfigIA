@@ -15,7 +15,13 @@ M.MENU_PREFIX = "GSINSP"
 
 M.slots = M.slots or {}
 M.slotByActor = M.slotByActor or {}
+-- 会话销毁（回主菜单 / 读档 / 退出）时可能残留的已 push 菜单槽位：
+-- 销毁回调里不能碰界面栈（会崩），记下来等主菜单的 tick 回调安全时 PopMenu
+M.orphanedMenus = M.orphanedMenus or {}
 M.spellNameCache = M.spellNameCache or {}
+M.spellIconCache = M.spellIconCache or {}
+M.itemInfoCache = M.itemInfoCache or {}
+M.effOpCache = M.effOpCache or {}
 M._installed = M._installed or false
 M._listenersAdded = M._listenersAdded or false
 
@@ -103,7 +109,9 @@ local function fetchStrRef(sr)
 	if type(Infinity_FetchString) ~= "function" then return "" end
 	local ok, s = pcall(Infinity_FetchString, sr)
 	if not ok then return "" end
-	return cleanText(s)
+	s = cleanText(s)
+	if s == "" or s:match("^Invalid:") or s:match("^INVALID:") then return "" end
+	return s
 end
 
 local function creatureName(sprite, actorId)
@@ -165,6 +173,33 @@ local function hasOpName(id)
 	return opNameIds[id] == true
 end
 
+local function opcodeLabel(id)
+	local label = hasOpName(id) and lookupStr("op." .. tostring(id)) or nil
+	if label == nil or label == "" then label = "OP#" .. tostring(id) end
+	return label
+end
+
+local function gameTimeNow()
+	local ok, t = pcall(function()
+		local eg = rawget(_G, "EngineGlobals")
+		return eg.g_pBaldurChitin.m_pObjectGame.m_worldTime.m_gameTime
+	end)
+	if ok and type(t) == "number" then return t end
+	return nil
+end
+
+-- 只遍历正常规模的链表；异常膨胀时跳过本次（整窗刷新不卡帧）
+local function iterateEffects(list, fn)
+	if list == nil or type(EEex_Utility_IterateCPtrList) ~= "function" then return end
+	local n = tonumber(gnum(list, "m_nCount", 0)) or 0
+	if n > 900 then return end
+	pcall(EEex_Utility_IterateCPtrList, list, fn)
+end
+
+local function iterateSpriteList(sprite, field, fn)
+	iterateEffects(gfield(sprite, field), fn)
+end
+
 local function collectOpcodeImmunities(ds)
 	local seenId = {}
 	local list = gfield(ds, "m_cImmunitiesEffect")
@@ -182,9 +217,7 @@ local function collectOpcodeImmunities(ds)
 
 	local seenLabel, labels = {}, {}
 	for i = 1, #ids do
-		local id = ids[i]
-		local label = hasOpName(id) and lookupStr("op." .. tostring(id)) or nil
-		if label == nil or label == "" then label = "OP#" .. tostring(id) end
+		local label = opcodeLabel(ids[i])
 		if not seenLabel[label] then
 			seenLabel[label] = true
 			labels[#labels + 1] = label
@@ -193,7 +226,7 @@ local function collectOpcodeImmunities(ds)
 	return labels
 end
 
-local function spellDisplayName(resref)
+local function spellTlkName(resref)
 	local cache = M.spellNameCache
 	if cache[resref] ~= nil then return cache[resref] end
 	local name = ""
@@ -203,9 +236,22 @@ local function spellDisplayName(resref)
 			name = fetchStrRef(gnum(header, "genericName", 0))
 		end
 	end
-	if name == "" then name = resref end
 	cache[resref] = name
 	return name
+end
+
+local function spellDisplayName(resref)
+	local name = spellTlkName(resref)
+	if name == "" then return resref end
+	return name
+end
+
+local function resAndName(resref, name)
+	resref = cleanText(resref or ""):upper()
+	name = cleanText(name or "")
+	if resref == "" then return name end
+	if name == "" or name:upper() == resref then return resref end
+	return resref .. " " .. name
 end
 
 local function collectSpellImmunities(ds)
@@ -270,6 +316,142 @@ local function labelValue(label, value)
 	return tostring(label) .. " " .. tostring(value)
 end
 
+-- ---------------------------------------------------------------------------
+-- E1: 防护补充项（PFMW 类型、物理 AC 修正、命中触发效果、武器熟练）
+-- ---------------------------------------------------------------------------
+
+local function collectWeaponTypeImmunities(sprite)
+	local seen, order = {}, {}
+	local function scan(field)
+		iterateSpriteList(sprite, field, function(effect)
+			if gnum(effect, "m_effectId", 0) ~= 120 then return end
+			local t = gnum(effect, "m_dWFlags", 0)
+			if t ~= 0 and not seen[t] then
+				seen[t] = true
+				order[#order + 1] = t
+			end
+		end)
+	end
+	scan("m_timedEffectList")
+	scan("m_equipedEffectList")
+	table.sort(order)
+	local labels = {}
+	for i = 1, #order do
+		local t = order[i]
+		local lbl = lookupStr("pw." .. tostring(t))
+		if lbl == nil or lbl == "" then lbl = TF("pw.other", t) end
+		labels[#labels + 1] = lbl
+	end
+	return labels
+end
+
+local AC_MOD_FIELDS = {
+	{ "m_nACCrushingMod", "ac.crush" },
+	{ "m_nACSlashingMod", "ac.slash" },
+	{ "m_nACPiercingMod", "ac.pierce" },
+	{ "m_nACMissileMod", "ac.missile" },
+}
+
+local function collectACMods(ds)
+	local out = {}
+	for i = 1, #AC_MOD_FIELDS do
+		local v = gnum(ds, AC_MOD_FIELDS[i][1], 0)
+		if v ~= 0 then
+			local sign = (v > 0) and "+" or ""
+			out[#out + 1] = T(AC_MOD_FIELDS[i][2]) .. " " .. sign .. tostring(v)
+		end
+	end
+	return out
+end
+
+local function effOpcodeId(resref)
+	local cache = M.effOpCache
+	if cache[resref] ~= nil then return cache[resref] end
+	local id = 0
+	if type(EEex_Resource_Demand) == "function" then
+		local ok, eff = pcall(EEex_Resource_Demand, resref, "EFF")
+		if ok and eff ~= nil then id = gnum(eff, "m_effectId", 0) end
+	end
+	cache[resref] = id
+	return id
+end
+
+local function collectOnHitList(list)
+	local labels = {}
+	if list == nil or type(EEex_Utility_IterateCPtrList) ~= "function" then return labels end
+	local n = tonumber(gnum(list, "m_nCount", 0)) or 0
+	if n > 900 then return labels end
+	local ids, seen = {}, {}
+	pcall(EEex_Utility_IterateCPtrList, list, function(item)
+		local r = cleanText(resStr(gfield(item, "m_res")))
+		if r ~= "" then
+			r = r:upper()
+			local id = effOpcodeId(r)
+			if id > 0 and not SKIP_OPCODES[id] and not seen[id] then
+				seen[id] = true
+				ids[#ids + 1] = id
+			end
+		end
+	end)
+	table.sort(ids)
+	local seenLabel = {}
+	for i = 1, #ids do
+		local lbl = opcodeLabel(ids[i])
+		if not seenLabel[lbl] then
+			seenLabel[lbl] = true
+			labels[#labels + 1] = lbl
+		end
+	end
+	return labels
+end
+
+local PROF_FIELDS = {
+	{ "m_nProficiencyBastardSword", "prof.bastard" },
+	{ "m_nProficiencyLongSword", "prof.longsword" },
+	{ "m_nProficiencyShortSword", "prof.shortsword" },
+	{ "m_nProficiencyAxe", "prof.axe" },
+	{ "m_nProficiencyTwoHandedSword", "prof.twohandedsword" },
+	{ "m_nProficiencyKatana", "prof.katana" },
+	{ "m_nProficiencyScimitarWakisashiNinjaTo", "prof.scimitar" },
+	{ "m_nProficiencyDagger", "prof.dagger" },
+	{ "m_nProficiencyWarhammer", "prof.warhammer" },
+	{ "m_nProficiencySpear", "prof.spear" },
+	{ "m_nProficiencyHalberd", "prof.halberd" },
+	{ "m_nProficiencyFlailMorningStar", "prof.flail" },
+	{ "m_nProficiencyMace", "prof.mace" },
+	{ "m_nProficiencyQuarterStaff", "prof.staff" },
+	{ "m_nProficiencyCrossbow", "prof.crossbow" },
+	{ "m_nProficiencyLongBow", "prof.longbow" },
+	{ "m_nProficiencyShortBow", "prof.shortbow" },
+	{ "m_nProficiencyDart", "prof.dart" },
+	{ "m_nProficiencySling", "prof.sling" },
+	{ "m_nProficiencyBlackjack", "prof.blackjack" },
+	{ "m_nProficiencyGun", "prof.gun" },
+	{ "m_nProficiencyMartialArts", "prof.martialarts" },
+	{ "m_nProficiency2Handed", "prof.twohanded" },
+	{ "m_nProficiencySwordAndShield", "prof.swordshield" },
+	{ "m_nProficiencySingleWeapon", "prof.singleweapon" },
+	{ "m_nProficiency2Weapon", "prof.twoweapon" },
+	{ "m_nProficiencyClub", "prof.club" },
+}
+
+local function collectProficiencies(ds)
+	local out = {}
+	for i = 1, #PROF_FIELDS do
+		local v = gnum(ds, PROF_FIELDS[i][1], 0)
+		if v ~= 0 then
+			out[#out + 1] = T(PROF_FIELDS[i][2]) .. " " .. tostring(v)
+		end
+	end
+	for i = 2, 20 do
+		local v = gnum(ds, "m_nExtraProficiency" .. tostring(i), 0)
+		if v ~= 0 then
+			out[#out + 1] = TF("prof.extra", i) .. " " .. tostring(v)
+		end
+	end
+	return out
+end
+
 -- CLASS.IDS 多职业编号 -> 内部职业槽顺序（与 CDerivedStats level1/2/3 对应）
 local CLASS_COMPONENTS = {
 	[7] = { 2, 1 },       -- FIGHTER_MAGE
@@ -303,6 +485,199 @@ local function twoDAGet(arr, col, rowLabel)
 	if ok and type(s) == "string" then return s end
 	return ""
 end
+
+-- ---------------------------------------------------------------------------
+-- B: 当前 Buff + 剩余时间
+-- ---------------------------------------------------------------------------
+
+-- 实测语义（EEex v1.3.1 / BG2EE 2.7.3.0）：已施加的限时效果 m_durationType 为 4096，
+-- m_duration 是绝对到期 tick（15 tick = 1 秒）；1/2/4/9 为永久；6/7 是尚未生效的延迟。
+local PERMANENT_TIMING = { [1] = true, [2] = true, [4] = true, [9] = true }
+local PENDING_TIMING = { [6] = true, [7] = true }
+local TICKS_PER_SECOND = 15
+
+local function loadStatDesc()
+	if M.statDescLoaded then return M.statDesc end
+	M.statDescLoaded = true
+	M.statDesc = {}
+	if type(EEex_Resource_Load2DA) ~= "function" then return M.statDesc end
+	local ok, arr = pcall(EEex_Resource_Load2DA, "STATDESC")
+	if not ok or arr == nil then return M.statDesc end
+	local sizeY = gnum(arr, "m_nSizeY", 0)
+	for r = 0, sizeY - 1 do
+		local rowLabel = twoDARowLabel(arr, r)
+		local id = tonumber(rowLabel)
+		if id then
+			local name = fetchStrRef(tonumber(twoDAGet(arr, "DESCRIPTION", rowLabel)) or 0)
+			local bam = cleanText(twoDAGet(arr, "BAM_FILE", rowLabel))
+			M.statDesc[id] = { name = name, bam = bam }
+		end
+	end
+	return M.statDesc
+end
+
+local function spellIconFor(resref, casterLevel)
+	local key = resref .. ":" .. tostring(casterLevel)
+	local cache = M.spellIconCache
+	if cache[key] ~= nil then return cache[key] end
+	local icon = ""
+	if type(EEex_Resource_Demand) == "function" then
+		local ok, header = pcall(EEex_Resource_Demand, resref, "SPL")
+		if ok and header ~= nil then
+			local ability
+			if type(casterLevel) == "number" and casterLevel > 0 then
+				local ok1, a = pcall(function() return header:getAbilityForLevel(casterLevel) end)
+				if ok1 then ability = a end
+			end
+			if ability == nil then
+				local ok2, a = pcall(function() return header:getAbility(0) end)
+				if ok2 then ability = a end
+			end
+			if ability ~= nil then
+				local ok3, v = pcall(function() return ability.quickSlotIcon:get() end)
+				if ok3 and type(v) == "string" then icon = v end
+			end
+		end
+	end
+	cache[key] = icon
+	return icon
+end
+
+local function itemInfo(resref)
+	local cache = M.itemInfoCache
+	if cache[resref] ~= nil then return cache[resref] end
+	local info = { name = resref, bam = "", potion = false, found = false }
+	if type(EEex_Resource_Demand) == "function" then
+		local ok, h = pcall(EEex_Resource_Demand, resref, "ITM")
+		if ok and h ~= nil then
+			info.found = true
+			local name = fetchStrRef(gnum(h, "identifiedName", 0))
+			if name == "" then name = fetchStrRef(gnum(h, "genericName", 0)) end
+			if name ~= "" then info.name = name end
+			info.potion = (gnum(h, "itemType", -1) == 9)
+			local okI, ic = pcall(function() return h.itemIcon:get() end)
+			if not okI or type(ic) ~= "string" then
+				okI, ic = pcall(function() return tostring(h.itemIcon) end)
+			end
+			if okI and type(ic) == "string" then
+				ic = cleanText(ic)
+				if ic ~= "" and ic ~= "nil" then info.bam = ic end
+			end
+		end
+	end
+	cache[resref] = info
+	return info
+end
+
+local function fmtRemaining(sec)
+	if sec == nil or sec == math.huge then return T("time.forever") end
+	sec = tonumber(sec) or 0
+	if sec < 0 then sec = 0 end
+	local h = math.floor(sec / 3600)
+	local m = math.floor((sec % 3600) / 60)
+	local s = math.floor(sec % 60)
+	if h > 0 then
+		if m > 0 then return tostring(h) .. T("unit.hour") .. tostring(m) .. T("unit.min") end
+		return tostring(h) .. T("unit.hour")
+	end
+	if m > 0 then
+		if s <= 0 then return tostring(m) .. T("unit.min") end
+		return tostring(m) .. T("unit.min") .. tostring(s) .. T("unit.sec")
+	end
+	return tostring(math.ceil(sec)) .. T("unit.sec")
+end
+
+local function collectBuffs(sprite, nowTicks)
+	local entries, byName = {}, {}
+	local function add(name, bam, seq, rem)
+		if type(name) ~= "string" or name == "" then return end
+		local e = byName[name]
+		if e then
+			if e.rem ~= math.huge and (rem == math.huge or rem > e.rem) then e.rem = rem end
+			if e.bam == "" and bam ~= "" then e.bam = bam; e.seq = seq end
+		else
+			e = { name = name, bam = bam or "", seq = seq or 0, rem = rem }
+			byName[name] = e
+			entries[#entries + 1] = e
+		end
+	end
+
+	iterateSpriteList(sprite, "m_timedEffectList", function(effect)
+		if effect == nil then return end
+		local timing = gnum(effect, "m_durationType", 0)
+		if PENDING_TIMING[timing] or timing == 9 then return end
+		local op = gnum(effect, "m_effectId", 0)
+		local sourceType = gnum(effect, "m_sourceType", 0)
+		local resref = cleanText(resStr(gfield(effect, "m_sourceRes")))
+		if resref ~= "" then resref = resref:upper() end
+
+		local rem
+		if PERMANENT_TIMING[timing] then
+			rem = math.huge
+		else
+			local deadline = gnum(effect, "m_duration", 0)
+			if deadline == 0 or nowTicks == nil then
+				rem = math.huge
+			else
+				rem = (deadline - nowTicks) / TICKS_PER_SECOND
+				if rem < 0 then return end -- 已过期的残留，等引擎清
+			end
+		end
+
+		if sourceType == 2 then
+			if resref == "" then return end
+			local info = itemInfo(resref)
+			if not info.potion then return end
+			add(resAndName(resref, info.name), info.bam, 0, rem)
+			return
+		end
+
+		if resref ~= "" and resref ~= "CDHLYSY2" then
+			local icon = spellIconFor(resref, math.max(1, gnum(effect, "m_casterLevel", 1)))
+			if icon == "" then return end -- 无图标的幕后法术不显示
+			add(resAndName(resref, spellTlkName(resref)), icon, 0, rem)
+			return
+		end
+
+		if op == 142 then
+			local iconId = gnum(effect, "m_dWFlags", 0)
+			local sd = loadStatDesc()[iconId]
+			local name = (sd and sd.name ~= "" and sd.name) or ("OP#142:" .. tostring(iconId))
+			local bam, seq = "STATES", 65 + iconId
+			if sd and sd.bam ~= "" and sd.bam ~= "****" then
+				bam, seq = sd.bam, 0
+			end
+			add(name, bam, seq, rem)
+		end
+	end)
+
+	table.sort(entries, function(a, b)
+		local ap = (a.rem == math.huge)
+		local bp = (b.rem == math.huge)
+		if ap ~= bp then return bp end
+		if not ap and a.rem ~= b.rem then return a.rem < b.rem end
+		return a.name < b.name
+	end)
+
+	local rows = {}
+	for i = 1, #entries do
+		local e = entries[i]
+		rows[i] = { bam = e.bam or "", seq = e.seq or 0, text = e.name .. " " .. fmtRemaining(e.rem) }
+	end
+	return rows
+end
+
+local function buildBuffRows(actorId, nowTicks)
+	if type(EEex_GameObject_Get) ~= "function" then return {} end
+	local okGet, sprite = pcall(EEex_GameObject_Get, actorId)
+	if not okGet or sprite == nil then return {} end
+	if nowTicks == nil then nowTicks = gameTimeNow() end
+	local ok, rows = pcall(collectBuffs, sprite, nowTicks)
+	if ok and type(rows) == "table" then return rows end
+	return {}
+end
+
+M.buildBuffs = buildBuffRows
 
 local function loadKitTable()
 	if M.kitLoaded then return M.kitById end
@@ -559,18 +934,40 @@ local function buildBody(actorId)
 	lines[#lines + 1] = pct(gnum(ds, "m_nResistPiercing", 0)) .. " " .. T("res.pierce")
 		.. "   " .. pct(gnum(ds, "m_nResistMissile", 0)) .. " " .. T("res.missile")
 
+	local acMods = collectACMods(ds)
+	if #acMods > 0 then
+		lines[#lines + 1] = ""
+		lines[#lines + 1] = T("sec.acmod")
+		lines[#lines + 1] = table.concat(acMods, "    ")
+	end
+
 	lines[#lines + 1] = ""
 	lines[#lines + 1] = T("sec.protect")
 	local reqEnh, otherRules = collectWeaponProtections(ds)
 	local protLines = {}
 	if reqEnh > 0 then protLines[#protLines + 1] = TF("fmt.enhance_need", reqEnh) end
 	if otherRules > 0 then protLines[#protLines + 1] = TF("fmt.spec_weapon_imm", otherRules) end
+	local wtypeLabels = collectWeaponTypeImmunities(sprite)
+	for i = 1, #wtypeLabels do protLines[#protLines + 1] = wtypeLabels[i] end
 	local maxLvl = maxImmuneSpellLevel(ds)
 	if maxLvl > 0 then protLines[#protLines + 1] = TF("fmt.spell_level_imm", maxLvl) end
 	if #protLines > 0 then
 		for i = 1, #protLines do lines[#lines + 1] = protLines[i] end
 	else
 		lines[#lines + 1] = T("imm.none")
+	end
+
+	local meleeOnHit = collectOnHitList(gfield(ds, "m_cExtraMeleeEffects"))
+	local rangedOnHit = collectOnHitList(gfield(ds, "m_cExtraRangedEffects"))
+	if #meleeOnHit > 0 or #rangedOnHit > 0 then
+		lines[#lines + 1] = ""
+		lines[#lines + 1] = T("sec.onhit")
+		if #meleeOnHit > 0 then
+			lines[#lines + 1] = labelValue(T("onhit.melee"), table.concat(meleeOnHit, ", "))
+		end
+		if #rangedOnHit > 0 then
+			lines[#lines + 1] = labelValue(T("onhit.ranged"), table.concat(rangedOnHit, ", "))
+		end
 	end
 
 	lines[#lines + 1] = ""
@@ -582,6 +979,11 @@ local function buildBody(actorId)
 	lines[#lines + 1] = T("sec.spl_imm")
 	local spLabels = collectSpellImmunities(ds)
 	lines[#lines + 1] = #spLabels > 0 and table.concat(spLabels, ", ") or T("imm.none")
+
+	lines[#lines + 1] = ""
+	lines[#lines + 1] = T("sec.prof")
+	local profs = collectProficiencies(ds)
+	lines[#lines + 1] = #profs > 0 and table.concat(profs, "   ") or T("imm.none")
 
 	return table.concat(lines, "\n")
 end
@@ -620,7 +1022,24 @@ local function refreshSlot(i, now)
 		s.title = name
 		s.body = body
 	end
+	local okBuffs, rows = pcall(buildBuffRows, s.actorId, gameTimeNow())
+	if not okBuffs or type(rows) ~= "table" then rows = {} end
+	s.buffRows = rows
+	rawset(_G, "GSINSP_BUFF_ROWS_" .. tostring(i), rows)
+	if #rows > 0 then
+		s.buffHeader = TF("fmt.buff_count", #rows)
+	else
+		s.buffHeader = T("fmt.buff_none")
+	end
 	s.lastRefresh = now or M.now()
+end
+
+local function clearSlotBuffs(i, s)
+	if s then
+		s.buffRows = {}
+		s.buffHeader = ""
+	end
+	rawset(_G, "GSINSP_BUFF_ROWS_" .. tostring(i), {})
 end
 
 function M.now()
@@ -642,6 +1061,8 @@ local function closeSlot(i)
 		s.title = ""
 		s.body = ""
 	end
+	clearSlotBuffs(i, s)
+	M.orphanedMenus[i] = nil
 	if type(Infinity_PopMenu) == "function" then
 		pcall(Infinity_PopMenu, name)
 	end
@@ -709,6 +1130,8 @@ local function openForObject(obj)
 	s.lastRefresh = -M.REFRESH_MS
 	s.title = ""
 	s.body = ""
+	clearSlotBuffs(free, s)
+	rawset(_G, "GSINSP_BUFF_SEL_" .. tostring(free), 0)
 	M.slotByActor[actorId] = free
 
 	local sw, sh = screenSize()
@@ -755,7 +1178,20 @@ end
 
 function M.tickSlot(i)
 	local s = M.slots[i]
-	if not s or not s.active then return false end
+	if not s or not s.active then
+		-- 会话销毁后残留在主菜单上的窗口：这里（界面正常渲染中）才安全地收掉
+		if M.orphanedMenus[i] and not inWorldScreen() then
+			M.orphanedMenus[i] = nil
+			local name = menuName(i)
+			if type(Infinity_IsMenuOnStack) == "function" then
+				local ok, on = pcall(Infinity_IsMenuOnStack, name)
+				if ok and (on == true or on == 1) and type(Infinity_PopMenu) == "function" then
+					pcall(Infinity_PopMenu, name)
+				end
+			end
+		end
+		return false
+	end
 
 	local now = M.now()
 	if now - (s.lastRefresh or -M.REFRESH_MS) >= M.REFRESH_MS then
@@ -785,6 +1221,41 @@ end
 function gsInspBody(i)
 	local s = M.slots[i]
 	return (s and s.body) or ""
+end
+
+function gsInspBuffHeader(i)
+	local s = M.slots[i]
+	return (s and s.buffHeader) or ""
+end
+
+function gsInspBuffEnabled(i)
+	return true
+end
+
+local function buffRowAt(i, rowNumber)
+	local s = M.slots[i]
+	local rows = s and s.buffRows
+	if type(rows) ~= "table" then return nil end
+	return rows[rowNumber]
+end
+
+function gsInspBuffText(i, rowNumber)
+	local row = buffRowAt(i, rowNumber)
+	if row and type(row.text) == "string" then return row.text end
+	return ""
+end
+
+-- bam lua 表达式绝不能返回 nil（传入 CResRef 会崩），空值一律返回 ""
+function gsInspBuffBam(i, rowNumber)
+	local row = buffRowAt(i, rowNumber)
+	if row and type(row.bam) == "string" then return row.bam end
+	return ""
+end
+
+function gsInspBuffSeq(i, rowNumber)
+	local row = buffRowAt(i, rowNumber)
+	if row and type(row.seq) == "number" then return row.seq end
+	return 0
 end
 
 function gsInspCloseLabel()
@@ -833,6 +1304,9 @@ local function resetSlotsAndSweepMenus()
 			s.title = ""
 			s.body = ""
 		end
+		clearSlotBuffs(i, s)
+		M.orphanedMenus[i] = nil
+		rawset(_G, "GSINSP_BUFF_SEL_" .. tostring(i), 0)
 	end
 	M.slotByActor = {}
 end
@@ -877,12 +1351,15 @@ function M.install()
 			for i = 1, maxSlots() do
 				local s = M.slots[i]
 				if s then
+					if s.active then M.orphanedMenus[i] = true end
 					s.active = false
 					s.actorId = nil
 					s.areaRes = nil
 					s.title = ""
 					s.body = ""
 				end
+				clearSlotBuffs(i, s)
+				rawset(_G, "GSINSP_BUFF_SEL_" .. tostring(i), 0)
 			end
 			M.slotByActor = {}
 		end)
@@ -891,6 +1368,11 @@ function M.install()
 		EEex_GameState_AddInitializedListener(function()
 			resetSlotsAndSweepMenus()
 			M.spellNameCache = {}
+			M.spellIconCache = {}
+			M.itemInfoCache = {}
+			M.effOpCache = {}
+			M.statDescLoaded = false
+			M.statDesc = nil
 			M.kitLoaded = false
 			M.kitById = nil
 			M.raceLoaded = false

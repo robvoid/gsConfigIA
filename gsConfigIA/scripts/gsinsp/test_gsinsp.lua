@@ -7,8 +7,8 @@ scriptPath = scriptPath:gsub("\\", "/")
 local dir = scriptPath:match("^(.*)/[^/]+$")
 assert(dir, "cannot resolve script directory")
 
-local luaDir = dir .. "/gsinsp_proto/lua/"
-local menuPath = dir .. "/gsinsp_proto/menu/GSINSP.menu"
+local luaDir = dir .. "/../../lua/"
+local menuPath = dir .. "/../../menu/GSINSP.menu"
 
 local function loadFile(path)
 	local fn, err = loadfile(path)
@@ -27,14 +27,15 @@ end
 local function freshEnv()
 	for k in pairs(_G) do
 		if k == "GSINSP" or k == "GSINSP_L10N_TABLES" or k == "GSINSP_OPCODE_IDS" or k == "GSINSP_LAYOUT"
-			or k:match("^gsInsp") or k == "worldScreen" or k == "e" or k == "motionX" or k == "motionY"
-			or k == "EEex_Active" then
+			or k:match("^GSINSP_BUFF") or k:match("^gsInsp") or k == "worldScreen" or k == "e"
+			or k == "motionX" or k == "motionY" or k == "EngineGlobals" or k == "EEex_Active" then
 			_G[k] = nil
 		end
 	end
 
 	local env = {
 		clock = 10000,
+		gameTime = 1000,
 		lang = "zh_CN",
 		stack = {},
 		pushes = {},
@@ -50,10 +51,15 @@ local function freshEnv()
 		objects = {},
 		alive = {},
 		splDb = {},
+		itemDb = {},
+		effDb = {},
 		demandCalls = {},
 		strrefs = {
 			[9001] = "  Alpha Demon  ", [9002] = "Beta Mage", [7001] = "Fire Shield", [7002] = "Magic Shield",
 			[8001] = "BerserkerKit", [8002] = "OtyrClericKit", [9003] = "HumanRace", [9004] = "DwarfRace",
+			[7101] = "Poisoned", [7102] = "Custom State",
+			[7103] = "HasteSpell", [7104] = "StoneskinSpell", [7105] = "HiddenSpell", [7106] = "RadarInternal",
+			[7107] = "BlessSpell", [7201] = "PotionOfHeal", [7202] = "SwordOfSkip",
 		},
 		hover = nil,
 		areaRes = "AR0300",
@@ -74,6 +80,11 @@ local function freshEnv()
 	end
 	_G.Infinity_FetchString = function(sr) return env.strrefs[sr] or "" end
 	_G.Infinity_GetClockTicks = function() return env.clock end
+	_G.EngineGlobals = { g_pBaldurChitin = { m_pObjectGame = { m_worldTime = { m_gameTime = env.gameTime } } } }
+	function env.setGameTime(t)
+		env.gameTime = t
+		_G.EngineGlobals.g_pBaldurChitin.m_pObjectGame.m_worldTime.m_gameTime = t
+	end
 	_G.Infinity_GetScreenSize = function() return 1280, 800 end
 	_G.Infinity_SetOffset = function(name, x, y) env.offsets[name] = { x = x, y = y } end
 	_G.Infinity_PushMenu = function(name)
@@ -133,6 +144,9 @@ local function freshEnv()
 	end
 	_G.EEex_Resource_Demand = function(resref, ext)
 		env.demandCalls[resref] = (env.demandCalls[resref] or 0) + 1
+		ext = tostring(ext):upper()
+		if ext == "ITM" then return env.itemDb[resref] end
+		if ext == "EFF" then return env.effDb[resref] end
 		return env.splDb[resref]
 	end
 
@@ -144,6 +158,10 @@ local function freshEnv()
 		racetext = {
 			{ label = "HUMAN", ID = "1", NAME = "9003" },
 			{ label = "DWARF", ID = "4", NAME = "9004" },
+		},
+		STATDESC = {
+			{ label = "6", DESCRIPTION = "7101", BAM_FILE = "****" },
+			{ label = "10", DESCRIPTION = "7102", BAM_FILE = "CUSTICON" },
 		},
 	}
 	_G.EEex_Resource_Load2DA = function(resref)
@@ -163,8 +181,26 @@ local function freshEnv()
 	_G.EEex_Resource_LoadIDS = function(resref, asArray) return { _res = resref } end
 	_G.EEex_Resource_GetIDSLine = function(ids, id) return idsSymbols[ids._res .. ":" .. id] end
 
-	env.splDb["SPFIREG"] = { genericName = 7001 }
-	env.splDb["SPMAG02"] = { genericName = 7002 }
+	local function makeSpell(nameSr, icon)
+		local ability = { quickSlotIcon = resRef(icon) }
+		return {
+			genericName = nameSr,
+			getAbilityForLevel = function(self, lvl) return ability end,
+			getAbility = function(self, i) return ability end,
+		}
+	end
+
+	env.splDb["SPFIREG"] = makeSpell(7001, "SPFIREG")
+	env.splDb["SPMAG02"] = makeSpell(7002, "SPMAG02")
+	env.splDb["SPHASTE"] = makeSpell(7103, "SPHASTI")
+	env.splDb["SPSTONE"] = makeSpell(7104, "SPSTONI")
+	env.splDb["SPHIDE"] = makeSpell(7105, "SPHIDI")
+	env.splDb["CDHLYSY2"] = makeSpell(7106, "SPRADI")
+	env.splDb["SPBLESS"] = makeSpell(7107, "SPBLESI")
+	env.itemDb["POTION01"] = { identifiedName = 7201, itemType = 9, itemIcon = resRef("IPOTI") }
+	env.itemDb["SWORD01"] = { identifiedName = 7202, itemType = 3, itemIcon = resRef("ISWO") }
+	env.effDb["GSEFF_POIS"] = { m_effectId = 25 }
+	env.effDb["GSEFF_SIL"] = { m_effectId = 38 }
 
 	function env.makeStats()
 		local levels = {}
@@ -211,6 +247,7 @@ local function freshEnv()
 			m_baseStats = { m_hitPoints = 120, m_name = nameSr, m_apparentName = 0, m_xpValue = 45000 },
 			m_typeAI = { m_Race = 1, m_Class = 2, m_Alignment = 34, m_EnemyAlly = 255 },
 			m_equipedEffectList = {},
+			m_timedEffectList = {},
 			m_pos = { x = 600, y = 400 },
 			_stats = env.makeStats(),
 		}
@@ -231,8 +268,8 @@ local function freshEnv()
 		return n
 	end
 
-	loadFile(luaDir .. "M_GSINSPZH.lua")
-	loadFile(luaDir .. "M_GSINSPEN.lua")
+	loadFile(luaDir .. "M_GSINZH.lua")
+	loadFile(luaDir .. "M_GSINEN.lua")
 	loadFile(luaDir .. "M_GSINSP.lua")
 	return env
 end
@@ -272,9 +309,14 @@ for i = 1, 8 do
 	check(menuText:find('actionDrag "gsInspDrag(' .. i .. ')"', 1, true) ~= nil, "drag handle slot " .. i)
 	check(menuText:find('action "gsInspClose(' .. i .. ')"', 1, true) ~= nil, "close action slot " .. i)
 	check(menuText:find('enabled "gsInspTick(' .. i .. ')"', 1, true) ~= nil, "tick binding slot " .. i)
+	check(menuText:find('table "GSINSP_BUFF_ROWS_' .. i .. '"', 1, true) ~= nil, "buff list table slot " .. i)
+	check(menuText:find('bam lua "gsInspBuffBam(' .. i .. ', rowNumber)"', 1, true) ~= nil, "buff icon binding slot " .. i)
+	check(menuText:find('text lua "gsInspBuffText(' .. i .. ', rowNumber)"', 1, true) ~= nil, "buff text binding slot " .. i)
 end
 check(menuText:find("size 380 520", 1, true) ~= nil, "fixed size in menu")
 check(menuText:find("scrollbar 'GUISCRP'", 1, true) ~= nil, "scrollbar uses vanilla GUISCRP BAM")
+check(menuText:find("rowheight 32", 1, true) ~= nil, "buff list row height")
+check(menuText:find("area 12 168 340 340", 1, true) ~= nil, "body text area shrunk below buff list")
 
 -- V key gating
 local actorA = env.makeActor(101, 9001)
@@ -451,9 +493,13 @@ env.pressV() -- second press within 1.5s cooldown should not spam display string
 check(env.countActive() == 8, "window pool capped at 8")
 check(#env.displayed == 1, "limit message emitted once per cooldown window")
 
--- Load game / exit to main menu: Destroyed clears Lua state, Initialized sweeps stale menus from stack
+-- Load game / exit to main menu: Destroyed clears Lua state, tick on main menu pops orphaned menus, Initialized sweeps stale menus
 for i = 1, #env.gsDestroyed do env.gsDestroyed[i]() end
 check(env.countActive() == 0 and next(GSINSP.slotByActor) == nil, "Destroyed listener clears all slot state")
+env.inWorld = false
+for i = 1, 8 do gsInspTick(i) end
+check(#env.stack == 0 and next(GSINSP.orphanedMenus) == nil, "orphaned inspector menus popped on main-menu tick")
+env.inWorld = true
 -- Simulate engine leaving menus on the stack (stale leftovers)
 for i = 1, 8 do env.stack[#env.stack + 1] = "GSINSP" .. i end
 for i = 1, #env.gsInitialized do env.gsInitialized[i]() end
@@ -465,6 +511,113 @@ env.pressV()
 local beforeLoad = env.loadedMenus["GSINSP"] or 0
 for i = 1, #env.afterReload do env.afterReload[i]() end
 check(env.loadedMenus["GSINSP"] == beforeLoad + 1 and #env.stack == 1 and env.stack[1] == "GSINSP1", "F5 reload re-loads menu and re-pushes active windows")
+
+-- B2: buff list rows + remaining time
+do
+	-- Fresh world for buff / E1 tests.
+	for i = 1, #env.gsDestroyed do env.gsDestroyed[i]() end
+	env.setGameTime(1000)
+	local now = 1000
+	local actorC = env.makeActor(301, 9001)
+	actorC.m_timedEffectList = {
+		{ m_effectId = 1, m_sourceType = 1, m_sourceRes = resRef("SPHASTE"), m_durationType = 4096, m_duration = now + 45 * 15, m_casterLevel = 10 },
+		{ m_effectId = 1, m_sourceType = 1, m_sourceRes = resRef("SPHASTE"), m_durationType = 4096, m_duration = now + 90 * 15, m_casterLevel = 10 },
+		{ m_effectId = 1, m_sourceType = 1, m_sourceRes = resRef("SPSTONE"), m_durationType = 1, m_duration = 0, m_casterLevel = 10 },
+		{ m_effectId = 1, m_sourceType = 1, m_sourceRes = resRef("SPHIDE"), m_durationType = 9, m_duration = 0, m_casterLevel = 10 },
+		{ m_effectId = 1, m_sourceType = 1, m_sourceRes = resRef("CDHLYSY2"), m_durationType = 4096, m_duration = now + 120 * 15, m_casterLevel = 1 },
+		{ m_effectId = 1, m_sourceType = 1, m_sourceRes = resRef("SPBLESS"), m_durationType = 4096, m_duration = now + 30 * 15, m_casterLevel = 5 },
+		{ m_effectId = 1, m_sourceType = 2, m_sourceRes = resRef("POTION01"), m_durationType = 4096, m_duration = now + 30 * 15 },
+		{ m_effectId = 1, m_sourceType = 2, m_sourceRes = resRef("SWORD01"), m_durationType = 4096, m_duration = now + 30 * 15 },
+		{ m_effectId = 142, m_sourceType = 0, m_sourceRes = resRef(""), m_durationType = 4096, m_duration = now + 60 * 15, m_dWFlags = 6 },
+	}
+	env.hover = actorC
+	env.pressV()
+	check(env.countActive() == 1 and env.stack[#env.stack] == "GSINSP1", "fresh V opens slot 1 again")
+	local rows = rawget(_G, "GSINSP_BUFF_ROWS_1")
+	check(type(rows) == "table" and #rows == 5, "buff rows: dup merged, hidden/radar/item-skip filtered (got " .. tostring(rows and #rows) .. ")")
+	if type(rows) == "table" then
+		check(rows[1].text == "POTION01 PotionOfHeal 30秒" and rows[1].bam == "IPOTI", "potion source shows resref + item name and icon")
+		check(rows[2].text == "SPBLESS BlessSpell 30秒", "timed buff sorted ascending: SPBLESS BlessSpell 30秒 (got " .. tostring(rows[2] and rows[2].text) .. ")")
+		check(rows[3].text == "Poisoned 1分" and rows[3].bam == "STATES" and rows[3].seq == 71, "status opcode 142 uses STATDESC name + STATES sequence 65+icon")
+		check(rows[4].text == "SPHASTE HasteSpell 1分30秒" and rows[4].bam == "SPHASTI", "duplicate buff keeps longest remaining time")
+		check(rows[5].text == "SPSTONE StoneskinSpell ∞" and rows[5].bam == "SPSTONI", "permanent buff sorted last with infinity")
+	end
+	check(gsInspBuffHeader(1) == "当前状态 (5)", "buff header shows count (got " .. tostring(gsInspBuffHeader(1)) .. ")")
+	check(gsInspBuffBam(1, 1) == "IPOTI", "gsInspBuffBam returns row bam")
+	check(gsInspBuffBam(1, 99) == "" and gsInspBuffText(1, 99) == "" and gsInspBuffSeq(1, 99) == 0, "out-of-range buff accessors return safe defaults")
+	check(gsInspBuffEnabled(1) == true, "buff list stays enabled")
+
+	-- remaining time counts down after the next 0.5s refresh; expired entries drop out
+	env.setGameTime(now + 45 * 15)
+	env.clock = env.clock + 600
+	gsInspTick(1)
+	rows = rawget(_G, "GSINSP_BUFF_ROWS_1")
+	check(rows and #rows == 3 and rows[1].text == "Poisoned 15秒" and rows[2].text == "SPHASTE HasteSpell 45秒"
+		and rows[3].text == "SPSTONE StoneskinSpell ∞", "remaining time recalculated and expired buffs dropped (got "
+		.. tostring(rows and rows[2] and rows[2].text) .. ")")
+	-- all timed buffs expired: only the permanent one remains
+	env.setGameTime(now + 100 * 15)
+	env.clock = env.clock + 600
+	gsInspTick(1)
+	rows = rawget(_G, "GSINSP_BUFF_ROWS_1")
+	check(rows and #rows == 1 and rows[1].text == "SPSTONE StoneskinSpell ∞", "permanent buff survives after timed buffs expire (got "
+		.. tostring(rows and #rows) .. ")")
+
+	-- invalid tlk name is ignored: resref only
+	local badAbility = { quickSlotIcon = resRef("SPBADI") }
+	env.splDb["SPBAD"] = { genericName = 9010,
+		getAbilityForLevel = function() return badAbility end,
+		getAbility = function() return badAbility end }
+	env.strrefs[9010] = "Invalid: 9010"
+	local actorBad = env.makeActor(303, 9002)
+	actorBad.m_timedEffectList = {
+		{ m_effectId = 1, m_sourceType = 1, m_sourceRes = resRef("SPBAD"), m_durationType = 4096, m_duration = now + 30 * 15, m_casterLevel = 10 },
+	}
+	local badRows = GSINSP.buildBuffs(actorBad.m_id, now)
+	check(type(badRows) == "table" and #badRows == 1 and badRows[1].text == "SPBAD 30秒",
+		"invalid tlk name ignored, resref only (got " .. tostring(badRows and badRows[1] and badRows[1].text) .. ")")
+
+	-- closing clears the global table used by the list widget
+	gsInspClose(1)
+	check(type(rawget(_G, "GSINSP_BUFF_ROWS_1")) == "table" and #rawget(_G, "GSINSP_BUFF_ROWS_1") == 0, "closing slot clears buff rows table")
+	check(gsInspBuffHeader(1) == "" or gsInspBuffHeader(1) == "当前状态：无", "closing slot clears buff header")
+end
+
+-- E1: AC modifiers, PFMW type, on-hit effects, proficiencies, opcode catalog
+do
+	local actorE = env.makeActor(302, 9002)
+	actorE._stats.m_nACCrushingMod = -2
+	actorE._stats.m_nACPiercingMod = 1
+	actorE._stats.m_nProficiencyLongSword = 2
+	actorE._stats.m_nProficiencyKatana = 2
+	actorE._stats.m_nExtraProficiency2 = 1
+	actorE._stats.m_cExtraMeleeEffects = { { m_res = resRef("GSEFF_POIS") } }
+	actorE._stats.m_cExtraRangedEffects = { { m_res = resRef("GSEFF_SIL") } }
+	env.setGameTime(5000)
+	actorE.m_timedEffectList = {
+		{ m_effectId = 120, m_sourceType = 1, m_sourceRes = resRef(""), m_durationType = 4096, m_duration = 5000 + 60 * 15, m_dWFlags = 1 },
+	}
+	local body = GSINSP.buildBody(actorE.m_id)
+	check(body:find("【物理 AC 修正（负值更难被命中）】", 1, true) ~= nil, "AC modifier section shown when nonzero")
+	check(body:find("粉碎 -2", 1, true) ~= nil and body:find("穿刺 +1", 1, true) ~= nil, "AC modifier signed values")
+	check(body:find("防魔法武器", 1, true) ~= nil, "opcode 120 param2=1 shown as magic weapon immunity")
+	check(body:find("近战命中 中毒", 1, true) ~= nil, "melee on-hit EFF opcode mapped to localized opcode name")
+	check(body:find("远程命中 沉默", 1, true) ~= nil, "ranged on-hit EFF opcode mapped to localized opcode name")
+	check(body:find("【武器熟练】", 1, true) ~= nil and body:find("长剑 2", 1, true) ~= nil
+		and body:find("武士刀 2", 1, true) ~= nil and body:find("额外熟练 2 1", 1, true) ~= nil, "proficiency section lists nonzero fields")
+	-- zero-value AC modifiers hide the whole section
+	actorE._stats.m_nACCrushingMod = 0
+	actorE._stats.m_nACPiercingMod = 0
+	local body2 = GSINSP.buildBody(actorE.m_id)
+	check(body2:find("【物理 AC 修正", 1, true) == nil, "AC modifier section hidden when all zero")
+
+	-- opcode catalog coverage
+	check(GSINSP.T("op.54") == "THAC0调整", "zh opcode name comes from opcodes.tsv")
+	check(GSINSP.T("op.2") == "Cure Sleep", "zh '-' falls back to English name")
+	env.lang = "en_US"
+	check(GSINSP.T("op.2") == "Cure Sleep" and GSINSP.T("op.54") == "THAC0", "en_US uses English opcode names")
+	env.lang = "zh_CN"
+end
 
 print(string.format("gsinsp offline tests: %d passed, %d failed", passed, failures))
 if failures > 0 then os.exit(1) end

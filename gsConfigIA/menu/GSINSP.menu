@@ -40,9 +40,52 @@ menu
 		text align left center
 	}
 
+	label
+	{
+		area 12 46 340 16
+		text lua "gsInspBuffHeader(1)"
+		text style "label_parchment"
+		text align left center
+	}
+
+	list
+	{
+		column
+		{
+			width 12
+			label
+			{
+				area 0 0 32 32
+				bam lua "gsInspBuffBam(1, rowNumber)"
+				sequence lua "gsInspBuffSeq(1, rowNumber)"
+				scaleToClip
+			}
+		}
+		column
+		{
+			width 88
+			label
+			{
+				area 0 0 280 30
+				text lua "gsInspBuffText(1, rowNumber)"
+				text align left center
+				text useFontZoom 0
+			}
+		}
+		name "GSINSP_BUFF_1"
+		enabled "gsInspBuffEnabled(1)"
+		table "GSINSP_BUFF_ROWS_1"
+		var "GSINSP_BUFF_SEL_1"
+		area 12 64 340 96
+		scrollbar 'GUISCRP'
+		scrollbar clunkyScroll 32
+		rowheight 32
+		hidehighlight
+	}
+
 	text
 	{
-		area 12 54 340 454
+		area 12 168 340 340
 		text lua "gsInspBody(1)"
 		text style "normal_parchment"
 		text align left top
@@ -104,9 +147,52 @@ menu
 		text align left center
 	}
 
+	label
+	{
+		area 12 46 340 16
+		text lua "gsInspBuffHeader(2)"
+		text style "label_parchment"
+		text align left center
+	}
+
+	list
+	{
+		column
+		{
+			width 12
+			label
+			{
+				area 0 0 32 32
+				bam lua "gsInspBuffBam(2, rowNumber)"
+				sequence lua "gsInspBuffSeq(2, rowNumber)"
+				scaleToClip
+			}
+		}
+		column
+		{
+			width 88
+			label
+			{
+				area 0 0 280 30
+				text lua "gsInspBuffText(2, rowNumber)"
+				text align left center
+				text useFontZoom 0
+			}
+		}
+		name "GSINSP_BUFF_2"
+		enabled "gsInspBuffEnabled(2)"
+		table "GSINSP_BUFF_ROWS_2"
+		var "GSINSP_BUFF_SEL_2"
+		area 12 64 340 96
+		scrollbar 'GUISCRP'
+		scrollbar clunkyScroll 32
+		rowheight 32
+		hidehighlight
+	}
+
 	text
 	{
-		area 12 54 340 454
+		area 12 168 340 340
 		text lua "gsInspBody(2)"
 		text style "normal_parchment"
 		text align left top
@@ -168,9 +254,52 @@ menu
 		text align left center
 	}
 
+	label
+	{
+		area 12 46 340 16
+		text lua "gsInspBuffHeader(3)"
+		text style "label_parchment"
+		text align left center
+	}
+
+	list
+	{
+		column
+		{
+			width 12
+			label
+			{
+				area 0 0 32 32
+				bam lua "gsInspBuffBam(3, rowNumber)"
+				sequence lua "gsInspBuffSeq(3, rowNumber)"
+				scaleToClip
+			}
+		}
+		column
+		{
+			width 88
+			label
+			{
+				area 0 0 280 30
+				text lua "gsInspBuffText(3, rowNumber)"
+				text align left center
+				text useFontZoom 0
+			}
+		}
+		name "GSINSP_BUFF_3"
+		enabled "gsInspBuffEnabled(3)"
+		table "GSINSP_BUFF_ROWS_3"
+		var "GSINSP_BUFF_SEL_3"
+		area 12 64 340 96
+		scrollbar 'GUISCRP'
+		scrollbar clunkyScroll 32
+		rowheight 32
+		hidehighlight
+	}
+
 	text
 	{
-		area 12 54 340 454
+		area 12 168 340 340
 		text lua "gsInspBody(3)"
 		text style "normal_parchment"
 		text align left top
@@ -232,9 +361,52 @@ menu
 		text align left center
 	}
 
+	label
+	{
+		area 12 46 340 16
+		text lua "gsInspBuffHeader(4)"
+		text style "label_parchment"
+		text align left center
+	}
+
+	list
+	{
+		column
+		{
+			width 12
+			label
+			{
+				area 0 0 32 32
+				bam lua "gsInspBuffBam(4, rowNumber)"
+				sequence lua "gsInspBuffSeq(4, rowNumber)"
+				scaleToClip
+			}
+		}
+		column
+		{
+			width 88
+			label
+			{
+				area 0 0 280 30
+				text lua "gsInspBuffText(4, rowNumber)"
+				text align left center
+				text useFontZoom 0
+			}
+		}
+		name "GSINSP_BUFF_4"
+		enabled "gsInspBuffEnabled(4)"
+		table "GSINSP_BUFF_ROWS_4"
+		var "GSINSP_BUFF_SEL_4"
+		area 12 64 340 96
+		scrollbar 'GUISCRP'
+		scrollbar clunkyScroll 32
+		rowheight 32
+		hidehighlight
+	}
+
 	text
 	{
-		area 12 54 340 454
+		area 12 168 340 340
 		text lua "gsInspBody(4)"
 		text style "normal_parchment"
 		text align left top
@@ -296,9 +468,52 @@ menu
 		text align left center
 	}
 
+	label
+	{
+		area 12 46 340 16
+		text lua "gsInspBuffHeader(5)"
+		text style "label_parchment"
+		text align left center
+	}
+
+	list
+	{
+		column
+		{
+			width 12
+			label
+			{
+				area 0 0 32 32
+				bam lua "gsInspBuffBam(5, rowNumber)"
+				sequence lua "gsInspBuffSeq(5, rowNumber)"
+				scaleToClip
+			}
+		}
+		column
+		{
+			width 88
+			label
+			{
+				area 0 0 280 30
+				text lua "gsInspBuffText(5, rowNumber)"
+				text align left center
+				text useFontZoom 0
+			}
+		}
+		name "GSINSP_BUFF_5"
+		enabled "gsInspBuffEnabled(5)"
+		table "GSINSP_BUFF_ROWS_5"
+		var "GSINSP_BUFF_SEL_5"
+		area 12 64 340 96
+		scrollbar 'GUISCRP'
+		scrollbar clunkyScroll 32
+		rowheight 32
+		hidehighlight
+	}
+
 	text
 	{
-		area 12 54 340 454
+		area 12 168 340 340
 		text lua "gsInspBody(5)"
 		text style "normal_parchment"
 		text align left top
@@ -360,9 +575,52 @@ menu
 		text align left center
 	}
 
+	label
+	{
+		area 12 46 340 16
+		text lua "gsInspBuffHeader(6)"
+		text style "label_parchment"
+		text align left center
+	}
+
+	list
+	{
+		column
+		{
+			width 12
+			label
+			{
+				area 0 0 32 32
+				bam lua "gsInspBuffBam(6, rowNumber)"
+				sequence lua "gsInspBuffSeq(6, rowNumber)"
+				scaleToClip
+			}
+		}
+		column
+		{
+			width 88
+			label
+			{
+				area 0 0 280 30
+				text lua "gsInspBuffText(6, rowNumber)"
+				text align left center
+				text useFontZoom 0
+			}
+		}
+		name "GSINSP_BUFF_6"
+		enabled "gsInspBuffEnabled(6)"
+		table "GSINSP_BUFF_ROWS_6"
+		var "GSINSP_BUFF_SEL_6"
+		area 12 64 340 96
+		scrollbar 'GUISCRP'
+		scrollbar clunkyScroll 32
+		rowheight 32
+		hidehighlight
+	}
+
 	text
 	{
-		area 12 54 340 454
+		area 12 168 340 340
 		text lua "gsInspBody(6)"
 		text style "normal_parchment"
 		text align left top
@@ -424,9 +682,52 @@ menu
 		text align left center
 	}
 
+	label
+	{
+		area 12 46 340 16
+		text lua "gsInspBuffHeader(7)"
+		text style "label_parchment"
+		text align left center
+	}
+
+	list
+	{
+		column
+		{
+			width 12
+			label
+			{
+				area 0 0 32 32
+				bam lua "gsInspBuffBam(7, rowNumber)"
+				sequence lua "gsInspBuffSeq(7, rowNumber)"
+				scaleToClip
+			}
+		}
+		column
+		{
+			width 88
+			label
+			{
+				area 0 0 280 30
+				text lua "gsInspBuffText(7, rowNumber)"
+				text align left center
+				text useFontZoom 0
+			}
+		}
+		name "GSINSP_BUFF_7"
+		enabled "gsInspBuffEnabled(7)"
+		table "GSINSP_BUFF_ROWS_7"
+		var "GSINSP_BUFF_SEL_7"
+		area 12 64 340 96
+		scrollbar 'GUISCRP'
+		scrollbar clunkyScroll 32
+		rowheight 32
+		hidehighlight
+	}
+
 	text
 	{
-		area 12 54 340 454
+		area 12 168 340 340
 		text lua "gsInspBody(7)"
 		text style "normal_parchment"
 		text align left top
@@ -488,9 +789,52 @@ menu
 		text align left center
 	}
 
+	label
+	{
+		area 12 46 340 16
+		text lua "gsInspBuffHeader(8)"
+		text style "label_parchment"
+		text align left center
+	}
+
+	list
+	{
+		column
+		{
+			width 12
+			label
+			{
+				area 0 0 32 32
+				bam lua "gsInspBuffBam(8, rowNumber)"
+				sequence lua "gsInspBuffSeq(8, rowNumber)"
+				scaleToClip
+			}
+		}
+		column
+		{
+			width 88
+			label
+			{
+				area 0 0 280 30
+				text lua "gsInspBuffText(8, rowNumber)"
+				text align left center
+				text useFontZoom 0
+			}
+		}
+		name "GSINSP_BUFF_8"
+		enabled "gsInspBuffEnabled(8)"
+		table "GSINSP_BUFF_ROWS_8"
+		var "GSINSP_BUFF_SEL_8"
+		area 12 64 340 96
+		scrollbar 'GUISCRP'
+		scrollbar clunkyScroll 32
+		rowheight 32
+		hidehighlight
+	}
+
 	text
 	{
-		area 12 54 340 454
+		area 12 168 340 340
 		text lua "gsInspBody(8)"
 		text style "normal_parchment"
 		text align left top

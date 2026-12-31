@@ -1,0 +1,374 @@
+-- AUTO-GENERATED (gsConfigIA u013 damage float overlay) -- keep in sync with M_GSFLT.lua POOL.
+-- gsflt.menu: 24-slot floating damage text pool, driven per frame by gsFlt_Tick().
+
+menu
+{
+	name "GSFLT_TICK"
+	ignoreesc
+	label
+	{
+		area 0 0 0 0
+		enabled "gsFlt_Tick()"
+	}
+
+	label
+	{
+		name "GSFLT_L1"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(1)"
+		text lua "gsFlt_Text(1)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(1)"
+		opacity lua "gsFlt_Opacity(1)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L2"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(2)"
+		text lua "gsFlt_Text(2)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(2)"
+		opacity lua "gsFlt_Opacity(2)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L3"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(3)"
+		text lua "gsFlt_Text(3)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(3)"
+		opacity lua "gsFlt_Opacity(3)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L4"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(4)"
+		text lua "gsFlt_Text(4)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(4)"
+		opacity lua "gsFlt_Opacity(4)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L5"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(5)"
+		text lua "gsFlt_Text(5)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(5)"
+		opacity lua "gsFlt_Opacity(5)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L6"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(6)"
+		text lua "gsFlt_Text(6)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(6)"
+		opacity lua "gsFlt_Opacity(6)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L7"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(7)"
+		text lua "gsFlt_Text(7)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(7)"
+		opacity lua "gsFlt_Opacity(7)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L8"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(8)"
+		text lua "gsFlt_Text(8)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(8)"
+		opacity lua "gsFlt_Opacity(8)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L9"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(9)"
+		text lua "gsFlt_Text(9)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(9)"
+		opacity lua "gsFlt_Opacity(9)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L10"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(10)"
+		text lua "gsFlt_Text(10)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(10)"
+		opacity lua "gsFlt_Opacity(10)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L11"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(11)"
+		text lua "gsFlt_Text(11)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(11)"
+		opacity lua "gsFlt_Opacity(11)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L12"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(12)"
+		text lua "gsFlt_Text(12)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(12)"
+		opacity lua "gsFlt_Opacity(12)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L13"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(13)"
+		text lua "gsFlt_Text(13)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(13)"
+		opacity lua "gsFlt_Opacity(13)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L14"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(14)"
+		text lua "gsFlt_Text(14)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(14)"
+		opacity lua "gsFlt_Opacity(14)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L15"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(15)"
+		text lua "gsFlt_Text(15)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(15)"
+		opacity lua "gsFlt_Opacity(15)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L16"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(16)"
+		text lua "gsFlt_Text(16)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(16)"
+		opacity lua "gsFlt_Opacity(16)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L17"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(17)"
+		text lua "gsFlt_Text(17)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(17)"
+		opacity lua "gsFlt_Opacity(17)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L18"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(18)"
+		text lua "gsFlt_Text(18)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(18)"
+		opacity lua "gsFlt_Opacity(18)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L19"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(19)"
+		text lua "gsFlt_Text(19)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(19)"
+		opacity lua "gsFlt_Opacity(19)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L20"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(20)"
+		text lua "gsFlt_Text(20)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(20)"
+		opacity lua "gsFlt_Opacity(20)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L21"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(21)"
+		text lua "gsFlt_Text(21)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(21)"
+		opacity lua "gsFlt_Opacity(21)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L22"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(22)"
+		text lua "gsFlt_Text(22)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(22)"
+		opacity lua "gsFlt_Opacity(22)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L23"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(23)"
+		text lua "gsFlt_Text(23)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(23)"
+		opacity lua "gsFlt_Opacity(23)"
+		text point 14
+		ignoreEvents
+	}
+
+	label
+	{
+		name "GSFLT_L24"
+		area 0 0 220 80
+		enabled "gsFlt_Visible(24)"
+		text lua "gsFlt_Text(24)"
+		text style "normal"
+		text align center center
+		text shadow 1
+		text color lua "gsFlt_Color(24)"
+		opacity lua "gsFlt_Opacity(24)"
+		text point 14
+		ignoreEvents
+	}
+
+}

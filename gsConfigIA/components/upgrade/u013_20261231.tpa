@@ -21,8 +21,22 @@
 //      MAIRYN.DLG FOUR_DAYS → SEVEN_DAYS；DELON.DLG THREE_DAYS → SEVEN_DAYS
 //      （所有 4 处都在戴伦的食人魔警告对话内，同时写入 GSRngDelonSpoke）。
 //    - 与原版/EE Fixpack 兼容：已含本标记时跳过；EE Fixpack 的 CDDelonSpoke 不受影响。
+// 4) 伤害飘字（基于 gsCombatStats 已捕获的伤害）：
+//    - M_GSCS.lua 增加伤害显示回调接口 gsCombatStats_AddDamageDisplayListener
+//      （入口记录暴击标记、出口在「我方造成伤害」分支把事件交给监听器）；
+//    - 新增 M_GSFLT.lua + menu/gsflt.menu：我方（队员/召唤物）打到敌方时，在目标头顶
+//      按伤害类型着色飘出伤害数字；字号/飘距随伤害大小按对数/平方根变化；暴击加 "!"；
+//      对队员 / 队员召唤物的治疗飘绿色数字（字号随治疗量，再生类周期回复忽略）。
+//      仅当游戏已安装 gsCombatStats（override 有 M_GSCS.lua）时安装；已含显示接口则跳过。
+// 5) 属性查看器（gsInspector，原 proto/gsinsp 原型整体并入）：
+//    - 鼠标指向活着的生物按 V（默认，可在 Baldur.lua [gsInspector] InspectKey 改键）
+//      弹出属性 / 免疫窗口（基础信息、Buff 列表、战斗属性、抗性、防护、opcode/法术免疫、
+//      武器熟练度等）；最多 8 个窗口，可拖动，死亡 / 离场 / 读档自动关闭。
+//    - COPY lua/M_GSINSP.lua、M_GSINZH.lua、M_GSINEN.lua、menu/GSINSP.menu（语言表文件名 ≤8 字符）；
+//      有 EEex（override 有 EEex_Sprite.lua 或 M___EEex.lua）才安装。
 // 第 1–2 项只在已安装 u011 烤鱼宗师（GSQCHRN.CRE）且存在 S!sgamb2.CRE 时执行；
 // 第 3 项只要求存在 AR1100.BCS / DELON.DLG / MAIRYN.DLG，其余情况跳过。
+// 第 5 项只要求已装 EEex，其余情况跳过。
 // ============================================================================
 
 DEFINE_ACTION_FUNCTION u013_20261231_gsqc_rebuild BEGIN
@@ -103,7 +117,43 @@ DEFINE_ACTION_FUNCTION u013_20261231_ranger_stronghold_fix BEGIN
 	END
 END
 
+DEFINE_ACTION_FUNCTION u013_20261231_damage_float BEGIN
+	ACTION_IF NOT FILE_EXISTS_IN_GAME ~M_GSCS.lua~ BEGIN
+		PRINT ~[gsConfigIA] u013_20261231/伤害飘字：未安装 gsCombatStats（找不到 M_GSCS.lua），跳过~
+	END ELSE
+	ACTION_IF FILE_CONTAINS_EVALUATED (~M_GSCS.lua~ ~gsCombatStats_AddDamageDisplayListener~) AND FILE_CONTAINS_EVALUATED (~M_GSCS.lua~ ~gsCombatStats_AddHealDisplayListener~) AND FILE_EXISTS_IN_GAME ~M_GSFLT.lua~ AND FILE_EXISTS_IN_GAME ~GSFLT.menu~ BEGIN
+		PRINT ~[gsConfigIA] u013_20261231/伤害飘字：已含伤害/治疗显示接口与 M_GSFLT.lua / GSFLT.menu，跳过~
+	END ELSE BEGIN
+		COPY ~%mod_root%/lua/gscs/M_GSCS.lua~ ~override/M_GSCS.lua~
+		COPY ~%mod_root%/lua/gscs/M_GSFLT.lua~ ~override/M_GSFLT.lua~
+		COPY ~%mod_root%/menu/gsflt.menu~ ~override/GSFLT.menu~
+		ACTION_IF FILE_CONTAINS_EVALUATED (~M_GSCS.lua~ ~gsCombatStats_AddDamageDisplayListener~) AND FILE_CONTAINS_EVALUATED (~M_GSCS.lua~ ~gsCombatStats_AddHealDisplayListener~) AND FILE_EXISTS_IN_GAME ~M_GSFLT.lua~ AND FILE_EXISTS_IN_GAME ~GSFLT.menu~ BEGIN
+			PRINT ~[gsConfigIA] u013_20261231/伤害飘字：已装 M_GSCS.lua（含显示接口）/ M_GSFLT.lua / GSFLT.menu~
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u013_20261231/伤害飘字：警告：安装后缺少 M_GSFLT.lua / GSFLT.menu，或 M_GSCS.lua 未含显示接口，请检查 DEBUG 日志~
+		END
+	END
+END
+
+DEFINE_ACTION_FUNCTION u013_20261231_gsinsp BEGIN
+	ACTION_IF (FILE_EXISTS_IN_GAME ~EEex_Sprite.lua~) OR (FILE_EXISTS_IN_GAME ~M___EEex.lua~) BEGIN
+		COPY ~%mod_root%/lua/M_GSINSP.lua~ ~override/M_GSINSP.lua~
+		COPY ~%mod_root%/lua/M_GSINZH.lua~ ~override/M_GSINZH.lua~
+		COPY ~%mod_root%/lua/M_GSINEN.lua~ ~override/M_GSINEN.lua~
+		COPY ~%mod_root%/menu/GSINSP.menu~ ~override/GSINSP.menu~
+		ACTION_IF FILE_EXISTS_IN_GAME ~M_GSINSP.lua~ AND FILE_EXISTS_IN_GAME ~M_GSINZH.lua~ AND FILE_EXISTS_IN_GAME ~M_GSINEN.lua~ AND FILE_EXISTS_IN_GAME ~GSINSP.menu~ BEGIN
+			PRINT ~[gsConfigIA] u013_20261231/属性查看器：已安装 M_GSINSP.lua / M_GSINZH.lua / M_GSINEN.lua / GSINSP.menu~
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u013_20261231/属性查看器：警告：安装后缺少 M_GSINSP.lua / M_GSINZH.lua / M_GSINEN.lua / GSINSP.menu，请检查 DEBUG 日志~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u013_20261231/属性查看器：未安装 EEex（找不到 EEex_Sprite.lua / M___EEex.lua），跳过~
+	END
+END
+
 DEFINE_ACTION_FUNCTION u013_20261231 BEGIN
 	LAF u013_20261231_gsqc_rebuild END
 	LAF u013_20261231_ranger_stronghold_fix END
+	LAF u013_20261231_damage_float END
+	LAF u013_20261231_gsinsp END
 END

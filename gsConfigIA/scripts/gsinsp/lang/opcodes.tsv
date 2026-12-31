@@ -1,0 +1,356 @@
+# id	en_name	zh_name
+# English short names derived from IESDP opcodes/bgee headings; zh '-' falls back to English.
+0	AC vs. Damage Type	伤害类型AC修正
+1	Attacks Per Round	攻击次数调整
+2	Cure Sleep	-
+3	Berserking	狂暴状态
+4	Cure Berserking	-
+5	Charm Specific Creature	魅惑
+6	Charisma	魅力调整
+7	Set Character colours by Palette	调色板变色
+8	Change by RGB	RGB变色
+9	Glow Pulse	-
+10	Constitution	体质调整
+11	Cure Poison	治疗中毒
+12	Damage	伤害
+13	Instant Death	即死
+14	Defrost	-
+15	Dexterity	敏捷调整
+16	Haste	加速
+17	Current HP	当前生命调整
+18	Maximum HP	最大生命调整
+19	Intelligence	智力调整
+20	Invisibility	隐形
+21	Lore	-
+22	Cumulative Luck Bonus	-
+23	Morale	士气调整
+24	Horror	恐慌
+25	Poison	中毒
+26	Remove Curse	移除诅咒
+27	Acid Resistance	酸抗调整
+28	Cold Resistance	冰抗调整
+29	Electricity Resistance	电抗调整
+30	Fire Resistance	火抗调整
+31	Magic Damage Resistance	魔法伤害抗性调整
+32	Cure Death (Raise Dead)	复活
+33	Save vs. Death	死亡豁免调整
+34	Save vs. Wands	法杖豁免调整
+35	Save vs. Petrification/Polymorph	变形豁免调整
+36	Save vs. Breath Weapons	吐息豁免调整
+37	Save vs. Spells	法术豁免调整
+38	Silence	沉默
+39	Unconsciousness	昏迷
+40	Slow	减速
+41	Sparkle	-
+42	Wizard Spell Slots	法师法术位调整
+43	Cure Stone to Flesh	-
+44	Strength	力量调整
+45	Stun	眩晕
+46	Cure Stun (Unstun)	解除眩晕
+47	Cure Invisibility	解除隐形
+48	Cure Silence (Vocalize)	解除沉默
+49	Wisdom	感知调整
+50	Glow by RGB (Brief)	-
+51	Strong/Dark by RGB	-
+52	Very Bright by RGB	-
+53	Animation Change	-
+54	THAC0	THAC0调整
+55	Kill Creature Type	类型即死
+56	Invert	-
+57	Change	-
+58	Cure Dispellable Effects (Dispel Magic)	解除魔法
+59	Stealth	潜行调整
+60	Miscast Magic	施法失误
+61	Creature RGB Color Fade	-
+62	Priest Spell Slots	-
+63	Infravision	-
+64	Remove Infravision	-
+65	Blur	-
+66	Transparency Fade	-
+67	Creature Summoning	-
+68	Unsummon Creature	-
+69	Protection from Detection (Non-Detection)	反侦测
+70	Cure Non-Detection	-
+71	Sex Change	-
+72	Set IDS State	-
+73	Extra Damage	额外伤害调整
+74	Blindness	失明
+75	Cure Blindness	治疗失明
+76	Feeblemindedness	弱智
+77	Cure Feeblemindedness	-
+78	Disease	疾病
+79	Cure Disease	治疗疾病
+80	Deafness	耳聋
+81	Cure Deafness	-
+82	Set AI Script	-
+83	Protection from Projectile	防飞弹
+84	Magical Fire Resistance	魔法火抗调整
+85	Magical Cold Resistance	魔法冰抗调整
+86	Slashing Resistance	挥砍抗性调整
+87	Crushing Resistance	粉碎抗性调整
+88	Piercing Resistance	穿刺抗性调整
+89	Missiles Resistance	飞弹抗性调整
+90	Open Locks	-
+91	Find Traps	-
+92	Pick Pockets	-
+93	Fatigue	-
+94	Drunkenness	-
+95	Tracking Skill	-
+96	Level Change	等级改变
+97	Exceptional Strength	-
+98	Regeneration	再生
+99	Duration	持续时间调整
+100	Protection from Creature Type	按生物类型防护
+101	Protection from Opcode	免疫指定效果
+102	Immunity (by Power Level)	法术免疫（按环）
+103	Change Name	-
+104	Experience Points	经验值
+105	Gold	金币
+106	Morale Break	-
+107	Portrait Change	-
+108	Reputation	-
+109	Paralyze	麻痹
+111	Create Magical Weapon	创造魔法武器
+112	Remove Item	-
+114	Dither	-
+115	Alignment	-
+116	Cure Invisibility	-
+117	Reveal Area	-
+119	Mirror Image	镜影术
+120	Protection from Weapons	武器免疫
+122	Create Inventory Item	创造物品
+123	Remove Inventory Item	-
+124	Teleport (Dimension Door)	-
+125	Unlock (Knock)	-
+126	Movement	移动速度调整
+127	Monster Summoning	-
+128	Confusion	混乱
+129	Aid	援助
+130	Bless	祝福
+131	Positive Chant	正向赞美
+132	Raise Strength, Constitution, & Dexterity Non-Cumulative	-
+133	Luck Non-Cumulative	-
+134	Petrification	石化
+135	Polymorph into Specific	-
+136	Force Visible	-
+137	Negative Chant	负向诅咒
+138	Character Animation Change	-
+139	Display String	-
+140	Casting Glow	-
+141	Lighting Effects	-
+142	Display Special Effect Icon	显示状态图标
+143	Create Item in Slot	-
+144	Disable Button	禁用按钮
+145	Disable Spell Casting Abilities	禁止施法
+146	Cast Spell (at Creature)	施法（目标）
+147	Learn Spell	-
+148	Cast Spell (at Point)	施法（地点）
+149	Identify	-
+150	Find Traps	-
+151	Replace Creature	-
+152	Play Movie	-
+153	Sanctuary	圣域术
+154	Entangle	缠绕
+155	Minor Globe	-
+156	Protection from Normal Missiles Cylinder	-
+157	Web Effect	蛛网束缚
+158	Grease	-
+159	Mirror Image (Exact Number)	-
+160	Remove Sanctuary	-
+161	Cure Horror	-
+162	Cure Hold	-
+163	Free Action	自由行动
+164	Cure Drunkeness	-
+165	Pause Target	-
+166	Magic Resistance	魔法抗性调整
+167	THAC0 Modifier with Missile Weapons	远程THAC0调整
+168	Remove Creature	-
+169	Prevent Special Effect Icon	-
+170	Play Damage Animation	-
+171	Give Ability	-
+172	Remove Spell	-
+173	Poison Resistance	毒抗调整
+174	Play Sound Effect	-
+175	Hold	定身
+176	Movement (II)	移动速度调整II
+177	Use EFF File	使用EFF文件
+178	THAC0 vs. Creature Type	-
+179	Damage vs. Creature Type	-
+180	Can't Use Item	-
+181	Can't Use Itemtype	-
+182	Use EFF File if/while Item Resource Equipped	-
+183	Apply Effect Itemtype	-
+184	Passwall (Don't Jump)	-
+185	Hold (II)	定身
+186	MoveToArea	-
+187	Store Local Variable	-
+188	Aura Cleansing	-
+189	Casting Time	施法时间调整
+190	Attack Speed Factor	攻击速度调整
+191	Casting Level	施法等级调整
+192	Find Familiar	-
+193	Invisible Detection by Script	-
+194	Ignore Dialog Pause	-
+195	Death Dependent Constitution Loss (Familiar Bond)	-
+196	Familiar Block	-
+197	Bounce (by Impact Projectile)	-
+198	Bounce (by Opcode)	-
+199	Bounce (by Power Level)	-
+200	Bounce (by Power level, decrementing)	法术反弹（按环）
+201	Immunity (by Power Level, decrementing)	法术免疫（按环）
+202	Bounce (by School)	法术反弹（按学派）
+203	Bounce (by Secondary Type)	法术反弹（按类型）
+204	Protection (by School)	法术防护（按学派）
+205	Protection (by Secondary Type)	法术防护（按类型）
+206	Protection from Spell	法术防护
+207	Bounce (by Resource)	-
+208	Minimum Limit	生命最低限制
+209	Kill 60HP	即死(60HP)
+210	Stun 90HP	眩晕(90HP)
+211	Imprisonment	囚禁
+212	Freedom	-
+213	Maze	迷宫
+214	Select Spell	-
+215	Play 3D Effect	-
+216	Level Drain	等级吸取
+217	Unconsciousness 20HP	昏迷(20HP)
+218	Stoneskin	石肤术
+219	AC vs. Creature Type	-
+220	Remove School	移除学派
+221	Remove Secondary Type	移除类型
+222	Teleport Field	-
+223	Immunity (by School, decrementing)	法术免疫（按学派）
+224	Cure Level Drain (Restoration)	治疗等级吸取
+225	Reveal Magic	揭示魔法
+226	Immunity (by Secondary Type, decrementing)	法术免疫（按类型）
+227	Bounce (by School, decrementing)	-
+228	Bounce (by Secondary Type, decrementing)	-
+229	Remove One School	移除单一学派
+230	Remove One Secondary Type	移除单一类型
+231	Time Stop	时间停止
+232	Cast Spell on Condition	条件施法
+233	Proficiency	熟练度调整
+234	Contingency Creation	-
+235	Wing Buffet	击退拍击
+236	Image Projection	-
+237	Puppet ID	傀儡支配
+238	Disintegrate	解离
+239	Farsight	-
+240	Remove Special Effect Icon	-
+241	Control Creature	心灵支配
+242	Cure Confusion	-
+243	Drain Item Charges	吸收物品充能
+244	Drain Wizard Spell	吸取法师法术
+245	Check For Berserk	-
+246	Berserking	狂暴
+247	Attack Nearest Creature	攻击最近目标
+248	Set Melee Effect	设置近战命中效果
+249	Set Ranged Effect	设置远程命中效果
+250	Damage Modifier	伤害调整
+251	Change Bard Song Effect	-
+252	Set Trap	-
+253	Add Map Marker	-
+254	Remove Map Marker	-
+255	Create Inventory Item (days)	-
+256	Spell Sequencer Active	-
+257	Spell Sequencer Creation	-
+258	Spell Sequencer Activation	-
+259	Spell Trap (by Power Level, decrementing)	法术陷阱
+260	Spell Sequencer Activation	-
+261	Restore Lost Spells	-
+262	Visual Range	-
+263	Backstab	背刺
+264	Drop Weapons in Panic	-
+265	Modify Global Variable	-
+266	Remove Protection from Spell	-
+267	Protection from Display Specific String	-
+268	Clear Fog of War (Wizard Eye)	-
+269	Shake Window	-
+270	Cure Unpause Target	解除暂停
+271	Avatar Removal	-
+272	Apply Repeating EFF	重复施加EFF
+273	Remove Specific Area Effect (Zone of Sweet Air)	-
+274	Teleport to Target	-
+275	Hide in Shadows	-
+276	Detect Illusion	-
+277	Set Traps	-
+278	To Hit	命中调整
+279	Enable Button	-
+280	Wild Magic	狂野魔法
+281	Wild Magic	狂野魔法几率
+282	Scripting State	脚本状态调整
+283	Use EFF File (Cursed)	使用EFF（诅咒）
+284	Melee THAC0	近战THAC0调整
+285	Melee Weapon Damage	近战伤害调整
+286	Missile Weapon Damage	远程伤害调整
+287	Selection Circle Removal	-
+288	Fist THAC0	-
+289	Fist Damage	-
+290	Change Title	-
+291	Disable Visual Effect	-
+292	Backstab	背刺
+293	Enable Offscreen AI	-
+294	Existance Delay Override	-
+295	Disable Permanent Death	-
+296	Protection from Specific Animation	-
+297	Immunity to Turn Undead	免疫驱散不死
+298	Execute Script cut250a	-
+299	Chaos Shield	-
+300	NPCBump	-
+301	Critical Hit Modifier	暴击调整
+302	Can Use Any Item	全能使用
+303	Backstab Every Hit	每击背刺
+304	Mass Raise Dead	-
+305	THAC0 Modifier (Off-Hand)	副手THAC0调整
+306	THAC0 Modifier (On-Hand)	主手THAC0调整
+307	Ranger Tracking Ability	-
+308	Protection from Tracking	-
+309	Modify Local Variable	-
+310	Protection from Timestop	防时停
+311	Random Wish Spell	-
+312	Crash	-
+313	High-Level Ability Denotation	-
+314	Golem Stoneskin	-
+315	Animation Removal	-
+316	Magical Rest	-
+317	Haste 2	加速II
+318	Protection from Resource	按资源防护
+319	Item Usability	-
+320	Change Weather	-
+321	Remove Effects by Resource	移除指定资源效果
+322	Evade Area of Effect	范围效果规避
+323	Turn Undead Level	驱散不死等级
+324	Immunity to Resource and Message	-
+325	Save vs. all	全豁免调整
+326	Apply Effects List	-
+327	Icewind Visual Spell Hit (plays sound)	-
+328	Set Extended or Spell State	设置扩展/法术状态
+329	Slow Poison	-
+330	Float Text	-
+331	Random Monster Summoning	-
+332	Specific Damage	指定伤害调整
+333	Static Charge	-
+334	Turn Undead	驱散不死
+335	Seven Eyes	七眼
+336	Display Eyes Overlay	-
+337	Remove Opcode	移除效果
+338	Disable Rest	-
+339	Alter Animation	-
+340	Change Backstab Effect	-
+341	Change Critical Hit Effect	-
+342	Override Data	-
+343	HP Swap	生命交换
+344	Enchantment vs. Creature Type	-
+345	Enchantment Bonus	-
+346	Save vs. School Bonus	-
+360	Ignore Reputation Breaking Point	忽略声望离队
+361	Cast Spell on Critical Miss	致命失误施法
+362	Critical miss bonus	致命失误加成
+363	Modal State Check	模态状态检查
+365	Make unselectable	-
+366	Apply Spell On Move	-
+367	Minimum Base Stats	最低基础属性
+400	Set Temporary AI Script	-
+401	Set Extended Stat	-
+402	Invoke Lua	-
+403	Screen Effects	-
