@@ -270,6 +270,228 @@ local function labelValue(label, value)
 	return tostring(label) .. " " .. tostring(value)
 end
 
+-- CLASS.IDS 多职业编号 -> 内部职业槽顺序（与 CDerivedStats level1/2/3 对应）
+local CLASS_COMPONENTS = {
+	[7] = { 2, 1 },       -- FIGHTER_MAGE
+	[8] = { 2, 3 },       -- FIGHTER_CLERIC
+	[9] = { 2, 4 },       -- FIGHTER_THIEF
+	[10] = { 2, 1, 4 },   -- FIGHTER_MAGE_THIEF
+	[13] = { 1, 4 },      -- MAGE_THIEF
+	[14] = { 3, 1 },      -- CLERIC_MAGE
+	[15] = { 3, 4 },      -- CLERIC_THIEF
+	[16] = { 2, 11 },     -- FIGHTER_DRUID
+	[17] = { 2, 1, 3 },   -- FIGHTER_MAGE_CLERIC
+	[18] = { 3, 12 },     -- CLERIC_RANGER
+}
+
+local function twoDARowLabel(arr, rowIndex)
+	if type(EEex_Resource_Get2DARowLabel) == "function" then
+		local ok, s = pcall(EEex_Resource_Get2DARowLabel, arr, rowIndex)
+		if ok and type(s) == "string" then return s end
+	end
+	local ok, s = pcall(function() return arr:getRowLabel(rowIndex) end)
+	if ok and type(s) == "string" then return s end
+	return ""
+end
+
+local function twoDAGet(arr, col, rowLabel)
+	if type(EEex_Resource_GetAt2DALabels) == "function" then
+		local ok, s = pcall(EEex_Resource_GetAt2DALabels, arr, col, rowLabel)
+		if ok and type(s) == "string" then return s end
+	end
+	local ok, s = pcall(function() return arr:getAtLabels(col, rowLabel) end)
+	if ok and type(s) == "string" then return s end
+	return ""
+end
+
+local function loadKitTable()
+	if M.kitLoaded then return M.kitById end
+	M.kitLoaded = true
+	M.kitById = {}
+	if type(EEex_Resource_Load2DA) ~= "function" then return M.kitById end
+	local ok, arr = pcall(EEex_Resource_Load2DA, "KITLIST")
+	if not ok or arr == nil then return M.kitById end
+	local sizeY = gnum(arr, "m_nSizeY", 0)
+	for r = 0, sizeY - 1 do
+		local rowLabel = twoDARowLabel(arr, r)
+		if rowLabel ~= "" then
+			local kitId = tonumber(twoDAGet(arr, "KITIDS", rowLabel))
+			if kitId and kitId ~= 0 and kitId ~= 0x4000 and M.kitById[kitId] == nil then
+				local nameRef = tonumber(twoDAGet(arr, "MIXED", rowLabel)) or 0
+				if nameRef <= 0 or nameRef == 0xFFFFFFFF then
+					nameRef = tonumber(twoDAGet(arr, "LOWER", rowLabel)) or 0
+				end
+				local name = fetchStrRef(nameRef)
+				if name == "" then name = rowLabel end
+				M.kitById[kitId] = {
+					name = name,
+					baseClass = tonumber(twoDAGet(arr, "CLASS", rowLabel)) or 0,
+				}
+			end
+		end
+	end
+	return M.kitById
+end
+
+local function loadRaceNameMap()
+	if M.raceLoaded then return M.raceNameById end
+	M.raceLoaded = true
+	M.raceNameById = {}
+	if type(EEex_Resource_Load2DA) ~= "function" then return M.raceNameById end
+	local ok, arr = pcall(EEex_Resource_Load2DA, "racetext")
+	if not ok or arr == nil then return M.raceNameById end
+	local sizeY = gnum(arr, "m_nSizeY", 0)
+	for r = 0, sizeY - 1 do
+		local rowLabel = twoDARowLabel(arr, r)
+		if rowLabel ~= "" then
+			local id = tonumber(twoDAGet(arr, "ID", rowLabel))
+			local nameRef = tonumber(twoDAGet(arr, "NAME", rowLabel)) or 0
+			local name = fetchStrRef(nameRef)
+			if id and id > 0 and name ~= "" and M.raceNameById[id] == nil then
+				M.raceNameById[id] = name
+			end
+		end
+	end
+	return M.raceNameById
+end
+
+local function idsSymbol(resref, id, cacheKey)
+	if id <= 0 then return "" end
+	local cache = M.idsCache and M.idsCache[cacheKey]
+	if not cache then
+		cache = {}
+		M.idsCache = M.idsCache or {}
+		M.idsCache[cacheKey] = cache
+	end
+	if cache[id] ~= nil then return cache[id] end
+	local line = ""
+	if type(EEex_Resource_LoadIDS) == "function" and type(EEex_Resource_GetIDSLine) == "function" then
+		M.idsLists = M.idsLists or {}
+		local ids = M.idsLists[resref]
+		if ids == nil then
+			local ok, v = pcall(EEex_Resource_LoadIDS, resref, false)
+			if ok and v ~= nil then
+				M.idsLists[resref] = v
+				ids = v
+			end
+		end
+		if ids ~= nil then
+			local ok, s = pcall(EEex_Resource_GetIDSLine, ids, id)
+			if ok and type(s) == "string" then line = cleanText(s) end
+		end
+	end
+	cache[id] = line
+	return line
+end
+
+local function baseClassName(cid)
+	if cid <= 0 then return T("cls.unknown") end
+	local s = lookupStr("cls." .. tostring(cid))
+	if s and s ~= "" then return s end
+	local sym = idsSymbol("CLASS", cid, "CLASS")
+	if sym ~= "" then return sym end
+	return "Class#" .. tostring(cid)
+end
+
+local function kitForSprite(ds)
+	local kitVal = gnum(ds, "m_nKit", 0)
+	if kitVal == 0 or kitVal == 0x4000 then return nil end
+	return loadKitTable()[kitVal]
+end
+
+local function singleClassDisplayName(classId, ds)
+	local overrideRef = gnum(ds, "m_sClassStringOverrideLower", 0)
+	if overrideRef <= 0 or overrideRef == 0xFFFFFFFF then
+		overrideRef = gnum(ds, "m_sClassStringOverrideMixed", 0)
+	end
+	local override = fetchStrRef(overrideRef)
+	if override ~= "" then return override end
+	return baseClassName(classId)
+end
+
+local function classAndLevelText(sprite, ds)
+	local typeAI = gfield(sprite, "m_typeAI")
+	local classId = gnum(typeAI, "m_Class", 0)
+	local levels = { gnum(ds, "m_nLevel1", 0), gnum(ds, "m_nLevel2", 0), gnum(ds, "m_nLevel3", 0) }
+	local kit = kitForSprite(ds)
+	local comps = CLASS_COMPONENTS[classId]
+	local names, lvls = {}, {}
+	if comps then
+		for i = 1, #comps do
+			local lv = levels[i]
+			if lv > 0 then
+				local cid = comps[i]
+				local nm
+				if kit and kit.baseClass == cid then
+					nm = kit.name
+				else
+					nm = baseClassName(cid)
+				end
+				names[#names + 1] = nm
+				lvls[#lvls + 1] = tostring(math.floor(lv))
+			end
+		end
+	end
+	if #names == 0 then
+		local nm = (kit and kit.name) or singleClassDisplayName(classId, ds)
+		names[1] = nm
+		local lv1 = levels[1]
+		if lv1 <= 0 then lv1 = levels[2] end
+		lvls[1] = tostring(math.floor(lv1))
+	end
+	return table.concat(names, "/"), table.concat(lvls, "/")
+end
+
+local function raceDisplayName(sprite)
+	local typeAI = gfield(sprite, "m_typeAI")
+	local raceId = gnum(typeAI, "m_Race", 0)
+	local name = loadRaceNameMap()[raceId]
+	if name and name ~= "" then return name end
+	local sym = idsSymbol("RACE", raceId, "RACE")
+	if sym ~= "" then return sym end
+	return "#" .. tostring(raceId)
+end
+
+local function alignmentDisplayName(sprite)
+	local typeAI = gfield(sprite, "m_typeAI")
+	local al = gnum(typeAI, "m_Alignment", 0)
+	local s = lookupStr("al." .. tostring(al))
+	if s and s ~= "" then return s end
+	return "#" .. tostring(al)
+end
+
+local function hasAprType3(sprite)
+	local list = gfield(sprite, "m_equipedEffectList")
+	if list == nil or type(EEex_Utility_IterateCPtrList) ~= "function" then return false end
+	local found = false
+	pcall(EEex_Utility_IterateCPtrList, list, function(e)
+		if gnum(e, "m_effectId", 0) == 1 and gnum(e, "m_dWFlags", 0) == 3 then
+			found = true
+			return true
+		end
+		return false
+	end)
+	return found
+end
+
+-- IESDP opcode 1 Key 表：0..5 为整轮攻击数，6/7/8... 对应 0.5/1.5/2.5...
+local function formatAPR(ds, sprite)
+	local key = math.floor(gnum(ds, "m_nNumberOfAttacks", 0))
+	if key < 0 then key = 0 end
+	local genState = gnum(ds, "m_generalState", 0)
+	local hasteState = math.floor(genState / 32768) % 2 == 1 -- STATE_HASTED = 0x8000
+	if hasteState and gnum(ds, "m_bImprovedHaste", 0) == 0 and not hasAprType3(sprite) then
+		if key < 6 then return tostring(key * 2) end
+		return tostring(key * 2 - 11)
+	end
+	if key < 6 then return tostring(key) end
+	return string.format("%d/2", key * 2 - 11)
+end
+
+local function formatTHAC0(ds)
+	return tostring(gnum(ds, "m_nTHAC0", 0) - gnum(ds, "m_nHitBonus", 0) - gnum(ds, "m_THAC0BonusRight", 0))
+end
+
 local function pct(v)
 	return tostring(math.floor(tonumber(v) or 0)) .. "%"
 end
@@ -285,17 +507,19 @@ local function buildBody(actorId)
 	local base = gfield(sprite, "m_baseStats")
 	local hpNow = gnum(base, "m_hitPoints", 0)
 	local hpMax = gnum(ds, "m_nMaxHitPoints", 0)
-	local l1, l2, l3 = gnum(ds, "m_nLevel1", 0), gnum(ds, "m_nLevel2", 0), gnum(ds, "m_nLevel3", 0)
-	local lv = tostring(l1)
-	if l2 > 0 then lv = lv .. "/" .. tostring(l2) end
-	if l3 > 0 then lv = lv .. "/" .. tostring(l3) end
+	local classText, lvText = classAndLevelText(sprite, ds)
+	local xpValue = gnum(base, "m_xpValue", gnum(ds, "m_nXPValue", 0))
 
 	lines[#lines + 1] = T("sec.basic")
-	lines[#lines + 1] = T("lbl.id") .. " " .. tostring(actorId) .. "    " .. T("lbl.level") .. " " .. lv
+	lines[#lines + 1] = T("lbl.id") .. " " .. tostring(actorId) .. "    " .. T("lbl.level") .. " " .. lvText
+		.. "    " .. T("lbl.xp") .. " " .. tostring(xpValue)
+	lines[#lines + 1] = labelValue(T("lbl.class"), classText)
+	lines[#lines + 1] = labelValue(T("lbl.race"), raceDisplayName(sprite)) .. "    "
+		.. labelValue(T("lbl.align"), alignmentDisplayName(sprite))
 	lines[#lines + 1] = labelValue(T("lbl.hp"), tostring(hpNow) .. "/" .. tostring(hpMax)) .. "    "
 		.. T("lbl.ac") .. " " .. tostring(gnum(ds, "m_nArmorClass", 0))
-	lines[#lines + 1] = labelValue(T("lbl.thac0"), tostring(gnum(ds, "m_nTHAC0", 0))) .. "    "
-		.. labelValue(T("lbl.apr"), tostring(gnum(ds, "m_nNumberOfAttacks", 0)))
+	lines[#lines + 1] = labelValue(T("lbl.thac0"), formatTHAC0(ds)) .. "    "
+		.. labelValue(T("lbl.apr"), formatAPR(ds, sprite))
 
 	local strText = tostring(gnum(ds, "m_nSTR", 0))
 	local strEx = gnum(ds, "m_nSTRExtra", 0)
@@ -667,6 +891,11 @@ function M.install()
 		EEex_GameState_AddInitializedListener(function()
 			resetSlotsAndSweepMenus()
 			M.spellNameCache = {}
+			M.kitLoaded = false
+			M.kitById = nil
+			M.raceLoaded = false
+			M.raceNameById = nil
+			M.idsCache = {}
 			opNameIds = nil
 		end)
 	end

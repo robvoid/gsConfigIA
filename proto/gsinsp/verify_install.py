@@ -6,6 +6,10 @@ Usage:
 
 Installs the staged prototype as a separate WeiDU mod, checks override payloads,
 markers and WeiDU.log, then uninstalls it and removes all temporary installer files.
+
+Prerequisites on the target game directory (--game-dir): chitin.key and
+Setup-gsConfigIA.exe exist in the game root, none of the 4 target files already
+exist in override/, and Baldur.exe is not running.
 """
 from __future__ import annotations
 

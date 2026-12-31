@@ -239,7 +239,12 @@ def main() -> int:
         for path, content in targets.items():
             data = content.encode("utf-8")
             if check_only:
-                if not path.exists() or path.read_bytes() != data:
+                # Repo .gitattributes checks text out as CRLF on Windows; compare newline-normalized text.
+                if path.exists():
+                    existing = path.read_bytes().decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+                else:
+                    existing = None
+                if existing != content:
                     mismatched.append(str(path))
             else:
                 path.parent.mkdir(parents=True, exist_ok=True)

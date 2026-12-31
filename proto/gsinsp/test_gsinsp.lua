@@ -51,7 +51,10 @@ local function freshEnv()
 		alive = {},
 		splDb = {},
 		demandCalls = {},
-		strrefs = { [9001] = "  Alpha Demon  ", [9002] = "Beta Mage", [7001] = "Fire Shield", [7002] = "Magic Shield" },
+		strrefs = {
+			[9001] = "  Alpha Demon  ", [9002] = "Beta Mage", [7001] = "Fire Shield", [7002] = "Magic Shield",
+			[8001] = "BerserkerKit", [8002] = "OtyrClericKit", [9003] = "HumanRace", [9004] = "DwarfRace",
+		},
 		hover = nil,
 		areaRes = "AR0300",
 		inWorld = true,
@@ -133,6 +136,33 @@ local function freshEnv()
 		return env.splDb[resref]
 	end
 
+	local twoDAMocks = {
+		KITLIST = {
+			{ label = "BERSERKER", KITIDS = "0x00004001", CLASS = "2", MIXED = "8001", LOWER = "8001" },
+			{ label = "OHTYR", KITIDS = "16424", CLASS = "3", MIXED = "8002", LOWER = "8002" },
+		},
+		racetext = {
+			{ label = "HUMAN", ID = "1", NAME = "9003" },
+			{ label = "DWARF", ID = "4", NAME = "9004" },
+		},
+	}
+	_G.EEex_Resource_Load2DA = function(resref)
+		local rows = twoDAMocks[resref] or twoDAMocks[resref:upper()] or {}
+		return { m_nSizeY = #rows, _rows = rows }
+	end
+	_G.EEex_Resource_Get2DARowLabel = function(arr, i) return arr._rows[i + 1].label end
+	_G.EEex_Resource_GetAt2DALabels = function(arr, col, rowLabel)
+		for i = 1, arr.m_nSizeY do
+			local row = arr._rows[i]
+			if row.label == rowLabel then return row[col] or "*" end
+		end
+		return "*"
+	end
+
+	local idsSymbols = { ["CLASS:101"] = "BEHOLDER", ["RACE:105"] = "SPIDER" }
+	_G.EEex_Resource_LoadIDS = function(resref, asArray) return { _res = resref } end
+	_G.EEex_Resource_GetIDSLine = function(ids, id) return idsSymbols[ids._res .. ":" .. id] end
+
 	env.splDb["SPFIREG"] = { genericName = 7001 }
 	env.splDb["SPMAG02"] = { genericName = 7002 }
 
@@ -145,7 +175,9 @@ local function freshEnv()
 			m_nMaxHitPoints = 130,
 			m_nArmorClass = -4,
 			m_nTHAC0 = 3,
-			m_nNumberOfAttacks = 2,
+			m_nHitBonus = 0, m_THAC0BonusRight = 0,
+			m_nNumberOfAttacks = 2, m_generalState = 0,
+			m_nKit = 0,
 			m_nLevel1 = 15, m_nLevel2 = 0, m_nLevel3 = 0,
 			m_nSTR = 18, m_nSTRExtra = 50, m_nDEX = 17, m_nCON = 16,
 			m_nINT = 14, m_nWIS = 12, m_nCHR = 10,
@@ -176,7 +208,9 @@ local function freshEnv()
 		local obj = {
 			_isSprite = true,
 			m_id = id,
-			m_baseStats = { m_hitPoints = 120, m_name = nameSr, m_apparentName = 0 },
+			m_baseStats = { m_hitPoints = 120, m_name = nameSr, m_apparentName = 0, m_xpValue = 45000 },
+			m_typeAI = { m_Race = 1, m_Class = 2, m_Alignment = 34, m_EnemyAlly = 255 },
+			m_equipedEffectList = {},
 			m_pos = { x = 600, y = 400 },
 			_stats = env.makeStats(),
 		}
@@ -276,6 +310,81 @@ check(bodyA:find("+3", 1, true) ~= nil, "weapon enhancement requirement computed
 check(bodyA:find("4", 1, true) ~= nil and bodyA:find("Fire Shield", 1, true) and bodyA:find("Magic Shield", 1, true), "spell level and spell names in body")
 local spellsLine = bodyA:match("【法术免疫】\n([^\n]+)")
 check(spellsLine == "Fire Shield, Magic Shield", "spell immunities deduplicated and sorted")
+
+-- D: class/kit/race/alignment/XP, APR and THAC0 formulas
+check(bodyA:find("职业 战士", 1, true) ~= nil, "default single fighter class label in zh_CN")
+check(bodyA:find("种族 HumanRace", 1, true) ~= nil and bodyA:find("阵营 绝对中立", 1, true) ~= nil, "race from racetext 2DA and alignment 34 localized")
+check(bodyA:find("经验 45000", 1, true) ~= nil, "kill XP m_xpValue shown")
+
+actorA._stats.m_nTHAC0 = 10
+actorA._stats.m_nHitBonus = 2
+actorA._stats.m_THAC0BonusRight = 1
+check(GSINSP.buildBody(actorA.m_id):find("THAC0 7", 1, true) ~= nil, "THAC0 subtracts HitBonus and THAC0BonusRight")
+
+actorA._stats.m_nNumberOfAttacks = 8
+check(GSINSP.buildBody(actorA.m_id):find("攻击次数 5/2", 1, true) ~= nil, "APR key 8 formats as 5/2")
+
+actorA._stats.m_nNumberOfAttacks = 7
+actorA._stats.m_generalState = 32768
+actorA._stats.m_bImprovedHaste = 0
+actorA.m_equipedEffectList = {}
+check(GSINSP.buildBody(actorA.m_id):match("攻击次数 ([^\n]+)") == "3", "normal haste doubles 3/2 to integer 3")
+
+actorA._stats.m_nNumberOfAttacks = 2
+check(GSINSP.buildBody(actorA.m_id):match("攻击次数 ([^\n]+)") == "4", "normal haste doubles integer key 2 to 4")
+
+actorA._stats.m_nNumberOfAttacks = 7
+actorA.m_equipedEffectList = { { m_effectId = 1, m_dWFlags = 3 } }
+check(GSINSP.buildBody(actorA.m_id):match("攻击次数 ([^\n]+)") == "3/2", "opcode 1 type 3 in equipped list suppresses haste doubling")
+
+actorA.m_equipedEffectList = {}
+actorA._stats.m_bImprovedHaste = 1
+check(GSINSP.buildBody(actorA.m_id):match("攻击次数 ([^\n]+)") == "3/2", "improved haste stat suppresses haste doubling")
+
+actorA._stats.m_bImprovedHaste = 1
+actorA._stats.m_generalState = 0
+actorA._stats.m_nNumberOfAttacks = 2
+actorA._stats.m_nTHAC0 = 3
+actorA._stats.m_nHitBonus = 0
+actorA._stats.m_THAC0BonusRight = 0
+
+actorA._stats.m_nKit = 16385
+check(GSINSP.buildBody(actorA.m_id):find("职业 BerserkerKit", 1, true) ~= nil, "kit name resolved from KITLIST KITIDS hex string and MIXED strref")
+
+actorA.m_typeAI.m_Class = 8
+actorA._stats.m_nKit = 16424
+actorA._stats.m_nLevel1 = 7
+actorA._stats.m_nLevel2 = 12
+actorA._stats.m_nLevel3 = 1
+local dualBody = GSINSP.buildBody(actorA.m_id)
+check(dualBody:find("职业 战士/OtyrClericKit", 1, true) ~= nil, "multiclass replaces kit component class with kit name (baseClass from KITLIST CLASS column)")
+check(dualBody:find("等级 7/12", 1, true) ~= nil and dualBody:find("7/12/1", 1, true) == nil, "dual-class ignores filler level3 slot")
+
+actorA.m_typeAI.m_Class = 101
+actorA.m_typeAI.m_Race = 105
+actorA.m_typeAI.m_Alignment = 17
+actorA._stats.m_nKit = 0
+actorA._stats.m_nLevel1 = 20
+actorA._stats.m_nLevel2 = 0
+local monBody = GSINSP.buildBody(actorA.m_id)
+check(monBody:find("职业 BEHOLDER", 1, true) ~= nil and monBody:find("种族 SPIDER", 1, true) ~= nil, "non-player class/race fall back to IDS symbols")
+
+env.lang = "en_US"
+local enBody = GSINSP.buildBody(actorA.m_id)
+check(enBody:find("Class BEHOLDER", 1, true) ~= nil and enBody:find("Alignment Lawful Good", 1, true) ~= nil, "en_US class/alignment labels")
+
+actorA.m_typeAI.m_Class = 2
+actorA._stats.m_sClassStringOverrideLower = 9002
+check(GSINSP.buildBody(actorA.m_id):find("Class Beta Mage", 1, true) ~= nil, "class string override strref respected")
+actorA._stats.m_sClassStringOverrideLower = 0
+env.lang = "zh_CN"
+
+-- Restore actor A class/race defaults for subsequent slot tests
+actorA.m_typeAI.m_Class = 2
+actorA.m_typeAI.m_Race = 1
+actorA.m_typeAI.m_Alignment = 34
+actorA._stats.m_nLevel1 = 15
+actorA._stats.m_nLevel2 = 0
 
 -- Spell name cache: after 500 ms refresh Demand is not called again
 check(env.demandCalls["SPFIREG"] == 1, "SPL demanded once on open")
