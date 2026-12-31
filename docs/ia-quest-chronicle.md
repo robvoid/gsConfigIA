@@ -287,9 +287,14 @@ local Q_OLDONES = {
 
 ## 10. 已实装（u011_20261230_camp_chronicle）
 
-- 营地 NPC：`GSQCHRN.CRE`（名字 `@25110301`「烤鱼宗师」，脚本名 `GSQCHRN`，对话 `GSQCHRN.DLG`；
-  动画 `MONK_MALE_HUMAN` 0x6500 + 独立配色，区别于营地老学者的 `MONK` 0x6402），
+- 营地 NPC：`GSQCHRN.CRE`（名字 `@25110301`「烤鱼宗师」，脚本名 `GSQCHRN`，对话 `GSQCHRN.DLG`），
   由 `M_GSQC.lua` 的 `SQCamp_Hooks.gsqc` 在 SadoEE 营地 `SQCAMP` 中按需生成。
+  u013_20261231 起 CRE 以 `S!sgamb2.CRE`（高等琥珀魔像）为模板：装备、基础数据与 EFF 同款，
+  HP 5000、每轮攻击次数 3、XP 0、NEUTRAL、Default script 为 `DEFAULT`（被攻击时还手）；钩子对其实施与 SadoEE `CAMP_PEOPLE` 相同的保护
+  （`op208` HP 最低 1 + `op101` 免疫伤害/死亡/等级吸取/控制 + `op367` 防属性吸到 0 致死），
+  并在护符槽空闲时给它装上 `MINHP1.ITM`；同一保护（含 MINHP1）也覆盖未装 SadoEE 死灵法师组件时的
+  原版营地 NPC（`SQPRIEST` / `SQMERCH` / `SQCAIN` / `SQWITHER` / `SQNECRO`，护符槽被占用的不顶掉
+  原装备），不改它们的 CRE 数据。
 - 页面：`GSQC.menu`（`GSQC_PAGE`）+ `M_GSQC.lua` 的 `GSQC_*` 回调。数据表 `GSQC_QUESTS`
   共 14 条：§5–§9 的 11 条 GLOBAL 进度任务（微光/善恶丑两段/远古秘密/老人党/吉普赛/审判日/
   松鼠/安玛莉尔/凡雅/拉沃克）+ 3 条**日志型任务**（《埋藏的野心》按标题匹配引擎 quests 表、

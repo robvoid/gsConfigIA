@@ -1,0 +1,109 @@
+// ============================================================================
+// u013_20261231 —— 烤鱼宗师（GSQCHRN）模板重铺与保护
+// ----------------------------------------------------------------------------
+// 1) GSQCHRN.CRE 改为复制 S!sgamb2.CRE（高等琥珀魔像）的装备 / 基础数据 / EFF：
+//    - 保留身份：名字/工具提示 @25110301、script name GSQCHRN、Dialogue GSQCHRN.DLG，
+//      清空前 4 个脚本槽、Default script 设为 DEFAULT（被攻击时还手），阵营改为 NEUTRAL；
+//    - 按要求改动：当前/最大 HP 5000、每轮攻击次数 3；
+//    - XP 与金币清 0，防止被击杀时给出经验/金币。
+// 2) M_GSQC.lua 的营地钩子对 GSQCHRN 与 SadoEE 原版营地 NPC 施加与 SadoEE CAMP_PEOPLE
+//    相同的保护（opcode 208 HP 最低 1 + opcode 101 免疫伤害/死亡/控制 + opcode 367 免疫
+//    属性吸取到 0 致死），并给每个营地 NPC 的护符槽空闲时装上 MINHP1.ITM（槽被占用不顶掉）；
+//    SadoEE 原版营地 NPC 数据不改，只在未安装死灵法师组件缺保护时补上通用保护。
+// 3) 原版游侠据点任务「食人魔攻城」误判失败修复 + 计时放宽到 7 天：
+//    - AR1100.BCS 的失败块（GlobalTimerExpired("OgronAssault") + OgronAttack=1 +
+//      NumDeadLT("rogron",6)）在戴伦还没真正说出警告前也会命中：4 天计时在乌玛丘陵
+//      到期（或室内到期后首个户外区域是 AR1100）时，BALDUR.BCS 刚把 OgronAttack
+//      设 1，AR1100 立刻判超时 → OgronAttack=5 / RangerProtector=6，直接失去据点。
+//      给失败块追加 Global("GSRngDelonSpoke","GLOBAL",1)：只有戴伦的食人魔警告
+//      对话（DELON.DLG，同时把计时重置为真正期限）执行之后才允许失败。
+//    - 麦琳给的 4 天初期待机与戴伦警告后的 3 天期限都改为 7 天：
+//      MAIRYN.DLG FOUR_DAYS → SEVEN_DAYS；DELON.DLG THREE_DAYS → SEVEN_DAYS
+//      （所有 4 处都在戴伦的食人魔警告对话内，同时写入 GSRngDelonSpoke）。
+//    - 与原版/EE Fixpack 兼容：已含本标记时跳过；EE Fixpack 的 CDDelonSpoke 不受影响。
+// 第 1–2 项只在已安装 u011 烤鱼宗师（GSQCHRN.CRE）且存在 S!sgamb2.CRE 时执行；
+// 第 3 项只要求存在 AR1100.BCS / DELON.DLG / MAIRYN.DLG，其余情况跳过。
+// ============================================================================
+
+DEFINE_ACTION_FUNCTION u013_20261231_gsqc_rebuild BEGIN
+	ACTION_IF NOT FILE_EXISTS_IN_GAME ~GSQCHRN.CRE~ BEGIN
+		PRINT ~[gsConfigIA] u013_20261231/烤鱼宗师：找不到 GSQCHRN.CRE（未装 u011 编年史官），跳过~
+	END ELSE
+	ACTION_IF NOT FILE_EXISTS_IN_GAME ~S!sgamb2.CRE~ BEGIN
+		PRINT ~[gsConfigIA] u013_20261231/烤鱼宗师：找不到 S!sgamb2.CRE（Improved Anvil 模板缺失），跳过~
+	END ELSE BEGIN
+		COPY_EXISTING ~S!sgamb2.CRE~ ~override/GSQCHRN.CRE~
+			SAY 0x08 @25110301
+			SAY 0x0C @25110301
+			WRITE_SHORT 0x24 5000
+			WRITE_SHORT 0x26 5000
+			WRITE_BYTE 0x53 3
+			WRITE_LONG 0x14 0
+			WRITE_LONG 0x1C 0
+			WRITE_ASCII 0x2CC ~GSQCHRN~ #8
+			WRITE_ASCII 0x280 ~GSQCHRN~ #8
+			WRITE_ASCII 0x248 ~~ #8
+			WRITE_ASCII 0x250 ~~ #8
+			WRITE_ASCII 0x258 ~~ #8
+			WRITE_ASCII 0x260 ~~ #8
+			WRITE_ASCII 0x268 ~DEFAULT~ #8
+			WRITE_BYTE 0x270 128
+		ACTION_IF FILE_EXISTS_IN_GAME ~M_GSQC.lua~ BEGIN
+			COPY ~%mod_root%/lua/M_GSQC.lua~ ~override/M_GSQC.lua~
+		END
+		ACTION_IF FILE_EXISTS_IN_GAME ~GSQCHRN.CRE~ AND FILE_EXISTS_IN_GAME ~M_GSQC.lua~ BEGIN
+			PRINT ~[gsConfigIA] u013_20261231/优化营地 NPC~
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u013_20261231/优化营地 NPC：警告：安装后缺少 GSQCHRN.CRE 或 M_GSQC.lua，请检查 DEBUG 日志~
+		END
+	END
+END
+
+DEFINE_ACTION_FUNCTION u013_20261231_ranger_stronghold_fix BEGIN
+	ACTION_IF NOT FILE_EXISTS_IN_GAME ~AR1100.BCS~ BEGIN
+		PRINT ~[gsConfigIA] u013_20261231/游侠据点：找不到 AR1100.BCS，跳过~
+	END ELSE
+	ACTION_IF (NOT FILE_EXISTS_IN_GAME ~DELON.DLG~) OR (NOT FILE_EXISTS_IN_GAME ~MAIRYN.DLG~) BEGIN
+		PRINT ~[gsConfigIA] u013_20261231/游侠据点：找不到 DELON.DLG 或 MAIRYN.DLG，跳过~
+	END ELSE BEGIN
+		ACTION_IF (FILE_CONTAINS_EVALUATED (~AR1100.BCS~ ~GSRngDelonSpoke~)) AND (FILE_CONTAINS_EVALUATED (~DELON.DLG~ ~GSRngDelonSpoke~)) AND (FILE_CONTAINS_EVALUATED (~DELON.DLG~ ~SEVEN_DAYS~)) AND (FILE_CONTAINS_EVALUATED (~MAIRYN.DLG~ ~SEVEN_DAYS~)) BEGIN
+			PRINT ~[gsConfigIA] u013_20261231/游侠据点：AR1100 / DELON / MAIRYN 已含戴伦警告判定与 7 天计时，跳过~
+		END ELSE BEGIN
+			ACTION_IF FILE_CONTAINS_EVALUATED (~AR1100.BCS~ ~GSRngDelonSpoke~) BEGIN
+				PRINT ~[gsConfigIA] u013_20261231/游侠据点：AR1100.BCS 已含戴伦警告判定，跳过脚本部分~
+			END ELSE BEGIN
+				COPY_EXISTING ~AR1100.BCS~ ~override~
+					DECOMPILE_AND_PATCH BEGIN
+						COUNT_REGEXP_INSTANCES ~NumDeadLT("rogron",6)~ gs_u013_rng_fail_before
+						PATCH_IF (gs_u013_rng_fail_before = 1) BEGIN
+							REPLACE_TEXTUALLY ~NumDeadLT("rogron",6)~ ~NumDeadLT("rogron",6) Global("GSRngDelonSpoke","GLOBAL",1)~
+						END
+						COUNT_REGEXP_INSTANCES ~NumDeadLT("rogron",6)~ gs_u013_rng_fail_anchor
+						COUNT_REGEXP_INSTANCES ~GSRngDelonSpoke~ gs_u013_rng_fail_after
+						PATCH_IF (gs_u013_rng_fail_before != 1) OR (gs_u013_rng_fail_anchor != 1) OR (gs_u013_rng_fail_after != 1) BEGIN
+							PATCH_WARN ~[gsConfigIA] u013_20261231/游侠据点：AR1100.BCS 失败块计数 before=%gs_u013_rng_fail_before%（预期 1） anchor=%gs_u013_rng_fail_anchor%（预期 1） after=%gs_u013_rng_fail_after%（预期 1）~
+						END
+					END
+				BUT_ONLY_IF_IT_CHANGES
+			END
+			ACTION_IF (FILE_CONTAINS_EVALUATED (~DELON.DLG~ ~GSRngDelonSpoke~) AND FILE_CONTAINS_EVALUATED (~DELON.DLG~ ~SEVEN_DAYS~) AND FILE_CONTAINS_EVALUATED (~MAIRYN.DLG~ ~SEVEN_DAYS~)) BEGIN
+				PRINT ~[gsConfigIA] u013_20261231/游侠据点：DELON.DLG / MAIRYN.DLG 已含戴伦警告判定与 7 天计时，跳过对话部分~
+			END ELSE BEGIN
+				COMPILE EVALUATE_BUFFER ~%mod_root%/dlg/u013_ranger_stronghold.d~
+				ACTION_IF NOT (FILE_CONTAINS_EVALUATED (~DELON.DLG~ ~GSRngDelonSpoke~) AND FILE_CONTAINS_EVALUATED (~DELON.DLG~ ~SEVEN_DAYS~) AND FILE_CONTAINS_EVALUATED (~MAIRYN.DLG~ ~SEVEN_DAYS~)) BEGIN
+					PRINT ~[gsConfigIA] u013_20261231/游侠据点：警告：DELON.DLG / MAIRYN.DLG 改写后未同时出现 GSRngDelonSpoke 与 SEVEN_DAYS，请检查 DEBUG 日志~
+				END
+			END
+			ACTION_IF (FILE_CONTAINS_EVALUATED (~AR1100.BCS~ ~GSRngDelonSpoke~)) AND (FILE_CONTAINS_EVALUATED (~DELON.DLG~ ~GSRngDelonSpoke~)) AND (FILE_CONTAINS_EVALUATED (~DELON.DLG~ ~SEVEN_DAYS~)) AND (FILE_CONTAINS_EVALUATED (~MAIRYN.DLG~ ~SEVEN_DAYS~)) BEGIN
+				PRINT ~[gsConfigIA] u013_20261231/游侠据点：已修食人魔攻城误判失败，并将 4 天 / 3 天计时放宽到 7 天~
+			END ELSE BEGIN
+				PRINT ~[gsConfigIA] u013_20261231/游侠据点：警告：修改未完整生效，请检查 DEBUG 日志~
+			END
+		END
+	END
+END
+
+DEFINE_ACTION_FUNCTION u013_20261231 BEGIN
+	LAF u013_20261231_gsqc_rebuild END
+	LAF u013_20261231_ranger_stronghold_fix END
+END

@@ -698,6 +698,44 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   41 checks 通过（含 2.6.6.0 五个钩子安装路径 stub、220/229 播报与药水 ITM 已鉴定名解析）；沙箱安装/卸载/重装通过；未进游戏实测
   （钩子时序、`AddListsResolved` 回调与消息栏显示待实机验证）。
 
+- **烤鱼宗师模板替换与营地保护（2026-12-31 `u013_20261231_gsqc_rebuild`）**：
+  仅当已有 `GSQCHRN.CRE`（装过 u011）且存在 `S!sgamb2.CRE`（Improved Anvil 高等琥珀魔像）时执行：
+  `COPY_EXISTING S!sgamb2.CRE ~override/GSQCHRN.CRE~` 继承其装备（`IMMUNE3.ITM` / `S!SGAMB.ITM` /
+  `S!SRAMB.ITM`）、基础数据与 14 条 CRE EFF；再覆盖身份字段（名字/工具提示 `@25110301`、
+  `Dialogue` 与 script name 改为 `GSQCHRN`、清空前 4 个脚本槽、Default script 设为 `DEFAULT`）、阵营改 `NEUTRAL`（0x270=128）、
+  当前/最大 HP 写 5000（0x24/0x26）、每轮攻击次数写 3（0x53）、XP 与金币清 0（0x14/0x1C）。
+  同时重铺 `lua/M_GSQC.lua`，其 `present` 扫描整个 SQCAMP 区域，对 `GSQCHRN` 以及 SadoEE 原版营地
+  居民（`SQPRIEST` / `SQMERCH` / `SQCAIN` / `SQWITHER` / `SQNECRO`）调用 `protectNpc`：用本地变量
+  `GSQCPRO` 做一次性标记（同时写 `SQIMMUNE` 兼容 SadoEE），施加 `op208`（HP Minimum Limit=1）、
+  `op367`（IGNOREDRAINDEATH：属性被吸到 0 不致死，与 story mode 同款）、`op101` 免疫 SadoEE 同款
+  29 个 opcode（含 12 伤害、13 死亡、216 等级吸取；op101 的目标 opcode 在 Parameter2，EEex 的
+  `EEex_GameObject_ApplyEffect` 需用 `dwFlags` 传，SadoEE 原写法用 `effectAmount` 落在 Parameter1
+  实际不生效，本处已改正），并 `ChangeEnemyAlly(Myself,NEUTRAL)` 保持中立。此外对每个营地 NPC
+  尝试在护符槽空闲时装上 `MINHP1.ITM`（`CreateItem` + `XEquipItem(...,SLOT_AMULET,EQUIP)`，只在世界
+  画面发动作；`SQCAIN` 等护符槽已被 `S!IMMUNE.ITM` 占用时不顶掉原装备）。
+  因而未安装 SadoEE 死灵法师组件（无 `M_SQNECR.lua`）时原版营地 NPC 也有通用保护；其 CRE 数据不改。
+  离线单测 `scripts/test_gsqc_lua.lua` 的营地保护断言通过（op101 的 Parameter2、op208、op367、
+  MINHP1 安装、护符槽占用、备份重入幂等）；沙箱安装并核对 CRE 字段与 M_GSQC 内容；未进游戏实测。
+
+- **游侠据点「食人魔攻城」误判失败修复与计时放宽（2026-12-31 `u013_20261231_ranger_stronghold_fix`）**：
+  原版 `AR1100.BCS` 的失败块只检查 `GlobalTimerExpired("OgronAssault")` + `OgronAttack=1` +
+  `NumDeadLT("rogron",6)`，不区分麦琳结束第一步后的 4 天初期待机与戴伦警告后的 3 天期限；
+  到期时若人在 AR1100（乌玛丘陵），`BALDUR.BCS` 刚把 `OgronAttack` 置 1、尚未等戴伦重置
+  计时，AR1100 就会把这次到期当成超时 → `OgronAttack=5` + `RangerProtector=6`，立刻清掉
+  小屋与日志（非游侠靠 cdtweaks 多重据点接到小屋也走同一脚本，同样受影响）。
+  做法（与 EE Fixpack 的 `CDDelonSpoke` 同思路，使用独立变量 `GSRngDelonSpoke`）：
+  - `AR1100.BCS` 失败块在 `NumDeadLT("rogron",6)` 后追加
+    `Global("GSRngDelonSpoke","GLOBAL",1)`（`DECOMPILE_AND_PATCH`，替换前后计数均校验为 1，
+    不符 `PATCH_WARN`）；
+  - `dlg/u013_ranger_stronghold.d`（`COMPILE EVALUATE_BUFFER`）：`DELON.DLG` 的 4 处
+    `SetGlobalTimer("OgronAssault","GLOBAL",THREE_DAYS)` 全部改为 `SEVEN_DAYS`，并在其后补
+    `SetGlobal("GSRngDelonSpoke","GLOBAL",1)`（都位于戴伦的食人魔警告对话内）；`MAIRYN.DLG`
+    的 `SetGlobalTimer("OgronAssault","GLOBAL",FOUR_DAYS)` 改为 `SEVEN_DAYS`。
+  对白 / 日志文本未改（仍写「三天」等）。文件缺失或已含 `GSRngDelonSpoke` / `SEVEN_DAYS` 时跳过并打印提示；
+  与 EE Fixpack 共存时两者条件同时存在，互不冲突。沙箱重装组件 12 通过并核对 `AR1100.BCS` 失败块、
+  `DELON.DLG`（4 处 `SEVEN_DAYS` + 4 处 `GSRngDelonSpoke`）、`MAIRYN.DLG`（1 处 `SEVEN_DAYS`）；
+  `ni validate` 两个 DLG roundtrip 一致；未进游戏实测。
+
 - **石肤消失兜底（2026-12-30 `u011_20261230_stoneskin_fallback`）**：
   `lua/M_GSSKN.lua`（复制到 `override/M_GSSKN.lua`，仅当 `m_gttwks.lua` 含 `GTSTNSKN`
   且 `m_gtsprt.lua` 含 `GT_Sprite_DisplayMessage` 时安装，即 cdtweaks #3430 存在）。

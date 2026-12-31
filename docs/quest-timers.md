@@ -62,3 +62,15 @@
   - `AR1700.BCS`：`IaHelterStepsTimer` = `FOURTEEN_DAYS`
   - `S!SIBELB.DLG`：`IaSLeatherTimer` 首次 = `FOURTEEN_DAYS`、宽限 = `SEVEN_DAYS`
   - `KPRUNN01.DLG`：`KeepImportant` = `SEVEN_DAYS`（未改）、`KeepImportant2/3` = `FOURTEEN_DAYS`
+
+## 5. 追记（u013_20261231）：游侠据点「食人魔攻城」
+
+| 来源 | 资源 | 计时器 | 原值 | 新值 | 到期后果 |
+|---|---|---|---:|---:|---|
+| 麦琳第一步任务奖励 | `MAIRYN.DLG` | `OgronAssault`（初期待机） | `FOUR_DAYS` / `28800`（4 天） | `SEVEN_DAYS` / `50400`（7 天） | 到期时 `BALDUR.BCS` 在户外生成戴伦并置 `OgronAttack=1`，由戴伦警告开启真正的截止期限 |
+| 戴伦食人魔警告 | `DELON.DLG` | `OgronAssault`（警告后期限，4 处） | `THREE_DAYS` / `21600`（3 天） | `SEVEN_DAYS` / `50400`（7 天） | 到点未在 AR1100 杀满 6 个 `rogron` → `OgronAttack=5`、`RangerProtector=6`，失去据点 |
+
+同时修复原版误判：`AR1100.BCS` 的失败块追加 `Global("GSRngDelonSpoke","GLOBAL",1)`，
+`DELON.DLG` 上述 4 处动作在改 `SEVEN_DAYS` 的同时写入该变量；只有戴伦真正说出警告后才允许判超时，
+避免 4 天计时在乌玛丘陵（AR1100）到期时被同 tick 误判为「超时失败」。对白 / 日志文本未改。
+实装位置：`u013_20261231_ranger_stronghold_fix` + `dlg/u013_ranger_stronghold.d`。

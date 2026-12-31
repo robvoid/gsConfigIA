@@ -564,7 +564,56 @@ end
 -- 对话入口检查（GSQCHRN.DLG 用；无空格、无 == ：EE/EET 编译器限制同 SadoEE） ------------
 function GSQC_Installed() return true end
 
--- 营地生成 NPC ---------------------------------------------------------------
+-- 营地生成 NPC / 保护 ---------------------------------------------------------
+-- 与 SadoEE M_SQNECR.lua 的 CAMP_PEOPLE 同款：免疫伤害/死亡/各种控制，HP 最低 1。
+-- EEex_GameObject_ApplyEffect 的 effectAmount 是 Parameter1、dwFlags 是 Parameter2；
+-- op101（免疫某 opcode）的目标 opcode 在 Parameter2，因此必须填 dwFlags。
+local GSQC_CAMP_IMMUNE_OPS = { 12, 13, 55, 134, 209, 216, 238, 211, 213, 3, 5, 24, 25, 38, 39, 40, 45, 74, 76, 78, 80,
+	109, 128, 157, 175, 185, 210, 217, 241 }
+local GSQC_CAMP_PEOPLE = { SQPRIEST = true, SQMERCH = true, SQCAIN = true, SQWITHER = true, SQNECRO = true, GSQCHRN = true }
+
+-- 属性被吸到 0 会致死（IGNOREDRAINDEATH，story mode 同款免疫），对应 opcode 367。
+-- 原版 MINHP1.ITM 也自带 op367 + op208 + 一揽子免疫，护符槽空闲时一并给它装上
+-- （护符槽被 S!IMMUNE 等占用时不顶掉原装备）。
+local function giveMinHp1(sp)
+	if not (sp.m_equipment and EEex_Action_ExecuteResponseStringOnAIBaseInstantly) then return end
+	local items = sp.m_equipment.m_items
+	if items:get(0) then
+		EEex_Sprite_SetLocalInt(sp, 'GSQCMHP', 1)
+		return
+	end
+	if e and worldScreen then
+		local ok, eng = pcall(function() return e:GetActiveEngine() end)
+		if not (ok and eng == worldScreen) then return end
+	end
+	EEex_Action_ExecuteResponseStringOnAIBaseInstantly('CreateItem("MINHP1",1,0,0)', sp)
+	EEex_Action_ExecuteResponseStringOnAIBaseInstantly('XEquipItem("MINHP1",Myself,SLOT_AMULET,EQUIP)', sp)
+	EEex_Sprite_SetLocalInt(sp, 'GSQCMHP', 1)
+end
+
+local function protectNpc(sp)
+	if not EEex_Sprite_GetLocalInt or not EEex_Sprite_SetLocalInt then return end
+	if EEex_Sprite_GetLocalInt(sp, 'GSQCPRO') ~= 1 then
+		EEex_Sprite_SetLocalInt(sp, 'GSQCPRO', 1)
+		EEex_Sprite_SetLocalInt(sp, 'SQIMMUNE', 1)
+		if EEex_GameObject_ApplyEffect then
+			local function apply(t)
+				t.sourceID, t.sourceTarget = sp.m_id, sp.m_id
+				EEex_GameObject_ApplyEffect(sp, t)
+			end
+			apply({ effectID = 208, durationType = 9, effectAmount = 1 })
+			apply({ effectID = 367, durationType = 9, dwFlags = 1 })
+			for _, op in ipairs(GSQC_CAMP_IMMUNE_OPS) do
+				apply({ effectID = 101, durationType = 9, dwFlags = op })
+			end
+		end
+		if EEex_Action_ExecuteResponseStringOnAIBaseInstantly then
+			EEex_Action_ExecuteResponseStringOnAIBaseInstantly('ChangeEnemyAlly(Myself,NEUTRAL)', sp)
+		end
+	end
+	if EEex_Sprite_GetLocalInt(sp, 'GSQCMHP') ~= 1 then giveMinHp1(sp) end
+end
+
 local function present(area)
 	local found = false
 	for _, list in ipairs({ 'm_lVertSort', 'm_lVertSortBack' }) do
@@ -572,10 +621,11 @@ local function present(area)
 			local o = EEex_GameObject_Get(id)
 			if o and o.m_objectType == 49 then
 				local sp = EEex_GameObject_CastUserType(o)
-				if string.upper(sp.m_scriptName:get()) == C.RES then found = true return true end
+				local name = string.upper(sp.m_scriptName:get())
+				if GSQC_CAMP_PEOPLE[name] then pcall(protectNpc, sp) end
+				if name == C.RES then found = true end
 			end
 		end)
-		if found then break end
 	end
 	return found
 end
