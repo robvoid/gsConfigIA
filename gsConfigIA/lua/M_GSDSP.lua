@@ -130,8 +130,11 @@ end
 local sourceNameCache = {}
 
 local function fetchStr(ref)
+	if type(ref) == "number" and ref < 0 then return "" end
 	local ok, s = pcall(Infinity_FetchString, ref)
-	if ok and type(s) == "string" then return s end
+	if ok and type(s) == "string" and not s:match("^[Ii][Nn][Vv][Aa][Ll][Ii][Dd]:") then
+		return s
+	end
 	return ""
 end
 

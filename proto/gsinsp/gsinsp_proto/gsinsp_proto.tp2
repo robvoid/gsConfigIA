@@ -1,0 +1,16 @@
+// gsInspectorProto —— gsConfigIA 属性/免疫多窗口查看器的隔离原型（独立 WeiDU 条目）
+// 不引用 gsConfigIA 的 marker / upgrade 组件，也不写 dialog.tlk（无 SAY / STRING_SET）。
+
+BACKUP ~_gsmods_external/gsinsp_proto_backup~
+AUTHOR ~robovoid~
+VERSION ~0.1.0-proto~
+
+LANGUAGE ~简体中文~ ~zh_CN~ ~gsinsp_proto/lang/zh_CN/setup.tra~
+LANGUAGE ~English~ ~en_US~ ~gsinsp_proto/lang/en_US/setup.tra~
+
+BEGIN ~gsInspectorProto~
+
+COPY ~%MOD_FOLDER%/lua/M_GSINSP.lua~   ~override/M_GSINSP.lua~
+COPY ~%MOD_FOLDER%/lua/M_GSINSPZH.lua~ ~override/M_GSINSPZH.lua~
+COPY ~%MOD_FOLDER%/lua/M_GSINSPEN.lua~ ~override/M_GSINSPEN.lua~
+COPY ~%MOD_FOLDER%/menu/GSINSP.menu~   ~override/GSINSP.menu~
