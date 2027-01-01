@@ -64,6 +64,7 @@ local function freshEnv()
 		hover = nil,
 		areaRes = "AR0300",
 		inWorld = true,
+		inspectorEnable = "1",
 		lastAllowDead = nil,
 	}
 
@@ -76,6 +77,7 @@ local function freshEnv()
 	_G.Infinity_GetINIString = function(sec, key, def)
 		if sec == "Language" and key == "Text" then return env.lang end
 		if sec == "gsInspector" and key == "InspectKey" then return "v" end
+		if sec == "gsInspector" and key == "Enable" then return env.inspectorEnable end
 		return def
 	end
 	_G.Infinity_FetchString = function(sr) return env.strrefs[sr] or "" end
@@ -298,7 +300,7 @@ check(GSINSP.T("win.close") == "Close", "en_US close label")
 env.lang = "fr_FR"
 check(GSINSP.T("win.close") == "Close", "unknown language falls back to English")
 env.lang = "zh_CN"
-check(GSINSP_LAYOUT and GSINSP_LAYOUT.w == 380 and GSINSP_LAYOUT.h == 520 and GSINSP_LAYOUT.slots == 8, "layout globals injected")
+check(GSINSP_LAYOUT and GSINSP_LAYOUT.w == 360 and GSINSP_LAYOUT.h == 440 and GSINSP_LAYOUT.slots == 8, "layout globals injected")
 
 -- Generated .menu structure checks
 local mf = assert(io.open(menuPath, "rb"))
@@ -312,11 +314,12 @@ for i = 1, 8 do
 	check(menuText:find('table "GSINSP_BUFF_ROWS_' .. i .. '"', 1, true) ~= nil, "buff list table slot " .. i)
 	check(menuText:find('bam lua "gsInspBuffBam(' .. i .. ', rowNumber)"', 1, true) ~= nil, "buff icon binding slot " .. i)
 	check(menuText:find('text lua "gsInspBuffText(' .. i .. ', rowNumber)"', 1, true) ~= nil, "buff text binding slot " .. i)
+	check(menuText:find('text lua "gsInspId(' .. i .. ')"', 1, true) ~= nil, "title id binding slot " .. i)
 end
-check(menuText:find("size 380 520", 1, true) ~= nil, "fixed size in menu")
+check(menuText:find("size 360 440", 1, true) ~= nil, "fixed size in menu")
 check(menuText:find("scrollbar 'GUISCRP'", 1, true) ~= nil, "scrollbar uses vanilla GUISCRP BAM")
-check(menuText:find("rowheight 32", 1, true) ~= nil, "buff list row height")
-check(menuText:find("area 12 168 340 340", 1, true) ~= nil, "body text area shrunk below buff list")
+check(menuText:find("rowheight 28", 1, true) ~= nil, "buff list row height")
+check(menuText:find("area 10 142 320 288", 1, true) ~= nil, "body text area shrunk below buff list")
 
 -- V key gating
 local actorA = env.makeActor(101, 9001)
@@ -331,13 +334,20 @@ check(env.countActive() == 0, "V ignored when nothing hovered")
 env.hover = { _isSprite = false, m_id = 555 }
 env.pressV()
 check(env.countActive() == 0, "V ignored when hovered object is not a sprite")
+env.hover = actorA
+env.inspectorEnable = "0"
+env.pressV()
+check(env.countActive() == 0, "V ignored when gsInspector Enable=0")
+env.inspectorEnable = "1"
 
 -- Open window A
 env.hover = actorA
 env.pressV()
 check(env.countActive() == 1 and env.stack[1] == "GSINSP1", "V opens GSINSP1 for hovered creature")
 check(gsInspTitle(1) == "Alpha Demon", "name trimmed from strref text")
+check(gsInspId(1) == "编号 101", "actor id shown on title row")
 local bodyA = gsInspBody(1)
+check(bodyA:find("编号", 1, true) == nil, "actor id removed from body basic line")
 check(bodyA:find("120/130", 1, true) ~= nil and bodyA:find("18/50", 1, true) ~= nil, "HP and exceptional STR formatted")
 check(bodyA:find("8/6/7/9/5", 1, true) ~= nil, "five saves formatted")
 local _, holdCount = bodyA:gsub("定身", "")
@@ -460,7 +470,7 @@ check(GSINSP.slots[1].x == x1 + 30 and GSINSP.slots[1].y == y1 - 20, "handle dra
 check(env.offsets["GSINSP1"].x == GSINSP.slots[1].x and env.offsets["GSINSP1"].y == GSINSP.slots[1].y, "Infinity_SetOffset applied on drag")
 motionX, motionY = -99999, 99999
 gsInspDrag(1)
-check(GSINSP.slots[1].x == 0 and GSINSP.slots[1].y == 800 - 520, "drag clamped to screen bounds")
+check(GSINSP.slots[1].x == 0 and GSINSP.slots[1].y == 800 - 440, "drag clamped to screen bounds")
 motionX, motionY = 0, 0
 
 -- Auto-close on target death (passes allowDead = false to engine helper)

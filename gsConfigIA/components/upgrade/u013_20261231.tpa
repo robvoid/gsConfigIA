@@ -41,6 +41,10 @@
 //    InfinityUI 的 rgUpdateSlots 与 EEex），运行时 NOP UpdateLuaStats 内的强制 lua_gc 全量
 //    回收、JIT 原生桥直刷并覆盖全局 rgUpdateSlots、非当前队友按实时内存内容指纹缓存；
 //    并在 INVENTORY.onOpen 加守卫计时钩子（标记 gs_u013_inv_onopen_bench，自检计数）。
+// 7) 减抗额外信息播报（u013_20261231_resist_report）：安装 override/M_GSRES.lua（需 EEex）。
+//    统一 Lua 监听（EEex 效果列表结算回调 + 精灵 11 项抗性快照），不改任何 SPL 资源；
+//    约定的 51 个降低抗性法术/技能生效后，在消息记录播报目标本次下降的抗性当前值
+//    （仅播报与玩家队伍相关的事件，只列下降项）。
 // ============================================================================
 
 DEFINE_ACTION_FUNCTION u013_20261231_gsqc_rebuild BEGIN
@@ -156,6 +160,19 @@ DEFINE_ACTION_FUNCTION u013_20261231_gsinsp BEGIN
 END
 
 
+DEFINE_ACTION_FUNCTION u013_20261231_resist_report BEGIN
+	ACTION_IF (FILE_EXISTS_IN_GAME ~EEex_Sprite.lua~) OR (FILE_EXISTS_IN_GAME ~M___EEex.lua~) BEGIN
+		COPY ~%mod_root%/lua/M_GSRES.lua~ ~override/M_GSRES.lua~
+		ACTION_IF FILE_EXISTS_IN_GAME ~M_GSRES.lua~ BEGIN
+			PRINT ~[gsConfigIA] u013_20261231/减抗播报：已安装 M_GSRES.lua（统一 Lua 监听，51 个减抗法术/技能，仅队伍相关）~
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u013_20261231/减抗播报：警告：安装后缺少 M_GSRES.lua，请检查 DEBUG 日志~
+		END
+	END ELSE BEGIN
+		PRINT ~[gsConfigIA] u013_20261231/减抗播报：未安装 EEex（找不到 EEex_Sprite.lua / M___EEex.lua），跳过~
+	END
+END
+
 DEFINE_ACTION_FUNCTION u013_20261231_inv_fastopen BEGIN
 	ACTION_IF NOT FILE_EXISTS_IN_GAME ~UI.MENU~ THEN BEGIN
 		PRINT ~[gsConfigIA] u013_20261231/物品栏提速：找不到 UI.MENU，跳过~
@@ -196,5 +213,6 @@ DEFINE_ACTION_FUNCTION u013_20261231 BEGIN
 	LAF u013_20261231_ranger_stronghold_fix END
 	LAF u013_20261231_damage_float END
 	LAF u013_20261231_gsinsp END
+	LAF u013_20261231_resist_report END
 	LAF u013_20261231_inv_fastopen END
 END

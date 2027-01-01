@@ -3,6 +3,9 @@
 -- 免疫/附魔展示思路参考 BG2RadarOverlay（MIT, Copyright (c) 2022 Aleksandra Lukianchenko），Lua 实现为独立重写。
 -- 交互：鼠标指向活着的生物按一下 V（默认）-> 弹出一个独立窗口，可拖动、点按钮关闭、最多开 8 个。
 -- 自动关闭：窗口绑定的生物死亡 / 离开当前区域时自动关闭；读档 / 回主菜单时全部清理。
+-- Baldur.lua 配置（[gsInspector] 节，改完重启游戏生效）：
+--   SetPrivateProfileString('gsInspector','InspectKey','x')  开窗快捷键（默认 'v'）
+--   SetPrivateProfileString('gsInspector','Enable','0')      关闭查看器（默认 1）
 
 if EEex_Active == false then return end
 
@@ -29,12 +32,12 @@ M._listenersAdded = M._listenersAdded or false
 
 local function winW()
 	local l = rawget(_G, "GSINSP_LAYOUT")
-	return (type(l) == "table" and tonumber(l.w)) or 380
+	return (type(l) == "table" and tonumber(l.w)) or 360
 end
 
 local function winH()
 	local l = rawget(_G, "GSINSP_LAYOUT")
-	return (type(l) == "table" and tonumber(l.h)) or 520
+	return (type(l) == "table" and tonumber(l.h)) or 440
 end
 
 local function maxSlots()
@@ -886,7 +889,7 @@ local function buildBody(actorId)
 	local xpValue = gnum(base, "m_xpValue", gnum(ds, "m_nXPValue", 0))
 
 	lines[#lines + 1] = T("sec.basic")
-	lines[#lines + 1] = T("lbl.id") .. " " .. tostring(actorId) .. "    " .. T("lbl.level") .. " " .. lvText
+	lines[#lines + 1] = T("lbl.level") .. " " .. lvText
 		.. "    " .. T("lbl.xp") .. " " .. tostring(xpValue)
 	lines[#lines + 1] = labelValue(T("lbl.class"), classText)
 	lines[#lines + 1] = labelValue(T("lbl.race"), raceDisplayName(sprite)) .. "    "
@@ -1083,6 +1086,24 @@ local function getKeyCode()
 	return 118
 end
 
+local function isEnabled()
+	if type(Infinity_GetINIValue) == "function" then
+		local ok, v = pcall(Infinity_GetINIValue, "gsInspector", "Enable", 1)
+		if ok and v ~= nil then
+			local n = tonumber(v)
+			if n ~= nil then return n ~= 0 end
+		end
+	end
+	if type(Infinity_GetINIString) == "function" then
+		local ok, v = pcall(Infinity_GetINIString, "gsInspector", "Enable", "1")
+		if ok and type(v) == "string" and v ~= "" then
+			local n = tonumber(v)
+			if n ~= nil then return n ~= 0 end
+		end
+	end
+	return true
+end
+
 local function inWorldScreen()
 	local ok, res = pcall(function()
 		return worldScreen ~= nil and e ~= nil and worldScreen == e:GetActiveEngine()
@@ -1158,6 +1179,7 @@ M.buildBody = buildBody
 
 function M.onKeyPressed(key, bRepeat)
 	if bRepeat then return false end
+	if not isEnabled() then return false end
 	if key ~= getKeyCode() then return false end
 	if not inWorldScreen() then return false end
 	if type(EEex_GameObject_GetUnderCursor) ~= "function" then return false end
@@ -1216,6 +1238,12 @@ M.tickSlot = M.tickSlot
 function gsInspTitle(i)
 	local s = M.slots[i]
 	return (s and s.title) or ""
+end
+
+function gsInspId(i)
+	local s = M.slots[i]
+	if not s or not s.active or not s.actorId then return "" end
+	return T("lbl.id") .. " " .. tostring(s.actorId)
 end
 
 function gsInspBody(i)

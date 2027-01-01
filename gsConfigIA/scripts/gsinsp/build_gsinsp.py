@@ -30,17 +30,17 @@ LANG_MAP = {
 }
 
 SLOTS = 8
-WIN_W = 380
-WIN_H = 520
+WIN_W = 360
+WIN_H = 440
 
 # Buff list block (B2): fixed 3-row window under the title, body text shrinks to fit.
-BUFF_HEADER_Y = 46
-BUFF_LIST_Y = 64
-BUFF_ROW_H = 32
+BUFF_HEADER_Y = 36
+BUFF_LIST_Y = 52
+BUFF_ROW_H = 28
 BUFF_ROWS = 3
 BUFF_LIST_H = BUFF_ROW_H * BUFF_ROWS
-BODY_Y = BUFF_LIST_Y + BUFF_LIST_H + 8
-BODY_H = WIN_H - BODY_Y - 12
+BODY_Y = BUFF_LIST_Y + BUFF_LIST_H + 6
+BODY_H = WIN_H - BODY_Y - 10
 
 ENTRY_RE = re.compile(r"@(\d+)\s*=\s*~(.*?)~", re.S)
 SPEC_RE = re.compile(r"%(?:%|[-+ 0]*\d*(?:\.\d+)?[sd])")
@@ -201,34 +201,45 @@ menu
 	label
 	{
 		area 0 0 @W@ @H@
-		fill 214 196 158 242
+		fill 214 196 158 128
 	}
 
 	label
 	{
-		area 0 0 @W@ 42
-		fill 160 132 88 255
+		area 0 0 @W@ 34
+		fill 160 132 88 128
 	}
 
 	label
 	{
-		area 0 42 @W@ 2
-		fill 90 70 40 220
+		area 0 34 @W@ 2
+		fill 90 70 40 128
 	}
 
 	label
 	{
-		area 12 6 292 30
+		area 10 3 220 28
 		text lua "gsInspTitle(@SLOT@)"
 		text style "label_parchment"
+		text point 11
 		text align left center
 	}
 
 	label
 	{
-		area 12 @BUFF_HEADER_Y@ 340 16
+		area 232 3 64 28
+		text lua "gsInspId(@SLOT@)"
+		text style "label_parchment"
+		text point 10
+		text align right center
+	}
+
+	label
+	{
+		area 10 @BUFF_HEADER_Y@ 320 14
 		text lua "gsInspBuffHeader(@SLOT@)"
 		text style "label_parchment"
+		text point 10
 		text align left center
 	}
 
@@ -239,7 +250,7 @@ menu
 			width 12
 			label
 			{
-				area 0 0 32 32
+				area 0 0 28 28
 				bam lua "gsInspBuffBam(@SLOT@, rowNumber)"
 				sequence lua "gsInspBuffSeq(@SLOT@, rowNumber)"
 				scaleToClip
@@ -250,8 +261,9 @@ menu
 			width 88
 			label
 			{
-				area 0 0 280 30
+				area 0 0 280 26
 				text lua "gsInspBuffText(@SLOT@, rowNumber)"
+				text point 10
 				text align left center
 				text useFontZoom 0
 			}
@@ -260,7 +272,7 @@ menu
 		enabled "gsInspBuffEnabled(@SLOT@)"
 		table "GSINSP_BUFF_ROWS_@SLOT@"
 		var "GSINSP_BUFF_SEL_@SLOT@"
-		area 12 @BUFF_LIST_Y@ 340 @BUFF_LIST_H@
+		area 10 @BUFF_LIST_Y@ 320 @BUFF_LIST_H@
 		scrollbar 'GUISCRP'
 		scrollbar clunkyScroll @BUFF_ROW_H@
 		rowheight @BUFF_ROW_H@
@@ -269,24 +281,26 @@ menu
 
 	text
 	{
-		area 12 @BODY_Y@ 340 @BODY_H@
+		area 10 @BODY_Y@ 320 @BODY_H@
 		text lua "gsInspBody(@SLOT@)"
 		text style "normal_parchment"
+		text point 11
 		text align left top
 		scrollbar 'GUISCRP'
 	}
 
 	handle
 	{
-		area 0 0 312 42
+		area 0 0 302 34
 		actionDrag "gsInspDrag(@SLOT@)"
 	}
 
 	button
 	{
-		area 316 6 56 30
+		area 302 4 48 26
 		text lua "gsInspCloseLabel()"
 		text style "label_parchment"
+		text point 10
 		text align center center
 		action "gsInspClose(@SLOT@)"
 	}

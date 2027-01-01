@@ -11,7 +11,7 @@ BG2RadarOverlay（MIT, Copyright (c) 2022 Aleksandra Lukianchenko），Lua 实�
   - 鼠标下没有生物 / 不是生物：不响应。
   - 该生物窗口已开着：不重复开，只把已有窗口提到最前。
 - 每个窗口可拖动标题栏移动（`handle` + `actionDrag` 读 `motionX/motionY`，出屏自动夹取），
-  点右上角「关闭」按钮关闭。
+  点右上角「关闭」按钮关闭。窗口底色 / 标题条 / 分隔线统一用 alpha 128 的半透明 `fill`（约 50% 透出战场）。
 - 最多同时开 **8** 个窗口（`GSINSP1`..`GSINSP8` 槽位池）；开满后再按 V 在屏幕提示一句上限提示（1.5 秒冷却）。
 - 数据每 **0.5 秒**节流刷新一次（法术名带缓存，不重复读 SPL 资源）。
 - **目标死亡或离开当前区域时自动关闭**（死亡走 `EEex_GameObject_IsSpriteID(id, false)`，离场比对当前区域 resref）。
@@ -21,7 +21,8 @@ BG2RadarOverlay（MIT, Copyright (c) 2022 Aleksandra Lukianchenko），Lua 实�
   `GameState_AddInitializedListener` 里再统一清扫菜单栈并清空 `orphanedMenus`。F5 重载 UI 后自动重载菜单并恢复仍开着的窗口。
 - 不按 V、无窗口打开时**没有任何每帧回调开销**（窗口 tick 挂在各自菜单的 `enabled` label 上，关闭菜单即不再执行）。
 - 可选改键：游戏 `Baldur.lua` 写 `SetPrivateProfileString('gsInspector','InspectKey','x')`
-  （键名为 `EEex_Key_GetFromName` 识别的名字，默认 `"v"`），重新进存档生效。
+  （键名为 `EEex_Key_GetFromName` 识别的名字，默认 `"v"`），重新进存档生效；
+  `SetPrivateProfileString('gsInspector','Enable','0')` 可关闭查看器（默认 1）。
 
 ## 显示内容
 
@@ -39,8 +40,8 @@ BG2RadarOverlay（MIT, Copyright (c) 2022 Aleksandra Lukianchenko），Lua 实�
 - **武器熟练**：`ds` 的 27 个 `m_nProficiency*` 与 `m_nExtraProficiency2..20`，非零值列出。
 - **Opcode 名称**：`scripts/gsinsp/lang/opcodes.tsv` 收录 354 个（BG2EE 350 个非空 + EEex #400–403），
   英文来自 IESDP `opcodes/bgee` 标题清洗，175 个常见项有中文，其余中文回退英文。
-- **基础信息**：名称、编号、等级（按职业槽映射后的等级串，如双职业 `7/12`，忽略 `level3` 填充值）、
-  击杀经验（`m_baseStats.m_xpValue`）。
+- **基础信息**：等级（按职业槽映射后的等级串，如双职业 `7/12`，忽略 `level3` 填充值）、
+  击杀经验（`m_baseStats.m_xpValue`）；对象编号（`m_id`）显示在标题栏右侧，与名称、关闭按钮同排。
 - **职业与 Kit**：单职业显示 Kit 名（`KITLIST.2DA` 按 `KITIDS` 匹配 `m_nKit`，取 `MIXED`/`LOWER` 的 strref）；
   无 Kit 时读 `ds` 的职业名覆盖 strref 或内置 11 个基础职业文案；非玩家职业回退 `CLASS.IDS` 符号。
   兼职（`CLASS` 为 7/8/9/10/13/14/15/16/17/18）按内部职业槽顺序拆成组件职业名拼接，Kit 只替换其所属基础职业
