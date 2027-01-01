@@ -37,6 +37,10 @@
 // 第 1–2 项只在已安装 u011 烤鱼宗师（GSQCHRN.CRE）且存在 S!sgamb2.CRE 时执行；
 // 第 3 项只要求存在 AR1100.BCS / DELON.DLG / MAIRYN.DLG，其余情况跳过。
 // 第 5 项只要求已装 EEex，其余情况跳过。
+// 6) 物品栏打开三层提速（u013_20261231_inv_fastopen）：安装 override/M_GSINV.lua（需已装
+//    InfinityUI 的 rgUpdateSlots 与 EEex），运行时 NOP UpdateLuaStats 内的强制 lua_gc 全量
+//    回收、JIT 原生桥直刷并覆盖全局 rgUpdateSlots、非当前队友按实时内存内容指纹缓存；
+//    并在 INVENTORY.onOpen 加守卫计时钩子（标记 gs_u013_inv_onopen_bench，自检计数）。
 // ============================================================================
 
 DEFINE_ACTION_FUNCTION u013_20261231_gsqc_rebuild BEGIN
@@ -151,9 +155,46 @@ DEFINE_ACTION_FUNCTION u013_20261231_gsinsp BEGIN
 	END
 END
 
+
+DEFINE_ACTION_FUNCTION u013_20261231_inv_fastopen BEGIN
+	ACTION_IF NOT FILE_EXISTS_IN_GAME ~UI.MENU~ THEN BEGIN
+		PRINT ~[gsConfigIA] u013_20261231/物品栏提速：找不到 UI.MENU，跳过~
+	END ELSE
+	ACTION_IF NOT FILE_CONTAINS_EVALUATED (~UI.MENU~ ~function rgUpdateSlots~) THEN BEGIN
+		PRINT ~[gsConfigIA] u013_20261231/物品栏提速：UI.MENU 不含 InfinityUI 的 rgUpdateSlots（未装 InfinityUI？），跳过~
+	END ELSE
+	ACTION_IF (NOT FILE_EXISTS_IN_GAME ~EEex_Sprite.lua~) AND (NOT FILE_EXISTS_IN_GAME ~M___EEex.lua~) THEN BEGIN
+		PRINT ~[gsConfigIA] u013_20261231/物品栏提速：未安装 EEex（找不到 EEex_Sprite.lua / M___EEex.lua），跳过~
+	END ELSE BEGIN
+		COPY ~%mod_root%/lua/M_GSINV.lua~ ~override/M_GSINV.lua~
+
+		ACTION_IF FILE_CONTAINS_EVALUATED (~UI.MENU~ ~gs_u013_inv_onopen_bench~) BEGIN
+			PRINT ~[gsConfigIA] u013_20261231/物品栏提速：UI.MENU 已含 onOpen 计时钩子标记，跳过 UI.MENU 修改~
+		END ELSE BEGIN
+			COPY_EXISTING ~UI.MENU~ ~override~
+				REPLACE_TEXTUALLY EXACT_MATCH "		Infinity_ActivateInventory()" "		if gsInvBenchEnter then gsInvBenchEnter() end; Infinity_ActivateInventory() -- gs_u013_inv_onopen_bench"
+				REPLACE_TEXTUALLY EXACT_MATCH "		rgClassString = rgGetInvPaperdollSeq()" "		rgClassString = rgGetInvPaperdollSeq(); if gsInvBenchExit then gsInvBenchExit() end -- gs_u013_inv_onopen_bench"
+				COUNT_REGEXP_INSTANCES ~gs_u013_inv_onopen_bench~ gs_u013_bench_mark
+				COUNT_REGEXP_INSTANCES ~gsInvBenchEnter then~ gs_u013_bench_enter
+				COUNT_REGEXP_INSTANCES ~gsInvBenchExit then~ gs_u013_bench_exit
+				PATCH_IF (gs_u013_bench_mark != 2) OR (gs_u013_bench_enter != 1) OR (gs_u013_bench_exit != 1) BEGIN
+					PATCH_WARN ~[gsConfigIA] u013_20261231/物品栏提速：UI.MENU onOpen 计时钩子计数 mark=%gs_u013_bench_mark%（预期 2） enter=%gs_u013_bench_enter%（预期 1） exit=%gs_u013_bench_exit%（预期 1）~
+				END
+			BUT_ONLY_IF_IT_CHANGES
+		END
+
+		ACTION_IF FILE_EXISTS_IN_GAME ~M_GSINV.lua~ AND FILE_CONTAINS_EVALUATED (~M_GSINV.lua~ ~GsInvContentCache~) BEGIN
+			PRINT ~[gsConfigIA] u013_20261231/物品栏提速：已安装 M_GSINV.lua（三层提速+内容指纹缓存+计时），Baldur.lua [Game Options] GsInvFastOpen / GsInvNoFullGC / GsInvContentCache 可调~
+		END ELSE BEGIN
+			PRINT ~[gsConfigIA] u013_20261231/物品栏提速：警告：安装后 M_GSINV.lua 缺失或内容不完整，请检查 DEBUG 日志~
+		END
+	END
+END
+
 DEFINE_ACTION_FUNCTION u013_20261231 BEGIN
 	LAF u013_20261231_gsqc_rebuild END
 	LAF u013_20261231_ranger_stronghold_fix END
 	LAF u013_20261231_damage_float END
 	LAF u013_20261231_gsinsp END
+	LAF u013_20261231_inv_fastopen END
 END

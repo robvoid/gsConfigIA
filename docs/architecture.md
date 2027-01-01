@@ -778,6 +778,21 @@ Fighter/Cleric(14)、Fighter/Mage/Cleric(15)；保留 Cleric/Thief(9)、Cleric/R
   `lang/opcodes.tsv`、`lang/{schinese,english}/ui.tra`），生成产物已提交；
   `build_gsinsp.py --check` 通过，Lua 5.2 / LuaJIT 双运行时单测 141 passed；详见 `docs/gsinspector.md`。
 
+- **InfinityUI 物品栏打开三层提速（2026-12-31 `u013_20261231_inv_fastopen`）**：
+  复制 `lua/M_GSINV.lua` → `override/M_GSINV.lua`（需 `UI.MENU` 含 `rgUpdateSlots` 且已装 EEex），
+  并在 `INVENTORY.onOpen` 插入两行守卫计时调用（标记 `gs_u013_inv_onopen_bench` 计数 2，
+  不改 `rgUpdateSlots` 原文与 u008 `if true` 语义）。运行时（`AfterMainFileLoaded` 回调内）：
+  1) NOP `CGameSprite::UpdateLuaStats` 内唯一一处 `call lua_gc(LUA_GCCOLLECT)`（签名校验+唯一性，
+     运行期可恢复原字节，增量 GC 保留）；
+  2) JIT 原生桥直接按 `CGameSprite*` 调 `UpdateLuaStats` 覆盖全局 `rgUpdateSlots`：按头像顺序
+     `0..numChars-1` 各刷、当前选中角色必刷、直接同步 `CScreenInventory+0x48`/`+0x684` 和 Lua 全局表，
+     不再点 6 次头像（原版一次 `onOpen` 28 次 `UpdateLuaStats`+28 次全量 GC+7 次 `updateAttrTable` 编译）；
+  3) 非当前队友按实时内存内容指纹（HP `+0x57C`、`m_portraitIcons` 图标 icon/frame/bam、39 槽 `CItem*`
+     及物品 `pRes`/resref/`useCount`/`wear`/`flags`）元组逐项比较做 TTL 缓存，读档销毁/初始化清缓存。
+  INI `[Game Options]` `GsInvFastOpen` / `GsInvNoFullGC` / `GsInvContentCache`（默认 1）分层开关；
+  控制台 `GSINV.setMode('off'/'fast')` 实时 A/B，`GSINV.report()` 看分阶段中位数与倍率；任何校验或
+  运行失败回退原版 `rgUpdateSlots`。详见 [ui-mods.md](ui-mods.md) §2.8。
+
 - **石肤消失兜底（2026-12-30 `u011_20261230_stoneskin_fallback`）**：
   `lua/M_GSSKN.lua`（复制到 `override/M_GSSKN.lua`，仅当 `m_gttwks.lua` 含 `GTSTNSKN`
   且 `m_gtsprt.lua` 含 `GT_Sprite_DisplayMessage` 时安装，即 cdtweaks #3430 存在）。

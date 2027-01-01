@@ -10,6 +10,8 @@
 - 修复游侠据点「食人魔攻城」在计时到期时误判失败、直接失去据点的问题：戴伦的警告还没有说出前不再判定超时失败；麦琳的 4 天初期待机与戴伦警告后的 3 天时限都放宽为 7 天。
 - 新增伤害飘字（需已安装 gsCombatStats）：我方队员及其召唤物对敌方造成伤害时，在目标头顶飘出本次伤害数字；颜色与信息记录里的伤害类型颜色一致，字号与飘动距离随伤害大小变化（默认 12pt 起、伤害每翻倍 +1pt、上限 19pt，约 120 点伤害封顶；飘距 36px 起、按伤害平方根增加、上限 130px），约 0.9 秒内向上飘出并淡出；同时出现的数字带左右错开与随机水平偏移，减少重叠；暴击数字后带「!」。每条伤害效果各自飘一个数字（物理 + 元素附魔各显其色）；负数伤害显示带负号的数字，0 伤害不显示。对队员 / 队员召唤物的实际治疗也会在目标头顶飘出绿色数字（字号随治疗量变化；再生类周期回复先不显示）。可在 `Baldur.lua` 的 `[gsCombatStats]` 节调整 `FloatDamage` / `FloatBasePoint` / `FloatPointPerDoubling` / `FloatMaxPoint` / `FloatLifetimeMs` / `FloatBaseRise` / `FloatRisePerSqrt` / `FloatMaxRise` / `FloatHeadExtra` 等参数。
 - 新增属性查看器（需 EEex）：鼠标指向活着的生物按 V 弹出独立窗口，显示基础信息、Buff 列表（图标 + 名称 + 剩余时间）、战斗属性、抗性 / 防护 / opcode 与法术免疫、武器熟练度等；最多同时 8 个窗口、可拖动、目标死亡 / 离场 / 读档自动关闭；`Baldur.lua` `[gsInspector]` `InspectKey` 可改键（默认 `v`）。
+- InfinityUI 物品栏打开提速（需已安装 InfinityUI 与 EEex）：去掉角色数据刷新函数末尾每次强制全量 Lua 垃圾回收（运行期 NOP，不改游戏 exe，引擎自动增量回收照常工作），改为直接调用引擎原生角色数据刷新函数，并对内容未变的非当前队友跳过重复重建（按实时内存里的物品、HP、状态图标逐项比对，不是按队员名单缓存）；保留 u008 的安全性，拿取、换装、转交、识别物品后打开会立即刷新，不出现幽灵图标或点不中。可在 `Baldur.lua` 的 `[Game Options]` 中分别调 `GsInvFastOpen` / `GsInvNoFullGC` / `GsInvContentCache`（默认均 1，设 0 关闭对应层）。
+- 物品栏计时与实时对比工具：`INVENTORY.onOpen` 内置无行为改动的守卫计时钩子，游戏内 EEex 控制台输入 `GSINV.setMode('off')` 恢复原版刷新与原全量 GC、`GSINV.setMode('fast')` 开启三层提速、`GSINV.phase('名字')` 给计时打阶段标签、`GSINV.report()` 打印 `onOpen` 与 `rgUpdateSlots` 的耗时中位数/均值与倍率；`Baldur.lua` `[Game Options]` 加 `GsInvFastDebug=1` 可每次打开打印耗时日志。
 
 ## u012_20261230（2026-12-30）
 

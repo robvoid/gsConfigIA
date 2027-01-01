@@ -8,7 +8,7 @@
 | mod | 修改概要 | 来源单元 | 详情 |
 |---|---|---|---|
 | **Bubb's Spell Menu Extended（BSME）** | 法术格 F1–F11 快捷键与游戏内绑定、快捷键标签点击修复、文本宽度计算缓存、选项齿轮按钮定位、法术列表按队员缓存 | `u003_20261222`、`u004_20261223`、`u005_20261223` | 本文件 §1 |
-| **InfinityUI** | 雷达 / PC 效果组件每帧回调节流（每 5 帧一次）；角色脚本页「高级人工智能」完成按钮修复；「高级人工智能」脚本映射修复（partyai.2da）；物品描述窗 `descPicture` 空值保护；物品栏加速缓存命中修正（去掉战斗日志行数门槛）；物品栏每帧优化（ITM 元数据缓存 / 纸娃娃快路径 / 灰显 strRef 集合 / 负重直读）；物品栏缓存安全化（每次打开重建全队 `characters[]`）；消息记录按人员筛选（全部 / 队员 / 其它） | `u003_20261222`、`u005_20261223`、`u006_20261224`、`u007_20261225`、`u008_20261227`、`u010_20261228` | [stutter-troubleshooting.md](stutter-troubleshooting.md) §7、本文件 §2 |
+| **InfinityUI** | 雷达 / PC 效果组件每帧回调节流（每 5 帧一次）；角色脚本页「高级人工智能」完成按钮修复；「高级人工智能」脚本映射修复（partyai.2da）；物品描述窗 `descPicture` 空值保护；物品栏加速缓存命中修正（去掉战斗日志行数门槛）；物品栏每帧优化（ITM 元数据缓存 / 纸娃娃快路径 / 灰显 strRef 集合 / 负重直读）；物品栏缓存安全化（每次打开重建全队 `characters[]`）；消息记录按人员筛选（全部 / 队员 / 其它）；物品栏打开三层提速（去强制全量 GC + 原生直刷桥 + 内容指纹缓存）与 `onOpen` 计时钩子 | `u003_20261222`、`u005_20261223`、`u006_20261224`、`u007_20261225`、`u008_20261227`、`u010_20261228`、`u013_20261231` | [stutter-troubleshooting.md](stutter-troubleshooting.md) §7、本文件 §2 |
 | **原版 UI / InfinityUI（毁灭魔剑）** | 装备毁灭魔剑期间锁定角色记录页的升级 / 转职按钮（`GSBBOICO` 状态图标检测；与 EE Fixpack 的 `m_cdprof.lua` 兼容） | `u011_20261230` | 本文件 §3 |
 
 ---
@@ -156,6 +156,92 @@
 - **自检**：`UI.MENU` 已含 `gsLogView` 时跳过（幂等）；替换后计数 `text=4 / table=3 / tick=1 / area=1+1+1`，不符 `PATCH_WARN`；`M_GSLOG.lua` 复制后确认含 `gsLogFilterTick`；未装 InfinityUI 或找不到 `UI.MENU` 时打印并跳过。
 - **验证**：`scripts/test_gslog.lua` 在 Lua 5.2.4 与 LuaJIT 2.1 下输出一致（58 checks / 0 failure）：13 个按钮注入与两行布局、二级行仅选队员可见、`[]` 选中态、人员 + 四类二级 AND 过滤、法术名不误判（法术无效结界 / 伤害术）、效果移除两种播报格式命中且不误收普通带「移除了」字样消息、切队员保留 / 切全部或其它重置 / 离队回退、窄解锁框折行（两行一级 + 二级，列表 `y=132 / h=66`）；WeiDU 沙箱（真实 `UI.MENU`）组件安装成功、无 `PATCH_WARN`，卸载后恢复原样；**未进游戏实测**（按钮注入与真实消息文本匹配效果待实机确认）。
 - **注意**：名字与分类都靠文字匹配：单字名/常见名可能误命中；同名生物无法区分；召唤物按自身名字归类为「其它」；无名字的通用消息归「其它」；二级分类依赖引擎/播报措辞，未知的新提示行只在二级「全部」显示；被引擎反馈选项关掉的消息本来就不在 `combatLog` 里。
+
+### 2.8 物品栏打开三层提速（`u013_20261231_inv_fastopen`）
+
+- **目标**：在不回到 u007 名单签名旧缓存（§2.4 已导致幽灵图标/错配/点不中的“幻影”物品）、也不改变 u008 正确性语义的前提下，把打开物品栏那一瞬间（`INVENTORY.onOpen`）的同步耗时压下来，争取 50 倍以上提升。
+
+- **安装/重跑说明**：本功能并入 `u013_20261231`（子函数 `u013_20261231_inv_fastopen`），不新增 tp2 组件；新机器随 u013 一次装齐。若本机开发环境此前已装过旧版 u013（已有 `upgrade.u013_20261231.mrk` 和 WeiDU 组件记录），用 `--force-install-list 12`（u013 对应 0 基编号 12）让 WeiDU 先卸载组件 13 再重装，即可删掉旧 u013 marker 并把新子函数跑上；仅手动覆盖 mod 源码而不触发 WeiDU 时，旧 marker 会让外层 `gs_apply_unit` 跳过 u013。
+
+#### 历史教训复盘（为什么不再用名单签名缓存）
+
+- u007 把 `INVENTORY.onOpen` 缓存命中改成只看 `rgCharNames ~= rgCharInvNames` 并去掉 `#combatLog < 7` 门槛：`characters[]` 是引擎按 `m_id` 同步的快照，名单不变但读档、拿取、换装、转交、买卖、鉴定后就命中旧快照，出现图标与实物错配、点不中的 UI 假象（非存档损坏）。u008 把缓存门硬改成 `if true then` 每次重建，安全但把卡顿拉了回来。
+- 本单元**完全不改 `UI.MENU` 里 `rgUpdateSlots` 的函数文本和 `onOpen` 的 `if true` 重建语义**，而是从运行期包装全局 `rgUpdateSlots`（兼容 `RgInvPartyFastLoad` 0 和 1 两个分支），并把“要不要跳过某个人的刷新”建立在**引擎实时内存内容指纹逐项相等**上，而不是队员名字。
+
+#### 二进制根因（BG2EE 2.7.3.0 `Baldur.exe` 反汇编核实，VA 按首选基址 `0x140000000`）
+
+- `CGameSprite::UpdateLuaStats`（`0x14037F2E0`）：
+  - 静态统计含 94 次 `FetchDialogString`、83 次 `CString::Format`、41 次 `lua_createtable`、50 次 `lua_settable`、81 次 `lua_setfield`，并调 1 次 `UpdateLuaEquipment`（76 槽循环 + `CItem::PushToLua`）与 1 次 `UpdateLuaSpells`（法术建表含描述/图标/名字）。
+  - 它按 `[sprite+0x48]` 的 `m_id` 写入全局 `characters[m_id]`，**不读也不写全局 `id`**，因此可以直接对任意 `CGameSprite*` 调用，不需要靠点头像选人。
+  - 函数末尾 `UpdateLuaStats+0x673B`（`0x140385A1B`）是唯一一处 `call lua_gc`（字节 `E8 90 0F D5 FF` → `lua_gc` `0x1400D69B0`，`edx=2` 即 `LUA_GCCOLLECT`、`r8d=0`）——**每次刷新都强制全量 GC 一次**，是最大单凶。
+- `Infinity_OnPortraitLClick`（`0x1403CACB0`）：一次调用内部就调 **3 次** `UpdateLuaStats`（当前引擎 `OnPortraitLClick` 一次、随后自身一次、设 `CScreenInventory+0x48` 后再一次），外加 `luaL_loadstring("updateAttrTable()")` + `lua_pcallk` 现场编译执行一次。
+- 原版 `rgUpdateSlots()`（`UI.MENU:10205`）循环 0..5 每槽 `Infinity_OnPortraitLClick(i)` + `Infinity_UpdateLuaStats()`，收尾再点回一次选中人，连同 `Infinity_ActivateInventory()` 里的刷新，一次 `onOpen` 合计 **28 次 `UpdateLuaStats`、28 次全量 GC、7 次 `updateAttrTable()` 现场编译执行**。且原 `rgUpdateSlots` 对人不满 6 个的队伍也会往 `charTable` 无条件塞满 6 项（`table.insert` 在 `numChars > i` 判断外面）。
+- `updateAttrTable()` 读的全局 `currentID` 在 `UI.MENU` 里只在 `1140` 行赋初值、从不随切人更新，其产出的 `listItems` / `attributeItems` 等变量在 `INVENTORY` 菜单里零引用，对打开物品栏纯属浪费。
+
+#### 三层提速机制（`override/M_GSINV.lua`，u013 复制安装）
+
+- **第 1 层：NOP 强制全量 GC（`GsInvNoFullGC`，默认 1）**
+  - 运行期解析 `CGameSprite::UpdateLuaStats` 地址后扫描 `0..0x6800` 找 `call lua_gc`：优先用 `EEex_TryLabel("lua_gc"/"Hardcoded_lua_gc")` 且目标匹配 16 字节 prologue（`48 89 5C 24 08 ...`）要求调用点**唯一为 1**；标签缺失时兜底要求调用点前有 `45 33 C0 41 8D 50 02`（`xor r8d,r8d; lea edx,[r8+2]`）且目标 prologue 匹配，同样要求唯一为 1。
+  - 写入前保存原 5 字节 `E8 <rel32>`，在 `EEex_DisableCodeProtection()` / `EEex_EnableCodeProtection()` 配对保护下写 5 个 `0x90` 并回读校验。引擎自动增量 GC 照常运行，不牺牲内存安全；连带让打开期间 `TimerAsynchronousUpdate` 等其它刷新路径也免掉强制全量 GC。只改运行期内存，不改磁盘 `Baldur.exe`，关游戏即失效。
+- **第 2 层：JIT 原生刷新桥替代 `rgUpdateSlots`（`GsInvFastOpen`，默认 1）**
+  - 地址解析不盲信固定 VA：先用一小段 JIT C 函数调 `lua_tocfunction(L,1)` 拿到全局 `Infinity_UpdateLuaStats` 的真实 C 地址（兼容 ASLR），再扫它前 `0x120` 字节里的 `E8` 调用，匹配 `UpdateLuaStats` 32 字节 prologue 且唯一（解析失败才尝试固定候选 VA `0x14037F2E0` 并同样过签名）。JIT 字符串里的 64 位地址用 `string.format("%.0f", addr)` 格式化，避免 `%d` 截断。
+  - 原生桥 `gsInvUpdateStatsNative(spritePtr)`（Lua C 函数）：`sub rsp, 40`（入口 `rsp≡8 mod 16` → `call` 前 `rsp≡0`，留足 32 字节 shadow space），调 `lua_tonumberx` 取参数 1 → `cvttsd2si rax, xmm0` → `rcx=rax` 直接 `call UpdateLuaStats` → `xor eax,eax` 返回 0 个值。只碰易失寄存器，Lua 栈不动；字节编码与入口栈对齐已在 RWX 内存沙盒实跑验证。
+  - 替代 `rgUpdateSlots` 流程：
+    - 收集 `1..numChars`（最多 6）的头像精灵指针与 `m_id`：用 `EEex_Sprite_GetInPortraitID` / `EEex_Sprite_GetInPortrait` / `EEex_UDToPtr` 取址，并回读 `[ptr+0x48]` 校验等于 `m_id`，不匹配直接回退原版。
+    - 按 `id` 全局找到当前选中槽 `activeIdx`（不在队伍里则回退第 1 槽），**当前选中角色每次必刷 1 次**；`charTable` / `rgCharTable` / `rgCharInvNames` 每次都按当前头像顺序现算（不碰越界槽、不保留陈旧 `charTable`）。
+    - 选中状态同步优先用 `EEex_WriteU32` 写 `CScreenInventory+0x48 = activeIdx-1` 和 `+0x684 = 0`（`CBaldurEngine::GetSelectedCharacter` 已反汇编确认读 `+0x48`，非堆内存不碰 `.text` 保护）并回读校验，再写 Lua 全局 `id`；直写失败时兜底调一次原版 `Infinity_OnPortraitLClick(activeIdx-1)`。写 `id`、`rgInvId`、`rgActiveArea`、`rgInvChar` 保持 UI 一致。不再跑 `updateAttrTable()`。
+    - 保留 `INVENTORY.onOpen` 原有的 `Infinity_ActivateInventory()`（含 `ResetGroundPile` 与一次 `CScreenInventory::UpdateLua`），不动其它流程。
+- **第 3 层：非当前角色内容指纹缓存（`GsInvContentCache`，默认 1，TTL `GsInvContentCacheTTL` 默认 30000ms）**
+  - 只对**非当前选中角色**做跳过判断，且必须同时满足：缓存存在、精灵指针 `ptr` 相同、`characters[mid]` 与 `.equipment` 为表、`.name` 非空、距上次刷新未超 TTL、**指纹元组逐项相等**（长度也相等；不取哈希摘要，零哈希碰撞风险）。命中跳过时 `M_GSINV` 只花几十微秒读内存比对。
+  - 指纹字段按 `INVENTORY` 非注释 `charTable` 消费点精确反推（队友 16 格 `equipment.group0..15`、灰显 `rgShouldGreyOutInventory` 用的 `HP.current` 与 `statusEffects`）：
+    - HP：`sprite+0x57C` 的 `m_baseStats.m_hitPoints` 原始 u16（已核对 `HP.current` 反汇编 `movsx eax, word ptr [r15+0x57c]`）。
+    - 状态图标（`statusEffects` 的真实来源）：`sprite+0x4CC0` 的 `m_portraitIcons` `CPtrList`（计数 `+0x4CD8`、头节点 `+0x4CC8`、节点 `data` 在 `+0x10`），逐项记录每个 `CPortraitIcon` 的 `icon`（`+0`）、`frame`（`+4`）、BAM resref 8 字节（`+0x118/+0x11C`）及遍历节点数；链表上限 128 节点防环。
+    - 装备/背包：全部 39 个 `m_items` 的 `CItem*` 指针（`sprite+0xFC0` 起，含装备槽与背包槽）+ `m_selectedWeapon`（`+0x10F8`）；每件非空物品记录 `pRes`（`+0x08`）、resref 8 字节（`+0x10/+0x14`）、`m_useCount1/2/3`（`+0x1C/1E/20`）、`m_wear`（`+0x22`）、`m_flags`（`+0x24`）。覆盖换物品、同指针原地改数量/堆叠、鉴定 flags 变化、原地改 resref、HP 灰显与禁控状态图标变化。
+  - 缓存清理：`EEex_GameState_AddDestroyedListener` 与 `EEex_GameState_AddInitializedListener` 时清空；精灵指针或 `m_id` 变化自然失配。u013 不依赖也不恢复 `rgCharInvNames` 名单门，读档/切场由清空监听 + 指针校验 + 指纹三重兜底。
+- **回退链（任何一层坏都不影响物品栏可用与数据正确）**
+  - 原生桥未装/禁用/抛 Lua 错/调用后未生成 `characters[mid]` 表：立即调保存的原版 `rgUpdateSlots()`（出错时闩锁 `M._bridgeBroken=true`，本会话后续走原版直到重启或重装），完整重建并恢复选中。
+  - 单个非当前角色指纹读取异常（返回 nil）：只对那个人照常刷新，不误跳过。
+  - 原生桥安装或 GC NOP 签名不匹配/调用点不唯一：只关闭对应层，互不拖累；`AfterMainFileLoaded` 与 `AfterMainFileReloaded` 都幂等重包 `rgUpdateSlots`（更新 `M.origUpdateSlots` 引用前先排除自身包装函数，防 UI 重载后自递归）。
+
+#### `UI.MENU` 计时钩子（`gs_u013_inv_onopen_bench`）
+
+- 仅做 2 处单行 `EXACT_MATCH` 替换（未打补丁的原版 `UI.MENU` 与打过 u007/u008 的 `UI.MENU` 均验证锚点唯一）：
+  - `\t\tInfinity_ActivateInventory()` → 行内前缀插入 `if gsInvBenchEnter then gsInvBenchEnter() end; `；
+  - `\t\trgClassString = rgGetInvPaperdollSeq()` → 行尾追加 `; if gsInvBenchExit then gsInvBenchExit() end -- gs_u013_inv_onopen_bench`（前一行同样带尾注释标记 `gs_u013_inv_onopen_bench`）。
+- 自检计数：`gs_u013_inv_onopen_bench` = 2，`gsInvBenchEnter then` = 1，`gsInvBenchExit then` = 1（不用裸 `gsInvBenchEnter` 计数，因为守卫+调用在一行里出现 2 次）。`gsInvBenchEnter/Exit` 在 `M_GSINV.lua` 顶层纯 Lua 赋值定义，即使玩家手动删掉 Lua 文件，`if` 守卫也会静默跳过，不会报错。
+- 计时源用 `EEex_GetMicroseconds()`（EEex 卡顿检测器同款微秒计时器），缺失回退 `os.clock()`。样本按 fast / orig 分开累计（各保留最近 256 个），支持 `GSINV.phase("名字")` 分阶段统计。
+
+#### INI 开关与控制台命令
+
+- `Baldur.lua` `[Game Options]`（改完重开游戏，或用控制台 `SetPrivateProfileString` 后开关物品栏）：
+
+| 键 | 默认 | 作用 |
+|---|---|---|
+| `GsInvFastOpen` | 1 | 第 2 层总开关：0 = 不替代 `rgUpdateSlots`（走原版刷新，仍计入计时） |
+| `GsInvNoFullGC` | 1 | 第 1 层：NOP `UpdateLuaStats` 内强制 `lua_gc(LUA_GCCOLLECT)` |
+| `GsInvContentCache` | 1 | 第 3 层：非当前队友内容指纹缓存（0 = 非当前队友也每次全刷） |
+| `GsInvContentCacheTTL` | 30000 | 第 3 层缓存最长保留毫秒数（钳到 1000..600000） |
+| `GsInvFastDebug` | 0 | 每次快速刷新向 `print`（EEex 控制台 `INFO: LPRINT:`）输出毫秒耗时/刷新人数/命中数 |
+
+- 游戏内 EEex 控制台实时命令（不用重启、不用改 INI）：
+  - `GSINV.setMode("off")`：当场恢复原 `lua_gc` 5 字节调用，并把 `rgUpdateSlots` 切回计时包装的原版函数（做严格同会话 A/B 基线）。
+  - `GSINV.setMode("fast", opts)`：开启快速模式；`opts` 可选 `{ gcNop = true/false, cache = true/false, cacheTtl = 毫秒数 }`（布尔或 0/1 均可），用来单独量某一层的贡献。
+  - `GSINV.setMode("auto")`：回到按 INI 配置。
+  - `GSINV.phase("阶段名")` / `GSINV.resetStats()` / `GSINV.report()`：打阶段标签 / 清零样本 / 打印 `onOpen` 与 `rgUpdateSlots` 的 `n / mean / med / min / max`（毫秒）及中位数倍率（overall + 各 phase 分开列）。
+
+#### 验收协议（用户拍板口径：6 人队）
+
+1. 进游戏（6 名队员），先 `GSINV.setMode("off")`、`GSINV.resetStats()`、`GSINV.phase("off_nochange")`，手动连续开关物品栏 **10 次**；再 `GSINV.phase("off_item")` 做道具变化测试。
+2. `GSINV.setMode("fast")`、`GSINV.phase("fast_nochange")`：无道具变化连续开关 **10 次**（预期第 1 次后其余 9 次非当前队友全命中缓存）。
+3. 道具变化阶段 **5 轮 × 每轮道具变化后开关 3 次**：`GSINV.phase("fast_item_r1")` … `phase("fast_item_r5")`（基线对照同理打 `off_item_r1..r5`），每轮做拿取 / 换装 / 转交 / 堆叠数量变化 / 鉴定 / 给非当前队友换装备等真实道具变动，每轮后连续开关物品栏 3 次。
+4. 输入 `GSINV.report()` 读各 phase 的 `onOpen` 和 `rgUpdateSlots` 中位数与倍率（基线 phase 看标 `(orig)` 的行，快速 phase 看标 `(fast)` 的行），同时核对每次道具变化后**第一次打开**图标就是最新实物、能正常点选/悬停描述，切人顺序与当前高亮人物正确，读档后再开无旧缓存。
+
+#### 验证与实机状态
+
+- **离线 Lua 测试**：`scripts/gsinv/test_gsinv.lua` 在 Lua 5.2.4 与 LuaJIT 2.1 下均 **598 项断言通过**、规范化换行后输出逐字节一致（ASCII 输出）。覆盖 1/3/6 人 `charTable` 不越界、选中角色保留、无变化 10 连开只刷当前人（总原生刷新 15 次而非 28 次）、5 轮×3 开关道具变化首轮即刷中且无幽灵物品、HP/图标 frame/BAM/空格增删物品/二次充能指纹覆盖、TTL 过期、`characters` 外部清空重建、环链表防死循环、各类回退路径、模式切换布尔覆盖、Destroy/Init 清缓存、UI 重载幂等防自递归；以及嵌入真实 `Baldur.exe` hex 在 >4GB 模拟 ASLR 基址下的 `UpdateLuaStats` rel32 解析、有/无标签两种 `lua_gc` 定位、NOP 与恢复原字节、保护开关配对、外部改字节/双调用点拒绝写入、缺 JIT API 回退。
+- **原生机器码 ABI 沙盒**：把两段 JIT 桥按精确编码在 Windows `VirtualAlloc(RWX)` 页中实跑，用假 `lua_tonumberx` / `lua_tocfunction` / `lua_pushnumber` / `UpdateLuaStats` 桩读取入口 `rsp`，确认 64 位指针经 double 往返精确、参数寄存器 `rcx/edx/r8` 与浮点返回 `xmm0`/参数 `xmm1` 正确、两次 `call` 的被调入口 `rsp % 16 == 8`（即 `call` 前 16 字节对齐）、返回值 `eax` 分别为 1 和 0。
+- **WeiDU 25100 沙箱**（临时目录，不动主游戏 `override`/`WeiDU.log`；拷入完整 u013 所需的 `AR1100.BCS`/`DELON.DLG`/`MAIRYN.DLG` 等起点）：以主游戏打过 u007/u008 的真实 `UI.MENU` 和组件 4 备份的未打 u007/u008 `UI.MENU` 两种起点，跑完整 u013 组件 `--use-lang zh_CN --force-install-list 12`（含本单元 `u013_20261231_inv_fastopen` 与其余 u013 子函数）：均 `SUCCESSFULLY INSTALLED`、无物品栏子函数 `PATCH_WARN`，`UI.MENU` 仅改 2 行、标记 `gs_u013_inv_onopen_bench` 计数 2、守卫计数 1，`M_GSINV.lua` 字节级一致，内嵌 `onOpen` Lua 体用 `lua52 loadstring` 编译通过；模拟本机已有旧 u013 安装记录与 marker 的情况再次 `--force-install-list 12`（WeiDU 先卸后装组件 12），结果与首次安装哈希完全一致、标记不翻倍；在已有计时钩子的 `UI.MENU` 且无 u013 marker 的沙箱里跑，子函数内部幂等跳过分支保持 `UI.MENU` 字节不变；`--force-uninstall-list 12` 后 `UI.MENU` 逐字节还原、`M_GSINV.lua` 与 u013 marker 删除、`base.mrk` 与 u012 marker 保留；无 EEex 起点物品栏子函数正确跳过且不告警。
+- **待实机确认**：`EEex_ExposeToLua` 与 `lua_tocfunction` JIT 在真实游戏进程中的首次安装、`EEex_UDToPtr` 对 `EEex_Sprite_GetInPortrait` userdata 的实机指针（已用 `[ptr+0x48]==m_id` 回读兜底）、`CScreenInventory+0x48` 直写后所有切人/换装路径表现、第 1+2 层与三层全开的真实提速倍率（按上面 6 人协议实测，估算数据未当作实测结论）。
 
 ---
 
